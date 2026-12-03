@@ -10,6 +10,7 @@ Après avoir activé un module ou sélectionné une source quotidienne, ouvrez *
 | Usage | Fournisseur | Valeur à renseigner |
 | --- | --- | --- |
 | **Séries** | TMDB | `API Read Access Token` (pas une clé API v3) |
+| **Listes de cours / vidéos** | YouTube | Clé Data API v3 (facultative ; laissez vide pour l’analyse sans clé ; Bilibili sans clé) |
 | **Études** | Maimemo | Jeton Open API |
 | **Lieux et météo** | Amap | Clé Web Service |
 | **Localisation** | Tencent Maps | Clé de localisation |

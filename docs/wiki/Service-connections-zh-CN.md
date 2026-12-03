@@ -10,6 +10,7 @@
 | 用途 | 服务商 | 填写内容 |
 | --- | --- | --- |
 | **剧集资料** | TMDB | `API Read Access Token`（不可用 v3 API Key 代替） |
+| **课程／分集播放列表** | YouTube | Data API v3 Key（可选；留空自动免 Key 解析，Bilibili 无需凭证） |
 | **学习同步** | 墨墨 | 开放接口 Token |
 | **地点与天气** | 高德 | Web 服务 Key |
 | **定位** | 腾讯地图 | 定位服务 Key |

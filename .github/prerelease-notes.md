@@ -1,6 +1,7 @@
-### Media Capture 0.19.6
+### Media Capture 0.20.0
 
-- Fall back to Douban’s list view when a grid page returns fewer items than expected, preserving grid covers and handling hidden/removed entries consistently across both views.
-- Reject logged-out Douban responses explicitly instead of silently syncing a partial public list, and support flexible attributes/classes on Douban item elements.
+- Add Bilibili multi-part video and UGC collection episode fetching without requiring an API key.
+- Add YouTube playlist episode fetching with an optional YouTube Data API v3 key and automatic keyless HTML fallback.
+- Extend `series` records with a generic `collection` action so companion pages can track course/playlist episodes alongside TV series.
 
 Requires Obsidian 1.8.7 or later.

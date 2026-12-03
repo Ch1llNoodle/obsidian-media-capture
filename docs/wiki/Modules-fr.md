@@ -11,7 +11,7 @@ Dans **Paramètres → Media Capture → Fonctions**, activez uniquement les mod
 | --- | --- | --- |
 | **Capture de médias** | Icône du ruban ou commande **Capturer un média** | Lien de partage (sans clé) |
 | **Journal des tâches** | Cocher une tâche Markdown ordinaire | **Notes quotidiennes** principales + titre de section |
-| **Séries** | Page associée | Jeton `TMDB API Read Access Token` |
+| **Séries** | Page associée (séries ou cours) | Jeton `TMDB API Read Access Token` (séries) ; clé API YouTube facultative (listes ; Bilibili sans clé) |
 | **Lecture** | Page associée | Livre et pages (sans clé) |
 | **Lieux** | Page associée | Clé Amap Web Service |
 | **Études** | Bouton associé | Jeton Open API Maimemo |

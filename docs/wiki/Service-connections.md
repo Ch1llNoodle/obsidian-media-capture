@@ -10,6 +10,7 @@ After enabling a module or selecting a Daily source, open **Settings → Media C
 | Feature | Provider | Value to enter |
 | --- | --- | --- |
 | **Series metadata** | TMDB | `API Read Access Token` (not a v3 API key) |
+| **Course / video playlists** | YouTube | Data API v3 Key (optional; leave blank for keyless parsing; Bilibili needs no key) |
 | **Study sync** | Maimemo | Open API Token |
 | **Place search & weather** | Amap | Web Service Key |
 | **Location** | Tencent Maps | Location-service Key |
