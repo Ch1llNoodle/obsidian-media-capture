@@ -9,6 +9,7 @@ interface StoredSnapshot { id?: number; season?: number; seasons: Record<string,
 export interface SeriesData { schemaVersion: 2; catalog: Record<string, { name: string; episodes: SeriesEpisode[] }>; current: Record<string, StoredSnapshot>; days: Record<string, Record<string, StoredSnapshot>> }
 export interface SaveSeriesProgress { path?: string | null; id: string; update: (value: SeriesSnapshot) => SeriesSnapshot; fallback?: SeriesSnapshot; syncCurrent?: boolean; todayPath?: string }
 export type SeriesChange = { type: 'season'; seriesId: number; season: number; name: string; episodes: SeriesEpisode[] }
+    | { type: 'collection'; key: string; name: string; episodes: SeriesEpisode[] }
     | { type: 'episodes'; key: string; episodes: SeriesEpisode[] }
     | { type: 'deactivate'; key: string }
     | { type: 'toggle'; key: string; number: number; checked: boolean };
@@ -116,6 +117,9 @@ return {
                 latest.id = action.seriesId; latest.season = action.season;
                 const key = `${action.seriesId}:${action.season}`;
                 latest.seasons[key] = { name: action.name, active: true, episodes: action.episodes, watched: latest.seasons[key]?.watched ?? [] };
+            } else if (action.type === 'collection') {
+                identity(action.key);
+                latest.seasons[action.key] = { name: action.name, active: true, episodes: action.episodes, watched: latest.seasons[action.key]?.watched ?? [] };
             } else {
                 const entry = latest.seasons[action.key];
                 if (!entry) throw new Error('关联已变化，请重新打开页面。');

@@ -163,11 +163,14 @@ for (const language of ['zh', 'en', 'fr']) test(`media settings and associations
     await moduleToggle('剧集记录').change(true);
     tab('服务连接').click();
     const credentialInputs = all(plugin.settingsTab.containerEl).filter(node=>node.type==='password');
-    assert.equal(credentialInputs.length,1);
+    assert.equal(credentialInputs.length,2);
     assert.equal(credentialInputs[0].autocomplete,'off');
     const tmdb = credentialInputs[0];
     tmdb.value='tv-token';tmdb.change();await new Promise(resolve=>setImmediate(resolve));
     assert.equal(plugin.getCredential('tmdbToken'),'tv-token');
+    const yt = credentialInputs[1];
+    yt.value='yt-key';yt.change();await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(plugin.getCredential('youtubeApiKey'),'yt-key');
     tab('功能').click();
     await moduleToggle('剧集记录').change(false);
     tab('服务连接').click();

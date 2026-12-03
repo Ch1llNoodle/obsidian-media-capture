@@ -69,6 +69,8 @@ export const en = {
     "功能": "Features",
     "功能设置": "Feature settings",
     "剧集记录": "Series tracking",
+    "YouTube": "YouTube",
+    "可选：通过 YouTube Data API v3 获取完整播放列表；留空时自动免 Key 解析。": "Optional: fetch full playlists via YouTube Data API v3; leave blank for keyless parsing.",
     "阅读记录": "Reading tracking",
     "地点记录": "Place tracking",
     "学习同步": "Study sync",

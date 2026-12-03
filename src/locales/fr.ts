@@ -71,6 +71,8 @@ export const fr: Record<keyof typeof en, string> = {
     "功能": "Fonctions",
     "功能设置": "Réglages de la fonction",
     "剧集记录": "Suivi des séries",
+    "YouTube": "YouTube",
+    "可选：通过 YouTube Data API v3 获取完整播放列表；留空时自动免 Key 解析。": "Facultatif : récupérer les listes complètes via YouTube Data API v3 ; laissez vide pour l’analyse sans clé.",
     "阅读记录": "Suivi de lecture",
     "地点记录": "Suivi des lieux",
     "学习同步": "Synchronisation des études",

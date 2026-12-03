@@ -34,6 +34,7 @@ export class CaptureRecords {
         searchTv: (query: string) => this.use('series', () => this.clients.tv.searchTv(this.credential('tmdbToken', true), query)),
         tvSeasons: (id: number) => this.use('series', () => this.clients.tv.tvSeasons(this.credential('tmdbToken', true), id)),
         tvEpisodes: (id: number, season: number) => this.use('series', () => this.clients.tv.tvEpisodes(this.credential('tmdbToken', true), id, season)),
+        fetchPlaylist: (url: string) => this.use('series', () => this.clients.playlist.fetchPlaylist(url, this.credential('youtubeApiKey'))),
         searchPlaces: (keyword: string, city = '') => this.use('places', () => this.clients.places.searchPlaces(this.credential('amapKey'), keyword, city)),
         suggestPlaces: (keyword: string, city = '') => this.use('places', () => this.clients.places.suggestPlaces(this.credential('amapKey'), keyword, city)),
     };

@@ -4,7 +4,7 @@ import { t } from './i18n';
 export const moduleDefinitions = [
     { id: 'media', name: '媒体采集', description: '采集播客与视频，管理写入规则、封面和作品关联。', services: [] },
     { id: 'tasks', name: '任务完成记录', description: '将任务内容、来源和完成时间记录到日记。', services: [] },
-    { id: 'series', name: '剧集记录', description: '关联剧集资料，保存分集观看进度。', services: ['tmdbToken'] },
+    { id: 'series', name: '剧集记录', description: '关联剧集资料，保存分集观看进度。', services: ['tmdbToken', 'youtubeApiKey'] },
     { id: 'reading', name: '阅读记录', description: '保存每日阅读页码和跨日书签。', services: [] },
     { id: 'places', name: '地点记录', description: '搜索地点，创建地点笔记并保存到访记录。', services: ['amapKey'] },
     { id: 'study', name: '学习同步', description: '同步当天的新学与复习词数。', services: ['maimemoToken'] },
@@ -18,6 +18,7 @@ export const defaultModules = (): ModuleSettings => ({ media: true, tasks: false
 
 export const serviceDefinitions = [
     { id: 'tmdbToken', name: 'TMDB', description: '搜索电视剧、获取季度与分集。使用 API Read Access Token。' },
+    { id: 'youtubeApiKey', name: 'YouTube', description: '可选：通过 YouTube Data API v3 获取完整播放列表；留空时自动免 Key 解析。' },
     { id: 'maimemoToken', name: '墨墨背单词', description: '同步当天的新学与复习词数。' },
     { id: 'amapKey', name: '高德地图', description: '地点搜索与日记天气共用的 Web 服务 Key。' },
     { id: 'tencentMapKey', name: '腾讯地图', description: '通过 IP 获取日记所在地。' },
