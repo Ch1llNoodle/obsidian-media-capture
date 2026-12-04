@@ -1,0 +1,64 @@
+# Media Capture
+
+> [English](README.md) · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · [日本語](README.ja.md) · **Deutsch**  
+> [Benutzerhandbuch (Wiki)](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-de) · [Beispiel-Vault](sample/README.md) · [Releases](https://github.com/Ch1llNoodle/obsidian-media-capture/releases)
+
+Speichern Sie Podcasts von **Douban**, **Xiaoyuzhou** und **Apple Podcasts** sowie Videos von **YouTube** und **Bilibili** direkt als Markdown in Obsidian. Wählen Sie zwischen einem gemeinsamen Protokoll, einzelnen Notizen oder einer Datei pro Show/Kanal. Standardmäßig werden Podcasts in `Podcasts.md` und Videos in `Videos.md` gespeichert.
+
+## Installation
+
+Erfordert **Obsidian 1.8.7** oder neuer.
+
+- **BRAT (empfohlen):** Installieren und aktivieren Sie [BRAT](https://github.com/TfTHacker/obsidian42-brat), fügen Sie `Ch1llNoodle/obsidian-media-capture` hinzu, wählen Sie ein veröffentlichtes Release aus und aktivieren Sie anschließend **Media Capture**.
+- **Manuell:** Laden Sie `main.js`, `manifest.json` und `styles.css` von den [Releases](https://github.com/Ch1llNoodle/obsidian-media-capture/releases) herunter, legen Sie die Dateien in `<Vault>/.obsidian/plugins/media-capture/` ab und aktivieren Sie das Plugin unter **Einstellungen → Community-Plugins**.
+
+> [!IMPORTANT]
+> Ersetzen Sie bei einem manuellen Update nur diese drei Dateien und laden Sie das Plugin neu. Behalten Sie `data.json` und `records.json`.
+
+## Erste Schritte
+
+1. Wählen Sie das Capture-Symbol in der linken Seitenleiste oder führen Sie **Media Capture: Medien erfassen** aus.
+2. Fügen Sie einen Podcast-Episodenlink oder einen vollständigen Videolink ein und rufen Sie die Metadaten ab.
+3. Prüfen Sie Titel, Status, Datum und Zielvorschau und wählen Sie **Speichern und öffnen**.
+
+> [!TIP]
+> Die grundlegende Medienerfassung benötigt **keine Zugangsdaten**. Verwenden Sie für Apple Podcasts einen Episodenlink (mit dem Parameter `i`) und lösen Sie Bilibili-Kurzlinks vorher auf. Falls der Abruf fehlschlägt, können Sie den Titel manuell eingeben; ein fehlendes Cover verhindert das Speichern nicht.
+
+Konfigurieren Sie [Speicherlayouts](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Save-layouts-de) unter **Funktionen → Medienerfassung → Funktionseinstellungen**. Das Hilfesymbol neben dem Einstellungstitel öffnet jederzeit die integrierte Anleitung.
+
+## Funktionen und Beispiel-Vault
+
+| Bereich | Überblick |
+| --- | --- |
+| **Medieneinträge** | Benutzerdefinierte Schreibregeln und Markdown-Vorlagen, lokale Cover, Werkverknüpfungen und optionale Links zu Täglichen Notizen. Die Wiedergabe im Vault erfordert einen separat konfigurierten kompatiblen Player. |
+| **Aufgabenprotokoll** | Schreibt erledigte Markdown-Aufgaben samt Quelllink anhand der Kern-Einstellungen für **Tägliche Notizen** in die heutige Notiz. Durch Abwählen bleibt der Eintrag erhalten; erneutes Erledigen aktualisiert den Zeitstempel. |
+| **Tracking & Synchronisierung** | Optionale Module für Serien, Lesen, Orte, Lernen, Training, Douban-Sammlungen und Daily-Quellen. Einstiegspunkte und Abhängigkeiten finden Sie unter [Funktionsmodule](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Modules-de). |
+
+Um interaktive Tracker ohne eigenen Code auszuprobieren, kopieren Sie den gesamten Ordner [Capture Sample](sample/README.md) in das Stammverzeichnis Ihres Vaults und öffnen Sie `Start.md`, um eine Sprache zu wählen (enthält u. a. `de/Starten.md` für Deutsch und `ja/はじめに.md` für Japanisch):
+
+- Interaktive Tracker erfordern **Dataview** mit aktiviertem **Enable JavaScript Queries**.
+- Vorlagen für Daily-Quellen erfordern **Templater**; das Aufgabenprotokoll nutzt das Kern-Plugin **Tägliche Notizen**.
+- Das Trainingsbeispiel enthält Körperkarten — kopieren Sie alle Skripte und Assets zusammen mit dem Ordner.
+
+Tragen Sie [Zugangsdaten](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-de) für aktivierte Funktionen unter **Dienste** ein. Die Synchronisierung von Douban-Sammlungen nutzt die Anmeldesitzung des Douban-Plugins weiter.
+
+## Daten und Netzwerk
+
+- **Lokale Dateien:** `data.json` speichert Einstellungen und Zugangsdaten; `records.json` speichert erfasste Metadaten und Ausgabeindizes. Behalten Sie beide Dateien bei der Gerätesynchronisierung und entfernen Sie Zugangsdaten, bevor Sie Konfigurationen teilen. Beispiel-Trackingdaten bleiben in `Capture Sample`.
+- **Netzwerkanfragen:** Erfassung und Cover-Reparatur kontaktieren Medienplattformen, öffentliche Verzeichnisse und Bilddienste. Aktivierte Such-, Synchronisierungs- und Daily-Quellen kontaktieren ihre jeweiligen Anbieter. DeepSeek erhält den Prompt der Vorlage; Anfragen für Douban-Sammlungen nutzen ein Login-Cookie. **Das Plugin enthält keine Telemetrie.** Anbieterdetails und Fehlerbehebung finden Sie im [Benutzerhandbuch](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-de).
+- **Sprachen und Plattformen:** Die Oberfläche folgt der Sprache von Obsidian und unterstützt 5 Sprachen (Vereinfachtes Chinesisch, Englisch, Französisch, Japanisch und Deutsch — `zh`, `en`, `fr`, `ja`, `de`). Das Plugin lässt sich auf Desktop und Mobilgeräten aktivieren; mobile Bedienung und Wiedergabekompatibilität müssen noch auf Geräten getestet werden.
+
+## Entwicklung
+
+```sh
+npm ci
+npm run build
+npm test
+npm run lint
+```
+
+Die Build-Ausgabe wird nach `release/media-capture/` geschrieben. Für lokales Deployment kopieren Sie `.deploy.example.json` nach `.deploy.local.json`, tragen den absoluten Pfad Ihres Vaults unter `vaultPath` ein und führen `npm run deploy` aus. Das Deployment aktualisiert die Laufzeitdateien und behält Einstellungen sowie Datensätze bei. Trennen Sie das Quell-Repository vom installierten Plugin-Verzeichnis.
+
+## Lizenz
+
+[Zero-Clause BSD](LICENSE). Quelle und MIT-Lizenz der Beispiel-Körperkarten sind unter [assets](sample/Capture%20Sample/assets/SOURCE.md) dokumentiert.

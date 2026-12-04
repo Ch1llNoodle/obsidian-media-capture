@@ -1,0 +1,32 @@
+### Capture-Beispiele
+
+[[Capture Sample/Start|English]] · [[Capture Sample/zh-CN/开始使用|简体中文]] · [[Capture Sample/fr/Demarrer|Français]] · [[Capture Sample/ja/はじめに|日本語]] · [[Capture Sample/de/Starten|Deutsch]]
+
+Kopiere den gesamten Ordner Capture Sample in das Stammverzeichnis deines Vaults, behalte den Namen bei und öffne diese Seite. Aktiviere zuerst Media Capture.
+
+#### Erster Medieneintrag
+
+1. Klicke auf das Capture-Symbol in der Seitenleiste oder führe den Befehl Media Capture: Capture media aus.
+2. Füge einen Podcast-Folgenlink oder einen vollständigen YouTube-/Bilibili-Videolink ein und rufe die Informationen ab.
+3. Prüfe das unten angezeigte Ziel und wähle Speichern und öffnen. Für die Medienaufnahme werden weder API-Schlüssel noch Dataview benötigt.
+
+#### Beispiele
+
+Interaktive Beispiele erfordern Dataview. Installiere es unter Einstellungen → Community-Plugins → Durchsuchen, aktiviere es und schalte anschließend in seinen Einstellungen JavaScript-Abfragen ein. Öffne Beispielseiten in der Leseansicht. Jede Seite nennt das benötigte Capture-Modul. Trage nur Zugangsdaten für Funktionen ein, die du aktivierst. Daily-Quellen-Vorlagen nutzen stattdessen Templater.
+
+| Beispiel | Vorbereitung & Ablauf | Ausgabe |
+| --- | --- | --- |
+| [[Capture Sample/de/Lesen\|Lesen]] | Aktiviere Leseverfolgung (keine Zugangsdaten nötig). Gib Buchtitel und Datum ein, lade den Fortschritt, trage Start- und aktuelle Seite ein und speichere. Derselbe Titel kennzeichnet dasselbe Buch; nach einer Änderung erneut laden. | data/reading.json und die Beispiel-Tagesnotiz für das gewählte Datum. |
+| [[Capture Sample/de/Serien\|Serien]] | Aktiviere Serienverfolgung und trage das TMDB API Read Access Token unter Dienstverbindungen ein. Suche eine Serie, wähle eine Staffel, hake Folgen ab, aktualisiere Episodenlisten oder löse die Verknüpfung. | data/series.json. Beim erneuten Öffnen werden verknüpfte Staffeln und Fortschritte wieder geladen. |
+| [[Capture Sample/de/Kurse\|Kurse]] | Aktiviere Serienverfolgung. Füge eine Bilibili-Mehrteiler-/Sammlungs-URL oder YouTube-Playlist-URL ein (YouTube-API-Schlüssel optional für Playlists mit über 100 Einträgen), um Folgen abzurufen und den Fortschritt zu verfolgen. | data/courses.json und die heutige Beispiel-Tagesnotiz. |
+| [[Capture Sample/de/Orte\|Orte]] | Aktiviere Ortsverfolgung und trage einen Amap Web Service Key ein. Suche per Stichwort und optionaler Stadt, verwende gespeicherte Orte wieder oder sortiere bzw. entferne heutige Besuche. | Ortsnotizen unter places, eine places-Eigenschaft in der heutigen Beispiel-Tagesnotiz sowie Places.base für Maps. |
+| [[Capture Sample/de/Lernen\|Lernen]] | Aktiviere Lernsynchronisierung und trage ein Maimemo-Token ein. Schließe die Synchronisierung in Maimemo ab und drücke dann die Schaltfläche. Unten werden zuletzt synchronisierte Tage angezeigt. | Heutige Beispiel-Tagesnotiz: Eigenschaften new_words, review_words und studied. |
+| [[Capture Sample/de/Training\|Training]] | Aktiviere Trainingsverfolgung (keine Zugangsdaten nötig). Erfasse das tägliche Gewicht in kg für das Verlaufsdiagramm oder wähle Muskelgruppen für ein Trainingsvideo aus und speichere. | Eigenschaft weight in Tagesnotizen und data/exercise.json mit enthaltener Körperkarte (männlich/weiblich, vorne/hinten). |
+| [[Capture Sample/de/Douban\|Douban]] | Aktiviere Douban-Synchronisierung. Installiere das Douban-Plugin und melde dich dort an. Dieses Beispiel synchronisiert gelesene, aktuelle und gemerkte Bücher. Bei vielen Büchern kann dies etwas dauern. | Der markierte Bereich unten. Cover liegen unter image. Eigene Notizen außerhalb der Markierungen bleiben erhalten. |
+
+- [[Capture Sample/de/Aufgaben|Aufgabenprotokoll]]
+- [[Capture Sample/de/Daily-Quellen|Daily-Quellen]]
+
+Tracker-Daten werden unter Capture Sample/data, Beispiel-Tagesnotizen unter Capture Sample/daily, Orte unter Capture Sample/places und Cover unter Capture Sample/image gespeichert. Medienaufnahme und Aufgabenprotokoll behalten deine bestehenden Plugin- und Tagesnotiz-Einstellungen bei. Beispieldaten nutzen Asia/Shanghai. Titel und Wetterdaten externer Dienste bleiben in ihrer Originalsprache.
+
+Die Serienverfolgung legt außerdem die heutige Beispiel-Tagesnotiz unter Capture Sample/daily als datiertes Ziel an; öffne die Seite Serien erneut, um die interaktive Folgenliste zu prüfen.

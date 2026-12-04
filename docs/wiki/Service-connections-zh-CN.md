@@ -1,4 +1,4 @@
-> [English](Service-connections.md) · **简体中文** · [Français](Service-connections-fr.md)
+> [English](Service-connections.md) · **简体中文** · [Français](Service-connections-fr.md) · [日本語](Service-connections-ja.md) · [Deutsch](Service-connections-de.md)
 
 开启对应模块或选择日记来源后，进入 **设置 → Media Capture → 服务连接**。页面仅展示当前已启用功能实际需要的凭证项（地点搜索与天气共用高德凭证）。
 

@@ -2,7 +2,7 @@ await(async () => {
     // Copied as part of Capture Sample. Requires Dataview JavaScript queries.
     const base = 'Capture Sample';
     const language = String(input?.lang ?? 'en').toLowerCase().split(/[-_]/)[0];
-    const locale = language === 'zh' || language === 'fr' ? language : 'en';
+    const locale = ['zh', 'fr', 'ja', 'de'].includes(language) ? language : 'en';
     const dictionaries = JSON.parse(await app.vault.adapter.read(base + '/scripts/strings.json'));
     const t = (key, ...values) => {
         const text = locale === 'zh' ? key : dictionaries[locale][key] ?? key;
@@ -10,12 +10,13 @@ await(async () => {
     };
 
     const kind = input?.module;
+    const moduleId = kind === 'courses' ? 'series' : kind;
     const plugin = app.plugins.plugins['media-capture'];
     if (!plugin) {
         dv.paragraph(t("先安装并启用 Media Capture，再重新打开本页。"));
         return;
     }
-    if (!plugin.service.config.modules[kind]) {
+    if (!plugin.service.config.modules[moduleId]) {
         dv.paragraph(t("先到 Media Capture → 功能开启本页对应的模块，再重新打开本页。"));
         return;
     }
@@ -71,6 +72,25 @@ await(async () => {
             await app.vault.create(path, t("---\ndate: {0}\n---\n\n### 示例日记\n\n记录由 Capture Sample 页面保存。\n", date));
         return path;
     };
+    const linkTarget = value => {
+        if (value && typeof value === 'object' && typeof value.path === 'string')
+            return value.path.replace(/\.md$/, '');
+        const raw = String(value ?? '');
+        return /^\[\[([^|\]]+)/.exec(raw)?.[1]?.replace(/\.md$/, '') ?? raw;
+    };
+    const linkLabel = value => {
+        if (value && typeof value === 'object' && typeof value.display === 'string' && value.display)
+            return value.display;
+        const raw = String(value ?? '');
+        return /\|([^\]]+)\]\]$/.exec(raw)?.[1] ?? linkTarget(raw).split('/').pop();
+    };
+    const courseUrl = courseId => {
+        if (courseId.startsWith('bilibili:'))
+            return `https://www.bilibili.com/video/${courseId.slice('bilibili:'.length)}`;
+        if (courseId.startsWith('youtube:'))
+            return `https://www.youtube.com/playlist?list=${courseId.slice('youtube:'.length)}`;
+        return '';
+    };
     try {
         if (kind === 'reading') {
             const store = records.reading(`${base}/data/reading.json`);
@@ -79,10 +99,27 @@ await(async () => {
             const start = field(t("起始页"), 'number');
             const end = field(t("当前页"), 'number');
             start.min = end.min = '0';
+            const savedBooks = root.createDiv();
+            const renderSavedBooks = (data) => {
+                savedBooks.empty();
+                const entries = Object.entries(data?.current ?? {});
+                if (!entries.length)
+                    return;
+                savedBooks.createEl('p', { text: t("已保存的书籍：") });
+                for (const [title, info] of entries) {
+                    const page = typeof info === 'number' ? info : info?.end ?? 0;
+                    action(savedBooks, t("{0}（第 {1} 页）", title, page), async () => {
+                        book.value = title;
+                        await load();
+                    });
+                }
+            };
             const load = async () => {
-                const value = store.progress(await store.load(), diaryPath(date.value), book.value.trim());
+                const data = await store.load();
+                const value = store.progress(data, diaryPath(date.value), book.value.trim());
                 start.value = String(value.start);
                 end.value = String(value.end);
+                renderSavedBooks(data);
                 status.textContent = value.saved ? t("已存：{0} → {1} 页", value.start, value.end) : t("尚无当天记录，起始页沿用此前进度。");
             };
             action(root, t("载入这本书的进度"), load);
@@ -94,6 +131,7 @@ await(async () => {
                     throw Error(t("页码须为非负整数，当前页不能小于起始页。"));
                 const path = await ensureDay(date.value);
                 await store.save(path, book.value.trim(), from, to);
+                renderSavedBooks(await store.load());
                 status.textContent = t("已保存 {0} 页；重新打开本页后载入同一本书即可核对。", to - from);
             });
             await load();
@@ -108,7 +146,24 @@ await(async () => {
                     for (const [key, season] of Object.entries(snapshot.seasons)) {
                         if (season.active === false)
                             continue;
-                        progress.createEl('p', { text: season.name });
+                        const header = progress.createDiv();
+                        header.createEl('p', { text: t("{0}（已看 {1}/{2} 集）", season.name, season.watched.length, season.episodes.length) });
+                        const [seriesId, seasonNumber] = key.split(':').map(Number);
+                        if (Number.isFinite(seriesId) && Number.isFinite(seasonNumber)) {
+                            action(header, t("更新分集"), async () => {
+                                const episodes = await records.services.tvEpisodes(seriesId, seasonNumber);
+                                const path = await ensureDay(today());
+                                await store.change({ id, path, syncCurrent: true, fallback: snapshot }, { type: 'episodes', key, episodes });
+                                status.textContent = t("分集列表已更新（共 {0} 集）。", episodes.length);
+                                await render();
+                            });
+                        }
+                        action(header, t("取消关联"), async () => {
+                            const path = await ensureDay(today());
+                            await store.change({ id, path, syncCurrent: true, fallback: snapshot }, { type: 'deactivate', key });
+                            status.textContent = t("已取消关联。");
+                            await render();
+                        });
                         for (const episode of season.episodes) {
                             const label = progress.createEl('label');
                             const checked = label.createEl('input', { type: 'checkbox' });
@@ -154,9 +209,127 @@ await(async () => {
             });
             await render();
         }
+        else if (kind === 'courses') {
+            const store = records.series(`${base}/data/courses.json`);
+            const url = field(t("课程播放列表链接"));
+            const progress = root.createDiv();
+            const render = async () => {
+                progress.empty();
+                const current = await store.readCurrent();
+                let count = 0;
+                for (const [id, snapshot] of Object.entries(current))
+                    for (const [key, season] of Object.entries(snapshot.seasons)) {
+                        if (season.active === false)
+                            continue;
+                        count++;
+                        const header = progress.createDiv();
+                        header.createEl('p', { text: t("{0}（已看 {1}/{2} 集）", season.name, season.watched.length, season.episodes.length) });
+                        const refreshTarget = courseUrl(id);
+                        if (refreshTarget) {
+                            action(header, t("更新分集"), async () => {
+                                const fetched = await records.services.fetchPlaylist(refreshTarget);
+                                const path = await ensureDay(today());
+                                await store.change({ id, path, syncCurrent: true, fallback: snapshot }, { type: 'episodes', key, episodes: fetched.episodes });
+                                status.textContent = t("分集列表已更新（共 {0} 集）。", fetched.episodes.length);
+                                await render();
+                            });
+                        }
+                        action(header, t("取消关联"), async () => {
+                            const path = await ensureDay(today());
+                            await store.change({ id, path, syncCurrent: true, fallback: snapshot }, { type: 'deactivate', key });
+                            status.textContent = t("已取消关联。");
+                            await render();
+                        });
+                        for (const episode of season.episodes) {
+                            const label = progress.createEl('label');
+                            const checked = label.createEl('input', { type: 'checkbox' });
+                            checked.checked = season.watched.includes(episode.number);
+                            label.createEl('span', { text: ` ${episode.number}. ${episode.name ?? ''} ` });
+                            checked.addEventListener('change', async () => {
+                                checked.disabled = true;
+                                try {
+                                    const path = await ensureDay(today());
+                                    await store.change({ id, path, syncCurrent: true, fallback: snapshot }, { type: 'toggle', key, number: episode.number, checked: checked.checked });
+                                    status.textContent = t("观看进度已保存。勾选到某一集会补齐前面的未看集数，取消只影响这一集。");
+                                    await render();
+                                }
+                                catch (error) {
+                                    checked.checked = !checked.checked;
+                                    checked.disabled = false;
+                                    status.textContent = error.message;
+                                }
+                            });
+                        }
+                    }
+                if (!count)
+                    progress.createEl('p', { text: t("暂无课程记录。粘贴 Bilibili 分 P／合集或 YouTube 播放列表链接获取分集。") });
+            };
+            action(root, t("获取分集列表"), async () => {
+                const raw = url.value.trim();
+                if (!raw)
+                    throw Error(t("请粘贴 Bilibili 或 YouTube 课程播放列表链接。"));
+                const fetched = await records.services.fetchPlaylist(raw);
+                const courseId = `${fetched.provider}:${fetched.id}`;
+                const path = await ensureDay(today());
+                await store.change({ id: courseId, path, syncCurrent: true, fallback: (await store.readCurrent())[courseId] }, { type: 'collection', key: fetched.key, name: fetched.title, episodes: fetched.episodes });
+                url.value = '';
+                status.textContent = t("已添加课程：{0}（共 {1} 集）。", fetched.title, fetched.episodes.length);
+                await render();
+            });
+            await render();
+        }
         else if (kind === 'places') {
             const query = field(t("地点关键词")), city = field(t("城市（可留空）"));
-            const results = root.createDiv();
+            let results, visitsHost, savedHost;
+            const renderVisits = () => {
+                visitsHost.empty();
+                savedHost.empty();
+                const day = diaryPath(today());
+                const dayFile = app.vault.getAbstractFileByPath(day);
+                const rawPlaces = dayFile ? app.metadataCache.getFileCache(dayFile)?.frontmatter?.places : null;
+                const current = Array.isArray(rawPlaces) ? rawPlaces : rawPlaces ? [rawPlaces] : [];
+                if (current.length) {
+                    visitsHost.createEl('p', { text: t("今日到访顺序：") });
+                    current.forEach((entry, index) => {
+                        const row = visitsHost.createDiv();
+                        const itemTarget = linkTarget(entry);
+                        row.createEl('span', { text: `${index + 1}. ${linkLabel(entry)} ` });
+                        if (index > 0) {
+                            action(row, t("上移"), async () => {
+                                await records.moveLink(day, 'places', itemTarget, linkTarget(current[index - 1]), null);
+                                status.textContent = t("已调整到访顺序。");
+                                renderVisits();
+                            });
+                        }
+                        if (index < current.length - 1) {
+                            action(row, t("下移"), async () => {
+                                await records.moveLink(day, 'places', itemTarget, null, linkTarget(current[index + 1]));
+                                status.textContent = t("已调整到访顺序。");
+                                renderVisits();
+                            });
+                        }
+                        action(row, t("移除"), async () => {
+                            await records.link(day, 'places', String(entry), false);
+                            status.textContent = t("已从今日到访中移除；地点笔记仍保留。");
+                            renderVisits();
+                        });
+                    });
+                }
+                const placeFiles = app.vault.getMarkdownFiles().filter(file => file.path.startsWith(`${base}/places/`)).sort((a, b) => a.path.localeCompare(b.path));
+                if (placeFiles.length) {
+                    savedHost.createEl('p', { text: t("复用已有地点：") });
+                    for (const file of placeFiles) {
+                        const target = file.path.replace(/\.md$/, '');
+                        const name = target.split('/').pop();
+                        action(savedHost, name, async () => {
+                            const path = await ensureDay(today());
+                            await records.link(path, 'places', `[[${target}|${name}]]`, true);
+                            status.textContent = t("已记录已有地点到今天的示例日记。");
+                            renderVisits();
+                        });
+                    }
+                }
+            };
             action(root, t("搜索地点"), async () => {
                 const places = await records.services.searchPlaces(query.value, city.value);
                 results.empty();
@@ -166,20 +339,51 @@ await(async () => {
                         const path = await ensureDay(today());
                         await records.link(path, 'places', `[[${link}|${place.name.replaceAll('[', '').replaceAll(']', '').replaceAll('|', '')}]]`, true);
                         status.textContent = t("地点已保存，到访链接已写入今天的示例日记。");
+                        renderVisits();
                         await app.workspace.getLeaf(false).openFile(app.vault.getFileByPath(path));
                     });
                 status.textContent = places.length ? t("选择地点记录今天的到访。") : t("未找到地点。");
             });
+            results = root.createDiv();
+            visitsHost = root.createDiv();
+            savedHost = root.createDiv();
+            renderVisits();
         }
         else if (kind === 'study') {
+            let historyHost;
+            const renderHistory = () => {
+                historyHost.empty();
+                const rows = [];
+                for (const file of app.vault.getMarkdownFiles()) {
+                    if (!file.path.startsWith(`${base}/daily/`))
+                        continue;
+                    const match = /^(\d{4}-\d{2}-\d{2})\.md$/.exec(file.path.slice(`${base}/daily/`.length));
+                    if (!match)
+                        continue;
+                    const fm = app.metadataCache.getFileCache(file)?.frontmatter;
+                    if (typeof fm?.new_words === 'number' || typeof fm?.review_words === 'number')
+                        rows.push({ date: match[1], newWords: fm.new_words ?? 0, reviewWords: fm.review_words ?? 0 });
+                }
+                rows.sort((a, b) => b.date.localeCompare(a.date));
+                if (!rows.length)
+                    return;
+                historyHost.createEl('p', { text: t("已同步记录（共 {0} 天）：", rows.length) });
+                for (const row of rows.slice(0, 7))
+                    historyHost.createEl('p', { text: t("{0} · 新学 {1} · 复习 {2}", row.date, row.newWords, row.reviewWords) });
+            };
             action(root, t("同步今天的学习数据"), async () => {
                 const path = await ensureDay(today());
                 const result = await records.syncStudy(path, { new_finished: 'new_words', review_finished: 'review_words' }, { timeZone: 'Asia/Shanghai', activityField: 'studied' });
                 status.textContent = t("已同步：新学 {0}，复习 {1}。", result.new_finished, result.review_finished);
+                renderHistory();
                 await app.workspace.getLeaf(false).openFile(app.vault.getFileByPath(path));
             });
+            historyHost = root.createDiv();
+            renderHistory();
         }
         else if (kind === 'exercise') {
+            const weightHost = root.createDiv();
+            await dv.view(base + '/scripts/weight', { host: weightHost, t, base, today, ensureDay, records, status });
             const store = records.selections(`${base}/data/exercise.json`);
             const video = field(t("视频链接或稳定名称"), 'text', 'sample-workout');
             const options = root.createDiv();

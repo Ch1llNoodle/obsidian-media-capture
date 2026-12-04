@@ -1,4 +1,4 @@
-> [English](Sample-vault.md) · **简体中文** · [Français](Sample-vault-fr.md)
+> [English](Sample-vault.md) · **简体中文** · [Français](Sample-vault-fr.md) · [日本語](Sample-vault-ja.md) · [Deutsch](Sample-vault-de.md)
 
 示例笔记库提供开箱即用的交互页面与模板，无需编写代码即可体验全部模块。
 
@@ -6,7 +6,7 @@
 
 1. 打开 [源码仓库](https://github.com/Ch1llNoodle/obsidian-media-capture)，选择 **Code → Download ZIP**，解压后进入 `sample` 目录。
 2. 将整个 `Capture Sample` 文件夹复制到 Obsidian 笔记库根目录，保持文件夹名称以及 `scripts/demo.js`、`scripts/strings.json` 完整。
-3. 打开 `Capture Sample/Start.md`，选择 **简体中文**、**English** 或 **Français**。每种语言都包含操作说明、交互控件、状态提示与日记模板。
+3. 打开 `Capture Sample/Start.md`，选择 **简体中文**、**English**、**Français**、**日本語**（`Capture Sample/ja/はじめに.md`）或 **Deutsch**（`Capture Sample/de/Starten.md`）。每种语言都包含操作说明、交互控件、状态提示与日记模板。
 4. 按页面提示开启需要试用的模块，并只填写对应的服务凭证。
 
 ## 插件依赖
@@ -38,12 +38,16 @@
 
 ```text
 Capture Sample/
-├── Start.md       # 语言选择与总入口
-├── data/          # 追踪模块 JSON 数据
-├── daily/         # 生成的示例日记
-├── places/        # 地点笔记
-├── image/         # 封面图片
-└── scripts/       # 必需的 demo.js 与 strings.json
+├── Start.md           # 语言选择与英文总入口
+├── zh-CN/开始使用.md  # 简体中文指南
+├── fr/Demarrer.md     # 法语指南
+├── ja/はじめに.md     # 日语指南
+├── de/Starten.md      # 德语指南
+├── data/              # 追踪模块 JSON 数据
+├── daily/             # 生成的示例日记
+├── places/            # 地点笔记
+├── image/             # 封面图片
+└── scripts/           # 必需的 demo.js 与 strings.json
 ```
 
 - 媒体采集与任务完成记录沿用现有插件与核心**日记**设置。

@@ -1,4 +1,4 @@
-> [English](Save-layouts.md) · [简体中文](Save-layouts-zh-CN.md) · **Français**
+> [English](Save-layouts.md) · [简体中文](Save-layouts-zh-CN.md) · **Français** · [日本語](Save-layouts-ja.md) · [Deutsch](Save-layouts-de.md)
 
 Ouvrez **Paramètres → Media Capture → Fonctions → Capture de médias → Réglages de la fonction**, choisissez un préréglage puis appliquez-le.
 

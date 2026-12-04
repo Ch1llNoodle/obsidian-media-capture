@@ -1,6 +1,6 @@
 ### Capture Sample
 
-[简体中文](Capture%20Sample/zh-CN/开始使用.md) · [English](Capture%20Sample/Start.md) · [Français](Capture%20Sample/fr/Demarrer.md)
+[简体中文](Capture%20Sample/zh-CN/开始使用.md) · [English](Capture%20Sample/Start.md) · [Français](Capture%20Sample/fr/Demarrer.md) · [日本語](Capture%20Sample/ja/はじめに.md) · [Deutsch](Capture%20Sample/de/Starten.md)
 
 #### 简体中文
 
@@ -25,3 +25,19 @@ Téléchargez le ZIP du dépôt, copiez tout le dossier **Capture Sample** depui
 Les suivis interactifs nécessitent Dataview et ses requêtes JavaScript. Les modèles quotidiens utilisent Templater ; le journal des tâches utilise les notes quotidiennes principales. Chaque page précise le module Capture et les identifiants nécessaires.
 
 Les données exemples restent dans Capture Sample ; médias et tâches suivent vos paramètres existants. Les dates utilisent Asia/Shanghai et les données sont partagées entre les langues.
+
+#### 日本語
+
+リポジトリの ZIP をダウンロードし、sample 内の **Capture Sample** フォルダごと保管庫のルートへコピーして **Start.md** を開き、言語を選択してください。フォルダ名と scripts・assets はそのまま保持します。運動サンプルの人体図も同梱されています。
+
+インタラクティブな記録ページには Dataview（JavaScript Queries を有効化）が必要です。デイリーソーステンプレートには Templater、タスク記録にはコアプラグインのデイリーノートを使用します。必要な Capture モジュールと認証情報は各ページに記載しています。
+
+サンプルデータは Capture Sample 内に保存され、メディア取得とタスク記録は既存の設定を引き継ぎます。日付は Asia/Shanghai を使用し、言語を切り替えても記録データは共有されます。
+
+#### Deutsch
+
+Lade das Repository als ZIP herunter, kopiere den gesamten Ordner **Capture Sample** aus sample in das Stammverzeichnis deines Vaults und öffne **Start.md**, um eine Sprache zu wählen. Behalte den Ordnernamen sowie scripts und assets bei; die Körperkarten für das Trainingsbeispiel sind enthalten.
+
+Interaktive Tracker erfordern Dataview mit aktivierten JavaScript-Abfragen. Daily-Quellen-Vorlagen nutzen Templater; das Aufgabenprotokoll nutzt das Kern-Plugin Tägliche Notizen. Jede Seite nennt das benötigte Capture-Modul und die Zugangsdaten.
+
+Beispieldaten bleiben in Capture Sample; Medienaufnahme und Aufgabenprotokoll übernehmen deine bestehenden Einstellungen. Datumsangaben nutzen Asia/Shanghai, und Tracking-Daten werden sprachübergreifend geteilt.

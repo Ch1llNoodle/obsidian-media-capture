@@ -1,6 +1,6 @@
 # Media Capture
 
-> [English](README.md) · [简体中文](README.zh-CN.md) · **Français**  
+> [English](README.md) · [简体中文](README.zh-CN.md) · **Français** · [日本語](README.ja.md) · [Deutsch](README.de.md)  
 > [Guide utilisateur (Wiki)](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-fr) · [Coffre exemple](sample/README.md) · [Versions publiées](https://github.com/Ch1llNoodle/obsidian-media-capture/releases)
 
 Enregistrez en Markdown les podcasts de **Douban**, **Xiaoyuzhou** et **Apple Podcasts** ainsi que les vidéos **YouTube** et **Bilibili**. Choisissez une liste commune, des notes individuelles ou un fichier par émission/chaîne. Par défaut, les podcasts vont dans `Podcasts.md` et les vidéos dans `Videos.md`.
@@ -34,7 +34,7 @@ Configurez les [modes d’enregistrement](https://github.com/Ch1llNoodle/obsidia
 | **Journal des tâches** | Enregistre les tâches Markdown terminées et leur lien source dans la note du jour selon les réglages des **Notes quotidiennes** principales. Décocher conserve le journal ; terminer à nouveau actualise l’heure. |
 | **Suivi et synchronisation** | Modules facultatifs pour séries, lecture, lieux, études, sport, collections Douban et sources quotidiennes. Voir [Modules](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Modules-fr) pour les accès et dépendances. |
 
-Pour essayer les suivis interactifs sans coder, copiez tout le dossier [Capture Sample](sample/README.md) à la racine du coffre et ouvrez `Start.md` pour choisir une langue :
+Pour essayer les suivis interactifs sans coder, copiez tout le dossier [Capture Sample](sample/README.md) à la racine du coffre et ouvrez `Start.md` pour choisir une langue (incluant `ja/はじめに.md` en japonais et `de/Starten.md` en allemand) :
 
 - Les suivis interactifs nécessitent **Dataview** avec **Enable JavaScript Queries** activé.
 - Les modèles quotidiens utilisent **Templater** et le journal des tâches les **Notes quotidiennes** principales.
@@ -46,7 +46,7 @@ Renseignez les [identifiants](https://github.com/Ch1llNoodle/obsidian-media-capt
 
 - **Fichiers locaux :** `data.json` contient les paramètres et identifiants ; `records.json` conserve les métadonnées capturées et l’index des sorties. Synchronisez les deux fichiers entre appareils et retirez les identifiants avant de partager une configuration. Les données exemples restent dans `Capture Sample`.
 - **Requêtes réseau :** la capture et la réparation des couvertures contactent les plateformes, catalogues publics et services d’images. Les recherches, synchronisations et sources activées contactent leurs fournisseurs. DeepSeek reçoit la consigne du modèle ; les requêtes Douban utilisent un cookie de connexion. **Le plugin ne comporte aucune télémétrie.** Le [Guide utilisateur](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-fr) détaille les services et le dépannage.
-- **Langues et plateformes :** l’interface suit la langue d’Obsidian (chinois, anglais et français). Le plugin peut être activé sur ordinateur et mobile ; les interactions mobiles et la lecture restent à tester sur appareil.
+- **Langues et plateformes :** l’interface suit la langue d’Obsidian (chinois simplifié, anglais, français, japonais et allemand — `zh`, `en`, `fr`, `ja`, `de`). Le plugin peut être activé sur ordinateur et mobile ; les interactions mobiles et la lecture restent à tester sur appareil.
 
 ## Développement
 

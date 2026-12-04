@@ -1,4 +1,4 @@
-> [English](Service-connections.md) · [简体中文](Service-connections-zh-CN.md) · **Français**
+> [English](Service-connections.md) · [简体中文](Service-connections-zh-CN.md) · **Français** · [日本語](Service-connections-ja.md) · [Deutsch](Service-connections-de.md)
 
 Après avoir activé un module ou sélectionné une source quotidienne, ouvrez **Paramètres → Media Capture → Services**. Seuls les identifiants requis par vos fonctions actives s’affichent (Amap est partagé entre recherche de lieux et météo).
 

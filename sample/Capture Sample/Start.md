@@ -1,6 +1,6 @@
 ### Capture sample
 
-[[Capture Sample/Start|English]] · [[Capture Sample/zh-CN/开始使用|简体中文]] · [[Capture Sample/fr/Demarrer|Français]]
+[[Capture Sample/Start|English]] · [[Capture Sample/zh-CN/开始使用|简体中文]] · [[Capture Sample/fr/Demarrer|Français]] · [[Capture Sample/ja/はじめに|日本語]] · [[Capture Sample/de/Starten|Deutsch]]
 
 Copy all of Capture Sample to your vault root, keep its name, and open this page. Enable Media Capture first.
 
@@ -17,10 +17,11 @@ Interactive examples require Dataview. Install it through Settings → Community
 | Example | Requirements | Action |
 | --- | --- | --- |
 | [[Capture Sample/Reading\|Reading]] | Enable Reading tracking. No credentials needed. Enter a book title and date, load its progress, enter start and current pages, then save. The same title identifies the same book; load again after changing it. | data/reading.json and the sample Daily note for the selected date. |
-| [[Capture Sample/Series\|Series]] | Enable Series tracking and enter the TMDB API Read Access Token in Service connections. Search a series, choose a season, then check episodes. Checking an episode includes earlier unwatched episodes; unchecking affects only that episode. | data/series.json. Reopening the page reloads linked seasons and progress. |
-| [[Capture Sample/Places\|Places]] | Enable Place tracking and enter an Amap Web Service Key. Search a keyword with an optional city, then choose a result to record today’s visit. | Place notes under places and a places property in today’s sample Daily note. |
-| [[Capture Sample/Study\|Study]] | Enable Study sync and enter a Maimemo Token. Finish syncing in Maimemo, then press the button. This example syncs today in Asia/Shanghai, not historical dates. | Today’s sample Daily note: new_words, review_words and studied properties. |
-| [[Capture Sample/Exercise\|Exercise]] | Enable Exercise tracking. No credentials needed. Enter a video link or stable name, load saved choices, select muscle groups, then save. | data/exercise.json. Muscle identifiers are stable across languages; the bundled body map supports male/female and front/back views, and shares selections with the checkboxes. |
+| [[Capture Sample/Series\|Series]] | Enable Series tracking and enter the TMDB API Read Access Token in Service connections. Search a series, choose a season, then check episodes, refresh episode lists or unlink seasons. | data/series.json. Reopening the page reloads linked seasons and progress. |
+| [[Capture Sample/Courses\|Courses]] | Enable Series tracking. Paste a Bilibili multi-part/collection or YouTube playlist URL (YouTube API key optional for playlists over 100 items) to fetch episodes and track progress. | data/courses.json and today’s sample Daily note. |
+| [[Capture Sample/Places\|Places]] | Enable Place tracking and enter an Amap Web Service Key. Search a keyword with an optional city, reuse saved places, or reorder and remove today’s visits. | Place notes under places, a places property in today’s sample Daily note, and Places.base for Maps. |
+| [[Capture Sample/Study\|Study]] | Enable Study sync and enter a Maimemo Token. Finish syncing in Maimemo, then press the button. Shows recent synced days below. | Today’s sample Daily note: new_words, review_words and studied properties. |
+| [[Capture Sample/Exercise\|Exercise]] | Enable Exercise tracking. No credentials needed. Record daily weight in kg for the trend chart, or select muscle groups for a workout video and save. | weight property in daily notes and data/exercise.json with the bundled male/female, front/back body map. |
 | [[Capture Sample/Douban\|Douban]] | Enable Douban sync. Install the Douban plugin and sign in there. This example syncs finished, reading and wishlist book collections. Syncing many books may take time. | The marked region below. Covers are saved under image. Personal notes outside the markers are preserved. |
 
 - [[Capture Sample/Tasks|Task logging]]

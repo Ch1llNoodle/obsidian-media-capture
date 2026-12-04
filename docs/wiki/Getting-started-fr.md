@@ -1,4 +1,4 @@
-> [English](Getting-started.md) · [简体中文](Getting-started-zh-CN.md) · **Français**
+> [English](Getting-started.md) · [简体中文](Getting-started-zh-CN.md) · **Français** · [日本語](Getting-started-ja.md) · [Deutsch](Getting-started-de.md)
 
 Nécessite **Obsidian 1.8.7** ou ultérieur.
 

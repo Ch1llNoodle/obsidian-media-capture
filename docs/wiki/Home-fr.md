@@ -1,4 +1,4 @@
-> [English](Home.md) · [简体中文](Home-zh-CN.md) · **Français**
+> [English](Home.md) · [简体中文](Home-zh-CN.md) · **Français** · [日本語](Home-ja.md) · [Deutsch](Home-de.md)
 
 **Media Capture** enregistre vos liens de podcasts et vidéos sous forme de notes Markdown ordinaires dans Obsidian.
 

@@ -1,4 +1,4 @@
-> [English](Troubleshooting.md) · **简体中文** · [Français](Troubleshooting-fr.md)
+> [English](Troubleshooting.md) · **简体中文** · [Français](Troubleshooting-fr.md) · [日本語](Troubleshooting-ja.md) · [Deutsch](Troubleshooting-de.md)
 
 ## 常见问题速查
 

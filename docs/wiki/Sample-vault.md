@@ -1,4 +1,4 @@
-> **English** · [简体中文](Sample-vault-zh-CN.md) · [Français](Sample-vault-fr.md)
+> **English** · [简体中文](Sample-vault-zh-CN.md) · [Français](Sample-vault-fr.md) · [日本語](Sample-vault-ja.md) · [Deutsch](Sample-vault-de.md)
 
 The sample vault provides ready-to-use interactive pages and templates so you can try every module without writing code.
 
@@ -6,7 +6,7 @@ The sample vault provides ready-to-use interactive pages and templates so you ca
 
 1. Open the [source repository](https://github.com/Ch1llNoodle/obsidian-media-capture), select **Code → Download ZIP**, extract the archive, and open the `sample` folder.
 2. Copy the entire `Capture Sample` folder to your Obsidian vault root. Keep its folder name, `scripts/demo.js`, and `scripts/strings.json` intact.
-3. Open `Capture Sample/Start.md` and choose **English**, **简体中文**, or **Français**. Each language includes instructions, interactive controls, status messages, and Daily templates.
+3. Open `Capture Sample/Start.md` and choose **English**, **简体中文**, **Français**, **日本語** (`Capture Sample/ja/はじめに.md`), or **Deutsch** (`Capture Sample/de/Starten.md`). Each language includes instructions, interactive controls, status messages, and Daily templates.
 4. Enable the modules listed on the pages you want to try and fill in only their required credentials.
 
 ## Plugin dependencies
@@ -38,12 +38,16 @@ The sample vault provides ready-to-use interactive pages and templates so you ca
 
 ```text
 Capture Sample/
-├── Start.md       # Language picker and entry point
-├── data/          # Tracker JSON files
-├── daily/         # Generated Daily notes
-├── places/        # Place notes
-├── image/         # Downloaded covers
-└── scripts/       # Required demo.js & strings.json
+├── Start.md           # Language picker and English entry point
+├── zh-CN/开始使用.md  # Simplified Chinese guide
+├── fr/Demarrer.md     # French guide
+├── ja/はじめに.md     # Japanese guide
+├── de/Starten.md      # German guide
+├── data/              # Tracker JSON files
+├── daily/             # Generated Daily notes
+├── places/            # Place notes
+├── image/             # Downloaded covers
+└── scripts/           # Required demo.js & strings.json
 ```
 
 - Media capture and task logging continue using your existing plugin and core **Daily notes** settings.

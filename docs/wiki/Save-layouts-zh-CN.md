@@ -1,4 +1,4 @@
-> [English](Save-layouts.md) · **简体中文** · [Français](Save-layouts-fr.md)
+> [English](Save-layouts.md) · **简体中文** · [Français](Save-layouts-fr.md) · [日本語](Save-layouts-ja.md) · [Deutsch](Save-layouts-de.md)
 
 打开 **设置 → Media Capture → 功能 → 媒体采集 → 功能设置**，选择预设后点击 **应用预设**。
 

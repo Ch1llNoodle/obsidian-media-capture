@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const { buildSync } = require('esbuild');
 const yaml = require('js-yaml');
 
-for (const language of ['zh', 'en', 'fr']) test(`media settings and associations work in ${language}`, async () => {
+for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and associations work in ${language}`, async () => {
     const bundle = buildSync({ stdin: { contents: `export {default} from './src/main'; export {translate} from './src/i18n';`, resolveDir: path.resolve(__dirname, '..'), loader: 'ts' }, bundle: true,
         external: ['obsidian', '@codemirror/state', '@codemirror/view'], platform: 'browser', format: 'cjs', target: 'es2021', minify: true, write: false }).outputFiles[0].text;
     const all = node => [node, ...node.children.flatMap(all)];

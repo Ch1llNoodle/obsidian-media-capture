@@ -1,4 +1,4 @@
-> **English** · [简体中文](Home-zh-CN.md) · [Français](Home-fr.md)
+> **English** · [简体中文](Home-zh-CN.md) · [Français](Home-fr.md) · [日本語](Home-ja.md) · [Deutsch](Home-de.md)
 
 **Media Capture** saves podcast and video share links as ordinary Markdown notes in Obsidian.
 

@@ -1,6 +1,6 @@
 # Media Capture
 
-> [English](README.md) · **简体中文** · [Français](README.fr.md)  
+> [English](README.md) · **简体中文** · [Français](README.fr.md) · [日本語](README.ja.md) · [Deutsch](README.de.md)  
 > [用户手册 (Wiki)](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-zh-CN) · [示例笔记库](sample/README.md) · [发布页](https://github.com/Ch1llNoodle/obsidian-media-capture/releases)
 
 将**豆瓣**、**小宇宙**、**Apple Podcasts** 的播客及 **YouTube**、**Bilibili** 视频保存为 Obsidian 中的 Markdown 笔记，支持集中清单、独立笔记和按节目／频道归档。默认播客写入 `Podcasts.md`，视频写入 `Videos.md`。
@@ -34,7 +34,7 @@
 | **任务记录** | 将完成的 Markdown 任务和来源链接写入当天日记，沿用核心**日记**配置。取消勾选保留日志，再次完成更新时间。 |
 | **追踪与同步** | 按需开启剧集、阅读、地点、学习、运动、豆瓣收藏及日记来源。入口与依赖见 [功能模块](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Modules-zh-CN)。 |
 
-如需不写代码试用交互式追踪功能，可将整个 [Capture Sample](sample/README.md) 文件夹复制到笔记库根目录，打开 `Start.md` 选择语言：
+如需不写代码试用交互式追踪功能，可将整个 [Capture Sample](sample/README.md) 文件夹复制到笔记库根目录，打开 `Start.md` 选择语言（除中文、英文、法文外，也包含日语 `ja/はじめに.md` 与德语 `de/Starten.md`）：
 
 - 交互式追踪页需要 **Dataview** 并开启 **Enable JavaScript Queries**。
 - 日记来源模板使用 **Templater**；任务记录使用核心**日记**。
@@ -46,7 +46,7 @@
 
 - **本地数据：** `data.json` 保存设置与凭证，`records.json` 保存采集元信息及输出索引。跨设备同步时请保留这两个文件，公开配置前务必移除凭证。示例追踪数据保存在 `Capture Sample` 内。
 - **网络请求：** 采集与补图会访问媒体平台、公开目录及图片服务；启用的搜索、同步和日记来源访问对应服务商。DeepSeek 接收模板提供的提示词，豆瓣收藏请求使用登录 Cookie。**插件不含遥测。** 服务说明和排查步骤详见 [用户手册](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-zh-CN)。
-- **语言与平台：** 界面跟随 Obsidian 语言，支持中文、英文和法文。插件允许在桌面及移动端启用；移动端交互和播放兼容性仍待实机验证。
+- **语言与平台：** 界面跟随 Obsidian 语言，支持简体中文、英文、法文、日文和德文（`zh`、`en`、`fr`、`ja`、`de`）。插件允许在桌面及移动端启用；移动端交互和播放兼容性仍待实机验证。
 
 ## 开发
 

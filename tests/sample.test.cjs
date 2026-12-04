@@ -37,11 +37,12 @@ function fixture(request=async()=>{throw Error('Unexpected request');}) {
         createFolder:async p=>{files.set(p,'');},
         process:async(file,change)=>files.set(file.path,change(files.get(file.path))),
         getMarkdownFiles:()=>[...files.keys()].filter(p=>p.endsWith('.md')).map(p=>({path:p,extension:'md'})),
-    },workspace:{trigger(){},getLeaf:()=>({openFile:async file=>opened.push(file.path)})},metadataCache:{getFileCache:()=>({})},
+    },workspace:{trigger(){},getLeaf:()=>({openFile:async file=>opened.push(file.path)})},metadataCache:{getFileCache:file=>({frontmatter:metadata[file?.path]})},
         fileManager:{processFrontMatter:async(file,change)=>change(metadata[file.path]??={})}};
     const api=attach(app,async options=>{requests++;return request(options);},{tmdbToken:'test',amapKey:'test',maimemoToken:'test'});
     app.plugins.plugins['media-capture'].service={config:api.config};
-    const view=async (module,lang='zh')=>{const root=element();await run(app,{container:root,paragraph:text=>root.createEl('p',{text}),view:async(name,input)=>{const body=fs.readFileSync(path.join(sample,name.slice('Capture Sample/'.length),'view.js'),'utf8');await new AsyncFunction('app','dv','input',body)(app,{container:root},input);}},{module,lang,path:lang==='en'?'Capture Sample/Douban.md':lang==='fr'?'Capture Sample/fr/Douban.md':'Capture Sample/zh-CN/豆瓣收藏.md'});return root;};
+    const doubanPaths={en:'Capture Sample/Douban.md',fr:'Capture Sample/fr/Douban.md',ja:'Capture Sample/ja/Douban.md',de:'Capture Sample/de/Douban.md',zh:'Capture Sample/zh-CN/豆瓣收藏.md'};
+    const view=async (module,lang='zh')=>{const root=element();await run(app,{container:root,paragraph:text=>root.createEl('p',{text}),view:async(name,input)=>{const body=fs.readFileSync(path.join(sample,name.slice('Capture Sample/'.length),'view.js'),'utf8');await new AsyncFunction('app','dv','input',body)(app,{container:root},input);}},{module,lang,path:doubanPaths[lang]??doubanPaths.zh});return root;};
     const button=(root,text)=>all(root).find(node=>node.tag==='button'&&node.text===text);
     const input=(root,name)=>all(root).find(node=>node['aria-label']===name);
     return {...api,app,files,metadata,opened,view,button,input,requests:()=>requests};
@@ -49,7 +50,7 @@ function fixture(request=async()=>{throw Error('Unexpected request');}) {
 
 test('sample trackers open without requests or new files and explain disabled modules',async()=>{
     const f=fixture();
-    for(const module of ['reading','series','places','study','exercise','douban']) {
+    for(const module of ['reading','series','courses','places','study','exercise','douban']) {
         await f.view(module);assert.equal(f.requests(),0);assert.equal(f.files.size,0);
     }
     f.config.modules.reading=false;
@@ -122,41 +123,46 @@ test('sample links, view paths and Daily template work without private configura
     assert(result.includes('### 2026-11-16'));assert(result.includes('## Notes'));assert.equal(f.requests(),0);
 });
 
-test('sample controls and saved identifiers work across English and French',async()=>{
+test('sample controls and saved identifiers work across English, French, Japanese and German',async()=>{
     const f=fixture();
     let root=await f.view('reading','en');
     f.input(root,'Current page').value='18';
     await f.button(root,'Save reading progress').click();
-    root=await f.view('reading','fr');
-    assert.equal(f.input(root,'Page actuelle').value,'18');
+    for(const [lang,pageLabel] of [['fr','Page actuelle'],['ja','現在ページ'],['de','Aktuelle Seite']]) {
+        root=await f.view('reading',lang);
+        assert.equal(f.input(root,pageLabel).value,'18',lang);
+    }
     root=await f.view('exercise','en');
     all(root).find(node=>node.type==='checkbox').checked=true;
     await f.button(root,'Save muscle selections').click();
-    root=await f.view('exercise','fr');
-    assert.equal(all(root).find(node=>node.type==='checkbox').checked,true);
+    for(const lang of ['fr','ja','de']) {
+        root=await f.view('exercise',lang);
+        assert.equal(all(root).find(node=>node.type==='checkbox').checked,true,lang);
+    }
     assert.deepEqual(JSON.parse(f.files.get('Capture Sample/data/exercise.json'))['sample-workout'],['chest']);
-    for(const lang of ['en','fr']) for(const module of ['reading','series','places','study','exercise','douban']) {
+    for(const lang of ['en','fr','ja','de']) for(const module of ['reading','series','courses','places','study','exercise','douban']) {
         const page=await f.view(module,lang);
         const labels=all(page).flatMap(node=>[node.text??'',node.textContent??'',node['aria-label']??'']).join(' ');
-        assert(!/[\u3400-\u9fff]/.test(labels),`${lang}/${module}: ${labels}`);
+        if(lang!=='ja') assert(!/[\u3400-\u9fff]/.test(labels),`${lang}/${module}: ${labels}`);
     }
 });
 
 test('sample translations preserve placeholders and translated Daily templates run offline',async()=>{
     const dictionaries=JSON.parse(fs.readFileSync(path.join(sample,'scripts/strings.json'),'utf8'));
-    assert.deepEqual(Object.keys(dictionaries.en).sort(),Object.keys(dictionaries.fr).sort());
+    for(const locale of ['fr','ja','de']) assert.deepEqual(Object.keys(dictionaries[locale]).sort(),Object.keys(dictionaries.en).sort(),locale);
     const placeholders=text=>[...text.matchAll(/\{\d+\}/g)].map(match=>match[0]).sort();
-    for(const locale of ['en','fr']) for(const [key,text] of Object.entries(dictionaries[locale])) {
+    for(const locale of ['en','fr','ja','de']) for(const [key,text] of Object.entries(dictionaries[locale])) {
         assert(text.trim(),`${locale}: ${key}`);
-        assert.deepEqual(placeholders(text),placeholders(key));
+        assert.deepEqual(placeholders(text),placeholders(key),`${locale}: ${key}`);
+        if(locale!=='ja') assert(!/[\u3400-\u9fff]/.test(text),`${locale}: ${key} -> ${text}`);
     }
     const f=fixture();Object.keys(f.config.dailySources).forEach(key=>{f.config.dailySources[key]='none';});
-    for(const lang of ['en','fr']) {
+    for(const lang of ['en','fr','ja','de']) {
         const template=readDailyTemplate(lang==='en'?'':lang,'templates/Daily.md');
         const render=new AsyncFunction('app','tp','let tR="";'+template+';return tR;');
         const result=await render(f.app,{file:{title:'2026-11-16'}});
-        assert(result.includes('## Notes'));
-        assert(!/[\u3400-\u9fff]/.test(result));
+        assert(result.includes('## Notes'),lang);
+        if(lang!=='ja') assert(!/[\u3400-\u9fff]/.test(result),lang);
     }
     assert.equal(f.requests(),0);
 });
@@ -185,7 +191,7 @@ test('bundled body map switches all views and saves diagram and checkbox selecti
 
 test('sample Places saves visits and reuses the same place across languages',async()=>{
     const f=fixture(async()=>({status:200,json:{status:'1',pois:[{id:'sample-place',name:'Example Park',pname:'',cityname:'Beijing',adname:'',address:'Sample road',location:'116.4,39.9'}]}}));
-    for(const lang of ['en','fr','zh']) {
+    for(const lang of ['en','fr','ja','de','zh']) {
         const root=await f.view('places',lang);
         all(root).find(node=>node.tag==='input').value='Example Park';
         await all(root).find(node=>node.tag==='button').click();
@@ -197,7 +203,7 @@ test('sample Places saves visits and reuses the same place across languages',asy
         assert.deepEqual(f.metadata[day].places,['[['+notes[0].slice(0,-3)+'|Example Park]]']);
         assert.equal(choice.disabled,false);
     }
-    assert.equal(f.requests(),3);
+    assert.equal(f.requests(),5);
 });
 
 test('sample Study replaces counts, preserves activity at zero and retains data on failure',async()=>{
@@ -205,7 +211,7 @@ test('sample Study replaces counts, preserves activity at zero and retains data 
     const f=fixture(async options=>failed?{status:401,json:{}}:{status:200,json:{data:options.url.endsWith('get_today_items')
         ? {today_items:[{voc_id:'new',is_new:true,is_finished:true},{voc_id:'review',is_new:false,is_finished:true}]}
         : {progress:{finished,total:10,study_time:30}}}});
-    for(const lang of ['en','fr','zh']) {
+    for(const lang of ['en','fr','ja','de','zh']) {
         const root=await f.view('study',lang),button=all(root).find(node=>node.tag==='button');
         await button.click();
         const day=f.opened.at(-1);assert(day?.startsWith('Capture Sample/daily/'));
@@ -215,14 +221,91 @@ test('sample Study replaces counts, preserves activity at zero and retains data 
         failed=true;const opened=f.opened.length;await button.click();
         assert.equal(f.opened.length,opened);
         assert.deepEqual(f.metadata[day],{new_words:0,review_words:0,studied:true});
-        assert(all(root).some(node=>node.textContent?.includes('Token')));
+        assert(all(root).some(node=>/Token|トークン/.test(node.textContent??'')),lang);
         assert.equal(button.disabled,false);failed=false;finished=2;
     }
 });
 
 test('sample Daily source guides point to the template directory of their language',()=>{
-    for(const [page,directory] of [['Daily-sources.md','templates'],['fr/Daily-sources.md','fr/templates'],['zh-CN/日记来源.md','zh-CN/templates']]) {
+    for(const [page,directory] of [['Daily-sources.md','templates'],['fr/Daily-sources.md','fr/templates'],['ja/デイリーソース.md','ja/templates'],['de/Daily-Quellen.md','de/templates'],['zh-CN/日记来源.md','zh-CN/templates']]) {
         assert(fs.readFileSync(path.join(sample,page),'utf8').includes('Capture Sample/'+directory),page);
         assert(fs.existsSync(path.join(sample,directory,'Daily.md')));
     }
+});
+
+test('sample Exercise saves daily weights, renders trend chart with range filters and opens daily notes across languages',async()=>{
+    const f=fixture();
+    const root=await f.view('exercise','en');
+    assert.equal(all(root).filter(n=>n.tag==='svg'&&n.class==='capture-weight-svg').length,0);
+    f.input(root,'Weight date').value='2026-10-01';
+    f.input(root,'Weight (kg)').value='68.0';
+    await f.button(root,'Save weight').click();
+    assert.equal(f.metadata['Capture Sample/daily/2026-10-01.md'].weight,68);
+    f.input(root,'Weight date').value='2026-12-04';
+    f.input(root,'Weight (kg)').value='65.4';
+    await f.button(root,'Save weight').click();
+    assert.equal(f.metadata['Capture Sample/daily/2026-12-04.md'].weight,65.4);
+    const chart=()=>all(root).find(n=>n.tag==='svg'&&n.class==='capture-weight-svg');
+    assert(chart(),'Expected weight trend SVG after saving weights');
+    assert.equal(all(chart()).filter(n=>n.tag==='circle').length,2);
+    f.button(root,'30D').click();
+    assert.equal(all(chart()).filter(n=>n.tag==='circle').length,1);
+    await all(chart()).find(n=>n.tag==='circle').click();
+    await Promise.resolve();await Promise.resolve();
+    assert.equal(f.opened.at(-1),'Capture Sample/daily/2026-12-04.md');
+    for(const lang of ['fr','ja','de']) {
+        const langRoot=await f.view('exercise',lang);
+        const langChart=all(langRoot).find(n=>n.tag==='svg'&&n.class==='capture-weight-svg');
+        assert.equal(all(langChart).filter(n=>n.tag==='circle').length,2,lang);
+        if(lang!=='ja') {
+            const labels=all(langRoot).flatMap(n=>[n.text??'',n.textContent??'',n['aria-label']??'']).join(' ');
+            assert(!/[\u3400-\u9fff]/.test(labels),`${lang}: ${labels}`);
+        }
+    }
+    const frRoot=await f.view('exercise','fr');
+    f.input(frRoot,'Date du poids').value='2026-12-04';
+    f.input(frRoot,'Poids (kg)').value='';
+    await f.button(frRoot,'Enregistrer le poids').click();
+    assert.equal('weight' in f.metadata['Capture Sample/daily/2026-12-04.md'],false);
+    assert.equal(f.requests(),0);
+});
+
+test('sample Courses fetches Bilibili playlists, checks episodes, refreshes and unlinks',async()=>{
+    const f=fixture(async()=>({status:200,json:{code:0,data:{bvid:'BV1xx411c7mD',title:'Sample Course',pages:[{page:1,part:'Intro'},{page:2,part:'Core'}]}}}));
+    const root=await f.view('courses','en');
+    f.input(root,'Course playlist URL').value='https://www.bilibili.com/video/BV1xx411c7mD';
+    await f.button(root,'Fetch playlist').click();
+    const saved=JSON.parse(f.files.get('Capture Sample/data/courses.json'));
+    assert.equal(saved.catalog['bilibili:BV1xx411c7mD'].episodes.length,2);
+    assert.deepEqual(saved.current['bilibili:BV1xx411c7mD'].seasons['bilibili:BV1xx411c7mD'].episodeNumbers,[1,2]);
+    const checks=all(root).filter(n=>n.type==='checkbox');
+    assert.equal(checks.length,2);
+    checks[1].checked=true;await checks[1].change();
+    assert.deepEqual(JSON.parse(f.files.get('Capture Sample/data/courses.json')).current['bilibili:BV1xx411c7mD'].seasons['bilibili:BV1xx411c7mD'].watched,[1,2]);
+    await f.button(root,'Refresh episodes').click();
+    assert.equal(f.requests(),2);
+    await f.button(root,'Unlink').click();
+    assert.equal(JSON.parse(f.files.get('Capture Sample/data/courses.json')).current['bilibili:BV1xx411c7mD'].seasons['bilibili:BV1xx411c7mD'].active,false);
+});
+
+test('sample Places supports reordering, removing visits, reusing saved notes and bundles Places.base',async()=>{
+    const f=fixture(async options=>({status:200,json:{status:'1',pois:[options.url.includes('Park')
+        ? {id:'p1',name:'Park',pname:'',cityname:'Beijing',adname:'',address:'Road 1',location:'116.4,39.9'}
+        : {id:'p2',name:'Museum',pname:'',cityname:'Beijing',adname:'',address:'Road 2',location:'116.5,39.9'}]}}));
+    const root=await f.view('places','en');
+    f.input(root,'Place keywords').value='Park';
+    await f.button(root,'Search places').click();
+    await f.button(root,'Park Beijing').click();
+    f.input(root,'Place keywords').value='Museum';
+    await f.button(root,'Search places').click();
+    await f.button(root,'Museum Beijing').click();
+    const day=f.opened.at(-1);
+    assert.equal(f.metadata[day].places.length,2);
+    await f.button(root,'Down').click();
+    assert(f.metadata[day].places[0].includes('Museum'));
+    await f.button(root,'Remove').click();
+    assert.equal(f.metadata[day].places.length,1);
+    const baseText=fs.readFileSync(path.join(sample,'Places.base'),'utf8');
+    assert(baseText.includes('Capture Sample/places'));
+    assert(!/Snowstorm|Tracking\//.test(baseText));
 });

@@ -1,4 +1,4 @@
-> [English](Sample-vault.md) · [简体中文](Sample-vault-zh-CN.md) · **Français**
+> [English](Sample-vault.md) · [简体中文](Sample-vault-zh-CN.md) · **Français** · [日本語](Sample-vault-ja.md) · [Deutsch](Sample-vault-de.md)
 
 Le coffre exemple fournit des pages interactives et modèles prêts à l’emploi pour tester chaque module sans écrire de code.
 
@@ -6,7 +6,7 @@ Le coffre exemple fournit des pages interactives et modèles prêts à l’emplo
 
 1. Ouvrez le [dépôt source](https://github.com/Ch1llNoodle/obsidian-media-capture), choisissez **Code → Download ZIP**, extrayez l’archive puis ouvrez `sample`.
 2. Copiez tout le dossier `Capture Sample` à la racine de votre coffre Obsidian en conservant son nom, `scripts/demo.js` et `scripts/strings.json`.
-3. Ouvrez `Capture Sample/Start.md` et choisissez **Français**, **English** ou **简体中文**. Chaque langue inclut instructions, contrôles interactifs, messages d’état et modèles quotidiens.
+3. Ouvrez `Capture Sample/Start.md` et choisissez **Français**, **English**, **简体中文**, **日本語** (`Capture Sample/ja/はじめに.md`) ou **Deutsch** (`Capture Sample/de/Starten.md`). Chaque langue inclut instructions, contrôles interactifs, messages d’état et modèles quotidiens.
 4. Activez les modules indiqués sur les pages que vous souhaitez essayer et renseignez uniquement leurs identifiants.
 
 ## Dépendances des plugins
@@ -38,12 +38,16 @@ Le coffre exemple fournit des pages interactives et modèles prêts à l’emplo
 
 ```text
 Capture Sample/
-├── Start.md       # Sélecteur de langue et point d’entrée
-├── data/          # Fichiers JSON des suivis
-├── daily/         # Notes quotidiennes générées
-├── places/        # Notes de lieux
-├── image/         # Couvertures téléchargées
-└── scripts/       # Fichiers requis demo.js et strings.json
+├── Start.md           # Sélecteur de langue et point d’entrée anglais
+├── zh-CN/开始使用.md  # Guide en chinois simplifié
+├── fr/Demarrer.md     # Guide en français
+├── ja/はじめに.md     # Guide en japonais
+├── de/Starten.md      # Guide en allemand
+├── data/              # Fichiers JSON des suivis
+├── daily/             # Notes quotidiennes générées
+├── places/            # Notes de lieux
+├── image/             # Couvertures téléchargées
+└── scripts/           # Fichiers requis demo.js et strings.json
 ```
 
 - La capture de médias et le journal des tâches conservent vos réglages existants du plugin et des **Notes quotidiennes** principales.

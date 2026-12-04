@@ -1,4 +1,4 @@
-> **English** · [简体中文](Modules-zh-CN.md) · [Français](Modules-fr.md)
+> **English** · [简体中文](Modules-zh-CN.md) · [Français](Modules-fr.md) · [日本語](Modules-ja.md) · [Deutsch](Modules-de.md)
 
 Enable only the modules you need under **Settings → Media Capture → Features**. The in-app help guide explains preparation, actions, and expected results for each feature, while settings stay focused on switches and configuration.
 

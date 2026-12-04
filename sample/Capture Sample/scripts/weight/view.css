@@ -1,0 +1,113 @@
+.capture-sample-weight {
+  margin-block: 12px 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 12px;
+  color: var(--text-normal);
+}
+
+.capture-sample-weight .capture-weight-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.capture-sample-weight .capture-weight-head h4 {
+  margin: 0;
+}
+
+.capture-sample-weight .capture-weight-head [role="group"] {
+  display: flex;
+  gap: 4px;
+}
+
+.capture-sample-weight button[aria-pressed="true"] {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.capture-sample-weight .capture-weight-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 10px;
+}
+
+.capture-sample-weight .capture-weight-form label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.capture-sample-weight .capture-weight-form input[type="number"] {
+  width: 84px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.capture-sample-weight .capture-weight-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 10px 0 4px;
+  font-size: var(--font-ui-small);
+}
+
+.capture-sample-weight .capture-weight-latest {
+  font-weight: 600;
+}
+
+.capture-sample-weight .capture-weight-meta,
+.capture-sample-weight .capture-weight-empty {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.capture-sample-weight .capture-weight-empty {
+  margin: 10px 0 0;
+}
+
+.capture-sample-weight svg.capture-weight-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 220px;
+  margin-top: 8px;
+  overflow: visible;
+}
+
+.capture-sample-weight .capture-weight-grid {
+  stroke: var(--background-modifier-border);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.capture-sample-weight .capture-weight-axis {
+  fill: var(--text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.capture-sample-weight .capture-weight-line {
+  fill: none;
+  stroke: var(--interactive-accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.capture-sample-weight .capture-weight-point {
+  fill: var(--background-primary);
+  stroke: var(--interactive-accent);
+  stroke-width: 2;
+  cursor: pointer;
+}
+
+.capture-sample-weight .capture-weight-point:hover,
+.capture-sample-weight .capture-weight-point:focus-visible {
+  fill: var(--interactive-accent);
+  outline: none;
+}

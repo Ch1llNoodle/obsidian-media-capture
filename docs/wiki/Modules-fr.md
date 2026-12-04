@@ -1,4 +1,4 @@
-> [English](Modules.md) · [简体中文](Modules-zh-CN.md) · **Français**
+> [English](Modules.md) · [简体中文](Modules-zh-CN.md) · **Français** · [日本語](Modules-ja.md) · [Deutsch](Modules-de.md)
 
 Dans **Paramètres → Media Capture → Fonctions**, activez uniquement les modules dont vous avez besoin. Le guide d’aide intégré détaille préparation, actions et résultats, tandis que les paramètres restent centrés sur les interrupteurs et réglages.
 

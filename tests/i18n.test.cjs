@@ -15,11 +15,11 @@ test('release metadata requires the Obsidian version that provides the language 
     const versions=JSON.parse(fs.readFileSync(path.join(root,'versions.json'),'utf8'));
     assert.equal(versions[manifest.version],manifest.minAppVersion);
 });
-const bundle = buildSync({stdin:{contents: `export * from './src/i18n'; export * from './src/media-state'; export {en} from './src/locales/en'; export {fr} from './src/locales/fr';`, resolveDir:root, loader:'ts'},bundle:true,format:'cjs',platform:'browser',external:['obsidian'],write:false}).outputFiles[0].text;
+const bundle = buildSync({stdin:{contents: `export * from './src/i18n'; export * from './src/media-state'; export * from './src/help-links'; export {en} from './src/locales/en'; export {fr} from './src/locales/fr'; export {ja} from './src/locales/ja'; export {de} from './src/locales/de';`, resolveDir:root, loader:'ts'},bundle:true,format:'cjs',platform:'browser',external:['obsidian'],write:false}).outputFiles[0].text;
 let language = 'en';
 const context = {module:{exports:{}},require:()=>({getLanguage:()=>language})};
 vm.runInNewContext(bundle,context);
-const {translate,t,resolveLocale,en,fr} = context.module.exports;
+const {translate,t,resolveLocale,manualUrl,en,fr,ja,de} = context.module.exports;
 
 test('media status identifiers stay canonical while podcast and video labels follow the language',()=>{
     const {MEDIA_STATES,isMediaState,mediaStateLabel}=context.module.exports;
@@ -29,22 +29,39 @@ test('media status identifiers stay canonical while podcast and video labels fol
     language='zh'; assert.equal(mediaStateLabel('completed'),'听过'); assert.equal(mediaStateLabel('completed',true),'看过');
     language='en'; assert.equal(mediaStateLabel('in-progress'),'Listening'); assert.equal(mediaStateLabel('in-progress',true),'Watching');
     language='fr'; assert.equal(mediaStateLabel('wishlist'),'À écouter'); assert.equal(mediaStateLabel('wishlist',true),'À regarder');
+    language='ja'; assert.equal(mediaStateLabel('completed'),'聴いた'); assert.equal(mediaStateLabel('completed',true),'見た');
+    language='de'; assert.equal(mediaStateLabel('in-progress'),'Höre gerade'); assert.equal(mediaStateLabel('in-progress',true),'Schaue gerade');
 });
 
 test('locale follows Obsidian language, handles regional codes and defaults to English',()=>{
-    for(const [code,expected] of [['zh-CN','zh'],['zh_TW','zh'],['fr-CA','fr'],['FR','fr'],['en-GB','en'],['de','en'],['','en']]) assert.equal(resolveLocale(code),expected);
+    for(const [code,expected] of [['zh-CN','zh'],['zh_TW','zh'],['fr-CA','fr'],['FR','fr'],['ja-JP','ja'],['JA','ja'],['de-AT','de'],['de','de'],['en-GB','en'],['es','en'],['','en']]) assert.equal(resolveLocale(code),expected);
     language='fr'; assert.equal(t('保存'),'Enregistrer');
     language='zh'; assert.equal(t('保存'),'保存');
-    language='de'; assert.equal(t('保存'),'Save');
+    language='ja'; assert.equal(t('保存'),'保存'); assert.equal(t('听过'),'聴いた');
+    language='de'; assert.equal(t('保存'),'Speichern');
+    language='es'; assert.equal(t('保存'),'Save');
+    assert.equal(manualUrl('zh-CN').endsWith('/wiki/Home-zh-CN'),true);
+    assert.equal(manualUrl('en').endsWith('/wiki/Home'),true);
+    assert.equal(manualUrl('fr').endsWith('/wiki/Home-fr'),true);
+    assert.equal(manualUrl('ja-JP').endsWith('/wiki/Home-ja'),true);
+    assert.equal(manualUrl('de-DE').endsWith('/wiki/Home-de'),true);
+    assert.equal(manualUrl('es').endsWith('/wiki/Home'),true);
 });
 
-test('all static translated messages have complete English and French catalogs and matching placeholders',()=>{
-    assert.deepEqual(Object.keys(fr).sort(),Object.keys(en).sort());
+test('all static translated messages have complete English, French, Japanese and German catalogs and matching placeholders',()=>{
+    const catalogs = {fr,ja,de};
+    for(const [locale,catalog] of Object.entries(catalogs)) {
+        assert.deepEqual(Object.keys(catalog).sort(),Object.keys(en).sort(),locale);
+    }
     const placeholders = text => [...text.matchAll(/\{\d+\}/g)].map(match=>match[0]).sort();
     for(const [key,value] of Object.entries(en)) {
-        assert(value.trim(),key); assert(fr[key].trim(),key);
+        assert(value.trim(),key);
         assert.deepEqual(placeholders(value),placeholders(key),key);
-        assert.deepEqual(placeholders(fr[key]),placeholders(key),key);
+        for(const [locale,catalog] of Object.entries(catalogs)) {
+            assert(catalog[key].trim(),`${locale}: ${key}`);
+            assert.deepEqual(placeholders(catalog[key]),placeholders(key),`${locale}: ${key}`);
+        }
+        assert(!/[\u3400-\u9fff]/.test(de[key]),`de contains CJK: ${key} -> ${de[key]}`);
     }
     for(const file of fs.readdirSync(path.join(root,'src')).filter(name=>name.endsWith('.ts'))) {
         const source=ts.createSourceFile(file,fs.readFileSync(path.join(root,'src',file),'utf8'),ts.ScriptTarget.Latest,true);
@@ -59,7 +76,11 @@ test('all static translated messages have complete English and French catalogs a
 test('substitution preserves user text and template variables without a second translation pass',()=>{
     const text='Personal {{link}} {1} <title> / private note';
     assert.equal(translate('fr','目标不是 Markdown 文件：{0}',text),'La cible n’est pas un fichier Markdown : '+text);
-    assert(translate('fr','集中清单需要含 {{link}} 的单行列表模板。').includes('{{link}}'));
-    assert.equal(translate('fr','unknown message {0}',text),'unknown message '+text);
-    assert.equal(translate('fr','toString'),'toString');
+    assert.equal(translate('ja','目标不是 Markdown 文件：{0}',text),'対象は Markdown ファイルではありません：'+text);
+    assert.equal(translate('de','目标不是 Markdown 文件：{0}',text),'Ziel ist keine Markdown-Datei: '+text);
+    for(const locale of ['fr','ja','de']) {
+        assert(translate(locale,'集中清单需要含 {{link}} 的单行列表模板。').includes('{{link}}'),locale);
+        assert.equal(translate(locale,'unknown message {0}',text),'unknown message '+text,locale);
+        assert.equal(translate(locale,'toString'),'toString',locale);
+    }
 });

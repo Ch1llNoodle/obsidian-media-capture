@@ -1,0 +1,19 @@
+filters:
+  and:
+    - file.inFolder("Capture Sample/places")
+    - coordinates != null
+properties:
+  file.name:
+    displayName: Place
+views:
+  - type: map
+    name: Map
+    coordinates: note.coordinates
+    markerIcon: note.icon
+    markerColor: note.color
+    mapHeight: 400
+  - type: table
+    name: Places
+    order:
+      - file.name
+      - coordinates

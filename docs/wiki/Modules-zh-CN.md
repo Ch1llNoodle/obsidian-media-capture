@@ -1,4 +1,4 @@
-> [English](Modules.md) · **简体中文** · [Français](Modules-fr.md)
+> [English](Modules.md) · **简体中文** · [Français](Modules-fr.md) · [日本語](Modules-ja.md) · [Deutsch](Modules-de.md)
 
 在 **设置 → Media Capture → 功能** 中按需开启模块即可。内置使用指南的“各功能用法”会说明每个模块的准备、操作与结果，设置页则专注于开关与参数配置。
 

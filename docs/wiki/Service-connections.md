@@ -1,4 +1,4 @@
-> **English** · [简体中文](Service-connections-zh-CN.md) · [Français](Service-connections-fr.md)
+> **English** · [简体中文](Service-connections-zh-CN.md) · [Français](Service-connections-fr.md) · [日本語](Service-connections-ja.md) · [Deutsch](Service-connections-de.md)
 
 After enabling a module or selecting a Daily source, open **Settings → Media Capture → Service connections**. Only the credentials required by your active features are shown (Amap is shared by place search and weather).
 

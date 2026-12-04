@@ -1,0 +1,45 @@
+> [English](Modules.md) · [简体中文](Modules-zh-CN.md) · [Français](Modules-fr.md) · [日本語](Modules-ja.md) · **Deutsch**
+
+Aktiviere unter **Einstellungen → Media Capture → Funktionen** nur die Module, die du wirklich brauchst. Die In-App-Hilfe erklärt Vorbereitung, Ablauf und erwartete Ergebnisse jeder Funktion, während die Einstellungen auf Schalter und Konfiguration fokussiert bleiben.
+
+> [!NOTE]
+> Das Deaktivieren eines Moduls behält dessen Einstellungen und vorhandene Einträge bei, blockiert jedoch neue Aufzeichnungen.
+
+## Modulübersicht
+
+| Modul | Einstiegspunkt | Voraussetzungen |
+| --- | --- | --- |
+| **Medien erfassen** | Seitenleistensymbol oder Befehl **Medien erfassen** | Freigabelink (kein Dienstschlüssel) |
+| **Aufgabenprotokoll** | Eine normale Markdown-Aufgabe abhaken | Kern-Plugin **Tagesnotizen** + konfigurierte Protokoll-Überschrift |
+| **Serien-Tracking** | Begleitseite für Serien oder Kurse | TMDB API Read Access Token (TV-Serien); optional YouTube API Key (Playlists; Bilibili ohne Schlüssel) |
+| **Lese-Tracking** | Begleitseite fürs Lesen | Buchtitel und Seitenbereich (kein Dienstschlüssel) |
+| **Orte-Tracking** | Begleitseite für Orte | Amap Web Service Key |
+| **Lern-Sync** | Schaltfläche auf der Lern-Begleitseite | Maimemo Open API Token |
+| **Trainings-Tracking** | Begleitseite fürs Training | Video-ID und Muskelgruppen-Auswahl (kein Dienstschlüssel) |
+| **Douban-Sync** | Synchronisierungs-Schaltfläche auf der Begleitseite | Installiertes und angemeldetes Douban-Plugin |
+| **Tagesnotiz-Quellen** | Neue Notiz aus einer kompatiblen Vorlage | Aktivierte Quellen + jeweils erforderliche Zugangsdaten |
+
+## Begleitseiten
+
+Media Capture stellt die Aufzeichnungsoperationen bereit; dein Vault liefert die interaktiven Seiten und das visuelle Layout.
+
+> [!IMPORTANT]
+> Das Einschalten eines Moduls oder Eingeben eines Tokens erstellt **nicht** automatisch ein Bücherregal, eine Karte oder eine Tagesnotiz-Vorlage. Kopiere die fertigen Beispiele aus dem [Beispiel-Vault](Sample-vault-de.md), um jedes Modul ohne eigene Skripte auszuprobieren.
+
+### Modulspezifisches Verhalten
+
+- **Serien-Tracking:** Das Abhaken einer Episode markiert den Fortschritt kumulativ bis einschließlich dieser Episode; das Abwählen betrifft nur diese einzelne Episode.
+- **Lese-Tracking:** Speichert den Seitenbereich jedes Tages unabhängig.
+- **Lern-Sync:** Zielt immer auf den aktuellen Tag gemäß der Zeitzone der Seite (`Asia/Shanghai` im Beispiel-Vault).
+
+## Tagesnotiz-Quellen
+
+Standort, Wetter, Mondphase, Gruß und Gedicht lassen sich unabhängig aktivieren und stehen standardmäßig alle auf **Aus**:
+
+- **Kein Schlüssel für Mondphase nötig:** Verwendet `wttr.in` ohne Zugangsdaten.
+- **Sicherer Rückfall:** Eine deaktivierte oder fehlgeschlagene Quelle liefert leeren Inhalt zurück, sodass deine Vorlage auf ihren Standardwert zurückfallen kann.
+- **Nicht destruktiv:** Das Aktivieren einer Quelle überschreibt niemals bestehende Tagesnotizen.
+
+---
+
+[← Speicher-Layouts](Save-layouts-de.md) · [Dienst-Zugangsdaten →](Service-connections-de.md)

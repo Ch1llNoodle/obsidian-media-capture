@@ -1,4 +1,4 @@
-> **English** · [简体中文](Save-layouts-zh-CN.md) · [Français](Save-layouts-fr.md)
+> **English** · [简体中文](Save-layouts-zh-CN.md) · [Français](Save-layouts-fr.md) · [日本語](Save-layouts-ja.md) · [Deutsch](Save-layouts-de.md)
 
 Open **Settings → Media Capture → Features → Media capture → Feature settings**, choose a preset, and select **Apply preset**.
 

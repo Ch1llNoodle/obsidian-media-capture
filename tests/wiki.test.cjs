@@ -8,11 +8,13 @@ test('Wiki contains all language pages and rewrites links for publication',async
     const {readWikiPages,wikiContent,wikiRemote}=await import('../scripts/publish-wiki.mjs');
     const pages=await readWikiPages();
     for(const topic of ['Home','Getting-started','Save-layouts','Modules','Service-connections','Sample-vault','Troubleshooting']) {
-        for(const suffix of ['','-zh-CN','-fr']) assert(pages.has(topic+suffix+'.md'));
+        for(const suffix of ['','-zh-CN','-fr','-ja','-de']) assert(pages.has(topic+suffix+'.md'),topic+suffix+'.md');
     }
     assert(pages.has('_Sidebar.md'));assert(pages.has('_Footer.md'));
-    const rendered=wikiContent('[Guide](Getting-started-fr.md#installation) [Source](https://example.test/README.md)');
+    const rendered=wikiContent('[Guide](Getting-started-fr.md#installation) [JP](Home-ja.md) [DE](Modules-de.md#reading) [Source](https://example.test/README.md)');
     assert(rendered.includes('[Guide](Getting-started-fr#installation)'));
+    assert(rendered.includes('[JP](Home-ja)'));
+    assert(rendered.includes('[DE](Modules-de#reading)'));
     assert(rendered.includes('[Source](https://example.test/README.md)'));
     assert.equal(wikiRemote('git@github.com:owner/repo.git'),'git@github.com:owner/repo.wiki.git');
     assert.equal(wikiRemote('https://github.com/owner/repo.git'),'https://github.com/owner/repo.wiki.git');

@@ -34,6 +34,30 @@
 
 ---
 
+### 日本語
+
+- [ホーム](Home-ja.md)
+- [インストールと初回記録](Getting-started-ja.md)
+- [保存レイアウト](Save-layouts-ja.md)
+- [機能モジュール](Modules-ja.md)
+- [サービス認証情報](Service-connections-ja.md)
+- [サンプル保管庫](Sample-vault-ja.md)
+- [トラブルシューティング](Troubleshooting-ja.md)
+
+---
+
+### Deutsch
+
+- [Startseite](Home-de.md)
+- [Erster Eintrag](Getting-started-de.md)
+- [Speicher-Layouts](Save-layouts-de.md)
+- [Funktionsmodule](Modules-de.md)
+- [Dienst-Zugangsdaten](Service-connections-de.md)
+- [Beispiel-Vault](Sample-vault-de.md)
+- [Fehlerbehebung](Troubleshooting-de.md)
+
+---
+
 ### Links
 
 - [Repository](https://github.com/Ch1llNoodle/obsidian-media-capture)

@@ -1,4 +1,4 @@
-> [English](Home.md) · **简体中文** · [Français](Home-fr.md)
+> [English](Home.md) · **简体中文** · [Français](Home-fr.md) · [日本語](Home-ja.md) · [Deutsch](Home-de.md)
 
 **Media Capture** 可将播客与视频分享链接保存为 Obsidian 中的普通 Markdown 笔记。
 
