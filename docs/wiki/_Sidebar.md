@@ -1,4 +1,4 @@
-<details>
+<details open>
 <summary><strong>English</strong></summary>
 
 - [Home](Home.md)
