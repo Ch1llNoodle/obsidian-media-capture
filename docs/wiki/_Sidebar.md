@@ -1,4 +1,5 @@
-### English
+<details>
+<summary><strong>English</strong></summary>
 
 - [Home](Home.md)
 - [First record](Getting-started.md)
@@ -8,9 +9,10 @@
 - [Sample vault](Sample-vault.md)
 - [Troubleshooting](Troubleshooting.md)
 
----
+</details>
 
-### 简体中文
+<details>
+<summary><strong>简体中文</strong></summary>
 
 - [使用手册首页](Home-zh-CN.md)
 - [安装与第一次采集](Getting-started-zh-CN.md)
@@ -20,9 +22,10 @@
 - [示例笔记库](Sample-vault-zh-CN.md)
 - [常见问题](Troubleshooting-zh-CN.md)
 
----
+</details>
 
-### Français
+<details>
+<summary><strong>Français</strong></summary>
 
 - [Accueil](Home-fr.md)
 - [Premier enregistrement](Getting-started-fr.md)
@@ -32,9 +35,10 @@
 - [Coffre exemple](Sample-vault-fr.md)
 - [Dépannage](Troubleshooting-fr.md)
 
----
+</details>
 
-### 日本語
+<details>
+<summary><strong>日本語</strong></summary>
 
 - [ホーム](Home-ja.md)
 - [インストールと初回記録](Getting-started-ja.md)
@@ -44,9 +48,10 @@
 - [サンプル保管庫](Sample-vault-ja.md)
 - [トラブルシューティング](Troubleshooting-ja.md)
 
----
+</details>
 
-### Deutsch
+<details>
+<summary><strong>Deutsch</strong></summary>
 
 - [Startseite](Home-de.md)
 - [Erster Eintrag](Getting-started-de.md)
@@ -55,6 +60,8 @@
 - [Dienst-Zugangsdaten](Service-connections-de.md)
 - [Beispiel-Vault](Sample-vault-de.md)
 - [Fehlerbehebung](Troubleshooting-de.md)
+
+</details>
 
 ---
 
