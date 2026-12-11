@@ -4,7 +4,7 @@
 
 #### Préparation
 
-Activez Synchronisation Douban. Installez le plugin Douban et connectez-vous. Cet exemple synchronise les livres terminés, en cours et à lire. Une grande collection peut prendre du temps.
+Activez Synchronisation Douban. Installez le plugin Douban et connectez-vous. Choisissez Livres, Séries, Films ou Musique pour synchroniser les collections du plus récent au plus ancien. Les séries terminées clôturent aussi la progression d’épisodes en cours si le suivi des séries est activé. Une grande collection peut prendre du temps.
 
 Résultat: Zone délimitée ci-dessous. Couvertures dans image. Le texte personnel hors des marqueurs est conservé.
 

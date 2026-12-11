@@ -8,6 +8,7 @@ interface StoredSeason { watched: number[]; episodeNumbers: number[]; active?: b
 interface StoredSnapshot { id?: number; season?: number; seasons: Record<string, StoredSeason> }
 export interface SeriesData { schemaVersion: 2; catalog: Record<string, { name: string; episodes: SeriesEpisode[] }>; current: Record<string, StoredSnapshot>; days: Record<string, Record<string, StoredSnapshot>> }
 export interface SaveSeriesProgress { path?: string | null; id: string; update: (value: SeriesSnapshot) => SeriesSnapshot; fallback?: SeriesSnapshot; syncCurrent?: boolean; todayPath?: string }
+export interface CompleteSeriesTarget { id: string; diaryPath?: string | null }
 export type SeriesChange = { type: 'season'; seriesId: number; season: number; name: string; episodes: SeriesEpisode[] }
     | { type: 'collection'; key: string; name: string; episodes: SeriesEpisode[] }
     | { type: 'episodes'; key: string; episodes: SeriesEpisode[] }
@@ -140,6 +141,34 @@ return {
         } });
         return result;
     },
+    completeCurrent: (targets: CompleteSeriesTarget[]) => transact(data => {
+        let changed = false;
+        for (const target of targets) {
+            identity(target.id);
+            if (target.diaryPath) identity(target.diaryPath);
+            const currentSnapshot = Object.prototype.hasOwnProperty.call(data.current, target.id) ? data.current[target.id] : undefined;
+            if (!currentSnapshot) continue;
+            if (target.diaryPath) {
+                const existing = data.days[target.diaryPath]?.[target.id];
+                const hydrated = hydrate(existing ?? currentSnapshot, data.catalog);
+                let hasActiveEpisodes = false;
+                for (const season of Object.values(hydrated.seasons ?? {})) {
+                    if (season.active === false) continue;
+                    const allNumbers = (season.episodes ?? []).map(ep => ep.number);
+                    if (!allNumbers.length) continue;
+                    hasActiveEpisodes = true;
+                    season.watched = [...new Set([...(season.watched ?? []), ...allNumbers])].sort((a, b) => a - b);
+                }
+                if (hasActiveEpisodes) {
+                    const day = data.days[target.diaryPath] ?? (data.days[target.diaryPath] = {});
+                    day[target.id] = compact(hydrated, data.catalog);
+                }
+            }
+            delete data.current[target.id];
+            changed = true;
+        }
+        return changed ? undefined : false;
+    }),
     removeCurrent: (ids: string[]) => transact(data => {
         let changed = false;
         for (const id of ids) if (Object.prototype.hasOwnProperty.call(data.current, id)) { delete data.current[id]; changed = true; }

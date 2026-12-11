@@ -4,7 +4,7 @@
 
 #### Preparation
 
-Enable Douban sync. Install the Douban plugin and sign in there. This example syncs finished, reading and wishlist book collections. Syncing many books may take time.
+Enable Douban sync. Install the Douban plugin and sign in there. Choose Books, Series, Movies or Music to sync collections in newest-first order. Syncing finished Series also completes active episode progress when Series tracking is enabled. Large collections may take time.
 
 Output: The marked region below. Covers are saved under image. Personal notes outside the markers are preserved.
 

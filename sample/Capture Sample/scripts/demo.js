@@ -16,11 +16,11 @@ await(async () => {
         dv.paragraph(t("先安装并启用 Media Capture，再重新打开本页。"));
         return;
     }
-    if (!plugin.service.config.modules[moduleId]) {
+    const records = plugin.records;
+    if (!records?.moduleEnabled?.(moduleId)) {
         dv.paragraph(t("先到 Media Capture → 功能开启本页对应的模块，再重新打开本页。"));
         return;
     }
-    const records = plugin.records;
     const root = dv.container.createDiv();
     const status = root.createEl('p', { attr: { role: 'status', 'aria-live': 'polite' } });
     const today = () => {
@@ -140,6 +140,20 @@ await(async () => {
             const store = records.series(`${base}/data/series.json`);
             const query = field(t("剧集名称"));
             const choices = root.createDiv(), progress = root.createDiv();
+            const renderCompleted = async () => {
+                const day = await store.readDiary(diaryPath(today()));
+                const current = await store.readCurrent();
+                const done = Object.entries(day).filter(([id]) => !Object.prototype.hasOwnProperty.call(current, id));
+                if (!done.length)
+                    return;
+                progress.createEl('p', { text: t("今日已完成：") });
+                for (const [, snapshot] of done)
+                    for (const season of Object.values(snapshot.seasons ?? {})) {
+                        if (season.active === false)
+                            continue;
+                        progress.createEl('p', { text: t("{0}（已看 {1}/{2} 集）", season.name, season.watched.length, season.episodes.length) });
+                    }
+            };
             const render = async () => {
                 progress.empty();
                 for (const [id, snapshot] of Object.entries(await store.readCurrent()))
@@ -158,6 +172,12 @@ await(async () => {
                                 await render();
                             });
                         }
+                        action(header, t("标记看完"), async () => {
+                            const path = await ensureDay(today());
+                            await store.completeCurrent([{ id, diaryPath: path }]);
+                            status.textContent = t("已标记看完；全部集数已记录到今天的示例日记并移出在看列表。");
+                            await render();
+                        });
                         action(header, t("取消关联"), async () => {
                             const path = await ensureDay(today());
                             await store.change({ id, path, syncCurrent: true, fallback: snapshot }, { type: 'deactivate', key });
@@ -168,7 +188,7 @@ await(async () => {
                             const label = progress.createEl('label');
                             const checked = label.createEl('input', { type: 'checkbox' });
                             checked.checked = season.watched.includes(episode.number);
-                            label.createEl('span', { text: ` ${episode.number}. ${episode.name ?? ''} ` });
+                            label.createEl('span', { text: ` ${episode.number}. ${episode.name ?? ''}${episode.date ? ` (${episode.date})` : ''} ` });
                             checked.addEventListener('change', async () => {
                                 checked.disabled = true;
                                 try {
@@ -185,6 +205,7 @@ await(async () => {
                             });
                         }
                     }
+                await renderCompleted();
             };
             action(root, t("搜索剧集"), async () => {
                 const results = await records.services.searchTv(query.value);
@@ -234,6 +255,12 @@ await(async () => {
                                 await render();
                             });
                         }
+                        action(header, t("标记看完"), async () => {
+                            const path = await ensureDay(today());
+                            await store.completeCurrent([{ id, diaryPath: path }]);
+                            status.textContent = t("已标记看完；全部集数已记录到今天的示例日记并移出在看列表。");
+                            await render();
+                        });
                         action(header, t("取消关联"), async () => {
                             const path = await ensureDay(today());
                             await store.change({ id, path, syncCurrent: true, fallback: snapshot }, { type: 'deactivate', key });
@@ -244,7 +271,7 @@ await(async () => {
                             const label = progress.createEl('label');
                             const checked = label.createEl('input', { type: 'checkbox' });
                             checked.checked = season.watched.includes(episode.number);
-                            label.createEl('span', { text: ` ${episode.number}. ${episode.name ?? ''} ` });
+                            label.createEl('span', { text: ` ${episode.number}. ${episode.name ?? ''}${episode.date ? ` (${episode.date})` : ''} ` });
                             checked.addEventListener('change', async () => {
                                 checked.disabled = true;
                                 try {
@@ -261,7 +288,18 @@ await(async () => {
                             });
                         }
                     }
-                if (!count)
+                const day = await store.readDiary(diaryPath(today()));
+                const done = Object.entries(day).filter(([id]) => !Object.prototype.hasOwnProperty.call(current, id));
+                if (done.length) {
+                    progress.createEl('p', { text: t("今日已完成：") });
+                    for (const [, snapshot] of done)
+                        for (const season of Object.values(snapshot.seasons ?? {})) {
+                            if (season.active === false)
+                                continue;
+                            progress.createEl('p', { text: t("{0}（已看 {1}/{2} 集）", season.name, season.watched.length, season.episodes.length) });
+                        }
+                }
+                if (!count && !done.length)
                     progress.createEl('p', { text: t("暂无课程记录。粘贴 Bilibili 分 P／合集或 YouTube 播放列表链接获取分集。") });
             };
             action(root, t("获取分集列表"), async () => {
@@ -280,7 +318,63 @@ await(async () => {
         }
         else if (kind === 'places') {
             const query = field(t("地点关键词")), city = field(t("城市（可留空）"));
-            let results, visitsHost, savedHost;
+            let results, visitsHost, mapHost, savedHost;
+            let mapKey = '';
+            const buildMapSource = paths => [
+                '```base',
+                'filters:',
+                '  and:',
+                '    - coordinates != null',
+                '    - or:',
+                ...paths.map(filePath => `      - ${JSON.stringify(`file.path == ${JSON.stringify(filePath)}`)}`),
+                'properties:',
+                '  file.name:',
+                '    displayName: Place',
+                'views:',
+                '  - type: map',
+                '    name: Map',
+                '    coordinates: note.coordinates',
+                '    markerIcon: note.icon',
+                '    markerColor: note.color',
+                '    mapHeight: 320',
+                '```',
+            ].join('\n');
+            const renderTodayMap = current => {
+                if (typeof dv.el !== 'function')
+                    return;
+                if (app.plugins?.enabledPlugins && !app.plugins.enabledPlugins.has('maps')) {
+                    mapHost.empty();
+                    mapKey = '';
+                    return;
+                }
+                const paths = [];
+                for (const entry of current) {
+                    const targetPath = linkTarget(entry);
+                    if (!targetPath)
+                        continue;
+                    const filePath = targetPath.endsWith('.md') ? targetPath : `${targetPath}.md`;
+                    const file = app.vault.getAbstractFileByPath(filePath);
+                    if (!file)
+                        continue;
+                    const fm = app.metadataCache.getFileCache(file)?.frontmatter;
+                    if (fm && fm.coordinates == null)
+                        continue;
+                    if (!paths.includes(filePath))
+                        paths.push(filePath);
+                }
+                if (!paths.length) {
+                    if (mapKey)
+                        mapHost.empty();
+                    mapKey = '';
+                    return;
+                }
+                const nextKey = JSON.stringify([...paths].sort());
+                if (nextKey === mapKey)
+                    return;
+                mapKey = nextKey;
+                mapHost.empty();
+                dv.el('div', buildMapSource(paths), { container: mapHost });
+            };
             const renderVisits = () => {
                 visitsHost.empty();
                 savedHost.empty();
@@ -315,6 +409,7 @@ await(async () => {
                         });
                     });
                 }
+                renderTodayMap(current);
                 const placeFiles = app.vault.getMarkdownFiles().filter(file => file.path.startsWith(`${base}/places/`)).sort((a, b) => a.path.localeCompare(b.path));
                 if (placeFiles.length) {
                     savedHost.createEl('p', { text: t("复用已有地点：") });
@@ -346,6 +441,7 @@ await(async () => {
             });
             results = root.createDiv();
             visitsHost = root.createDiv();
+            mapHost = root.createDiv();
             savedHost = root.createDiv();
             renderVisits();
         }
@@ -361,8 +457,10 @@ await(async () => {
                     if (!match)
                         continue;
                     const fm = app.metadataCache.getFileCache(file)?.frontmatter;
-                    if (typeof fm?.new_words === 'number' || typeof fm?.review_words === 'number')
-                        rows.push({ date: match[1], newWords: fm.new_words ?? 0, reviewWords: fm.review_words ?? 0 });
+                    const newWords = typeof fm?.new_words === 'number' ? fm.new_words : 0;
+                    const reviewWords = typeof fm?.review_words === 'number' ? fm.review_words : 0;
+                    if (newWords + reviewWords > 0)
+                        rows.push({ date: match[1], newWords, reviewWords });
                 }
                 rows.sort((a, b) => b.date.localeCompare(a.date));
                 if (!rows.length)
@@ -420,23 +518,70 @@ await(async () => {
             await load();
         }
         else if (kind === 'douban') {
-            action(root, t("同步豆瓣书籍收藏"), async () => {
+            const typeLabel = root.createEl('label');
+            typeLabel.createEl('span', { text: t("收藏类型") + ' ' });
+            const typeSelect = typeLabel.createEl('select');
+            typeSelect.setAttribute('aria-label', t("收藏类型"));
+            for (const [value, label] of [['book', t("书籍")], ['teleplay', t("剧集")], ['movie', t("电影")], ['music', t("音乐")]]) {
+                typeSelect.createEl('option', { value, text: label });
+            }
+            typeSelect.value = 'book';
+            root.createEl('br');
+            action(root, t("同步豆瓣收藏"), async () => {
                 const cookie = app.plugins.plugins['obsidian-douban-plugin']?.settings?.loginCookiesContent;
                 if (!cookie)
                     throw Error(t("先安装 Douban 插件并登录豆瓣，再同步。"));
                 const path = input.path;
                 if (typeof path !== 'string' || !path.startsWith(base + '/'))
                     throw Error(t("请从示例笔记打开豆瓣同步。"));
-                await records.syncDouban({ kind: 'book', path, cookie, catalogs: [{ path }], imageFolder: `${base}/image`, onProgress: value => { status.textContent = t("正在读取豆瓣收藏…"); } }, (latest, captured) => {
+                const syncKind = ['book', 'teleplay', 'movie', 'music'].includes(typeSelect.value) ? typeSelect.value : 'book';
+                let syncedEntries = [];
+                await records.syncDouban({ kind: syncKind, path, cookie, catalogs: [{ path }], imageFolder: `${base}/image`, onProgress: () => { status.textContent = t("正在读取豆瓣收藏…"); } }, (latest, captured) => {
+                    syncedEntries = captured.entries;
                     const begin = '<!-- douban:start -->', end = '<!-- douban:end -->';
                     const first = latest.indexOf(begin), last = latest.indexOf(end);
                     if (first < 0 || last <= first)
                         throw Error(t("同步区域标记缺失，记录未替换。"));
-                    const headings = { collect: t("读过"), do: t("在读"), wish: t("想读") };
-                    const sections = Object.entries(headings).map(([state, heading]) => '### ' + heading + '\n\n' + captured.entries.filter(entry => entry.state === state).map(entry => `- ${entry.date} ${entry.cover ? `![|24](<${entry.cover}>) ` : ''}[${entry.label}](<${entry.url}>) ^douban-${entry.id}`).join('\n')).join('\n\n');
+                    const oldRegion = latest.slice(first + begin.length, last);
+                    const previousLines = new Map();
+                    for (const line of oldRegion.split(/\r?\n/)) {
+                        const id = /\^douban-(\d+)\s*$/.exec(line)?.[1];
+                        if (id)
+                            previousLines.set(id, line);
+                    }
+                    const headings = syncKind === 'book'
+                        ? { do: t("在读"), collect: t("读过"), wish: t("想读") }
+                        : syncKind === 'music'
+                            ? { do: t("在听"), collect: t("听过"), wish: t("想听") }
+                            : { do: t("在看"), collect: t("看过"), wish: t("想看") };
+                    const states = syncKind === 'book'
+                        ? { do: '在读', collect: '读过', wish: '想读' }
+                        : syncKind === 'music'
+                            ? { do: '在听', collect: '听过', wish: '想听' }
+                            : { do: '在看', collect: '看过', wish: '想看' };
+                    // Stable date-desc sort preserves Douban's newest-first order within the same day.
+                    const ordered = [...captured.entries].sort((a, b) => b.date.localeCompare(a.date));
+                    const sections = ['do', 'collect', 'wish'].map(state => {
+                        const rows = ordered.filter(entry => entry.state === state).map(entry => {
+                            const sources = /<!-- media-sources:start -->.*?<!-- media-sources:end -->/.exec(previousLines.get(entry.id) ?? '')?.[0] ?? '';
+                            const typeMarker = syncKind === 'book' ? '' : ` <!-- douban-type: ${syncKind} -->`;
+                            return `- ${entry.date} ${entry.cover ? `![|24](<${entry.cover}>) ` : ''}[${entry.label}](<${entry.url}>) <!-- douban-state: ${states[state]} -->${typeMarker}${sources ? ' ' + sources : ''} ^douban-${entry.id}`;
+                        });
+                        return '### ' + headings[state] + '\n\n' + rows.join('\n');
+                    }).join('\n\n');
                     return latest.slice(0, first + begin.length) + '\n\n' + sections + '\n\n' + latest.slice(last);
                 });
-                status.textContent = t("书籍收藏已更新；同步区之外的手写内容保留。");
+                if (syncKind === 'teleplay' && records.moduleEnabled('series')) {
+                    const collected = syncedEntries.filter(entry => entry.state === 'collect');
+                    if (collected.length) {
+                        const store = records.series(`${base}/data/series.json`);
+                        await store.completeCurrent(collected.map(entry => {
+                            const day = diaryPath(entry.date);
+                            return { id: entry.id, diaryPath: app.vault.getAbstractFileByPath(day) ? day : null };
+                        }));
+                    }
+                }
+                status.textContent = t("收藏已更新（共 {0} 条）；同步区之外的手写内容保留。", syncedEntries.length);
             });
         }
     }

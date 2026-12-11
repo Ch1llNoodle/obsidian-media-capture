@@ -4,7 +4,7 @@
 
 #### Vorbereitung
 
-Aktiviere Douban-Synchronisierung. Installiere das Douban-Plugin und melde dich dort an. Dieses Beispiel synchronisiert gelesene, aktuelle und gemerkte Büchersammlungen. Bei vielen Büchern kann die Synchronisierung etwas dauern.
+Aktiviere Douban-Synchronisierung. Installiere das Douban-Plugin und melde dich dort an. Wähle Bücher, Serien, Filme oder Musik, um Sammlungen chronologisch absteigend zu synchronisieren. Abgeschlossene Serien schließen bei aktiviertem Serien-Tracking auch den aktiven Folgenfortschritt ab. Große Sammlungen können etwas dauern.
 
 Ausgabe: Der markierte Bereich unten. Cover werden unter image gespeichert. Eigene Notizen außerhalb der Markierungen bleiben erhalten.
 

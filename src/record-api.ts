@@ -38,7 +38,22 @@ export class CaptureRecords {
         searchPlaces: (keyword: string, city = '') => this.use('places', () => this.clients.places.searchPlaces(this.credential('amapKey'), keyword, city)),
         suggestPlaces: (keyword: string, city = '') => this.use('places', () => this.clients.places.suggestPlaces(this.credential('amapKey'), keyword, city)),
     };
-    constructor(private readonly app: App, private readonly getCredential: (name: string) => string, private readonly active: () => void, private readonly config: () => Readonly<CaptureSettingsData>) {}
+    constructor(
+        private readonly app: App,
+        private readonly getCredential: (name: string) => string,
+        private readonly active: () => void,
+        private readonly config: () => Readonly<CaptureSettingsData>,
+        private readonly readMediaMetadata: (id: string) => Readonly<Record<string, string>> | undefined = () => undefined,
+    ) {}
+    mediaMetadata(id: string): Readonly<Record<string, string>> | undefined {
+        this.active();
+        const values = this.readMediaMetadata(id);
+        return values ? { ...values } : undefined;
+    }
+    moduleEnabled(id: ModuleId): boolean {
+        this.active();
+        return Boolean(this.config().modules[id]);
+    }
     private guard(id: ModuleId): () => void { return () => { this.active(); requireModule(this.config(), id); }; }
     private async use<T>(id: ModuleId, operation: () => Promise<T>): Promise<T> {
         const guard = this.guard(id); guard();

@@ -10,14 +10,14 @@ function runtime(requestUrl = async () => { throw Error('Unexpected network requ
     mod._compile('const window = {setTimeout, clearTimeout};\n'+source, path.join(root, 'tests', 'capture-record-test.cjs'));
     return mod.exports;
 }
-function attach(app, requestUrl, keys = {}) {
+function attach(app, requestUrl, keys = {}, noteMetadata = {}) {
     app.vault.getFileByPath ??= path => { const file = app.vault.getAbstractFileByPath(path); if (file) file.extension ??= path.split('.').pop(); return file; };
     app.workspace ??= {trigger(){}};
     app.plugins ??= {plugins:{}};
     let active = true;
     const api = runtime(requestUrl);
     const config = api.validateSettings({modules:{media:true,tasks:false,series:true,reading:true,places:true,study:true,exercise:true,douban:true,daily:true},dailySources:{location:'tencent',weather:'amap',moon:'wttr',greeting:'deepseek',poetry:'jinrishici'}});
-    const records = new api.CaptureRecords(app, name => keys[name] ?? '', () => { if (!active) throw Error('Capture unloaded'); }, () => config);
+    const records = new api.CaptureRecords(app, name => keys[name] ?? '', () => { if (!active) throw Error('Capture unloaded'); }, () => config, id => noteMetadata[id]);
     app.plugins.plugins['media-capture'] = {records};
     return {records,config,dispose:()=>{active=false;}};
 }

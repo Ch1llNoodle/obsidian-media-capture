@@ -40,12 +40,12 @@ function fixture(request=async()=>{throw Error('Unexpected request');}) {
     },workspace:{trigger(){},getLeaf:()=>({openFile:async file=>opened.push(file.path)})},metadataCache:{getFileCache:file=>({frontmatter:metadata[file?.path]})},
         fileManager:{processFrontMatter:async(file,change)=>change(metadata[file.path]??={})}};
     const api=attach(app,async options=>{requests++;return request(options);},{tmdbToken:'test',amapKey:'test',maimemoToken:'test'});
-    app.plugins.plugins['media-capture'].service={config:api.config};
     const doubanPaths={en:'Capture Sample/Douban.md',fr:'Capture Sample/fr/Douban.md',ja:'Capture Sample/ja/Douban.md',de:'Capture Sample/de/Douban.md',zh:'Capture Sample/zh-CN/豆瓣收藏.md'};
-    const view=async (module,lang='zh')=>{const root=element();await run(app,{container:root,paragraph:text=>root.createEl('p',{text}),view:async(name,input)=>{const body=fs.readFileSync(path.join(sample,name.slice('Capture Sample/'.length),'view.js'),'utf8');await new AsyncFunction('app','dv','input',body)(app,{container:root},input);}},{module,lang,path:doubanPaths[lang]??doubanPaths.zh});return root;};
+    const elCalls=[];
+    const view=async (module,lang='zh')=>{const root=element();await run(app,{container:root,paragraph:text=>root.createEl('p',{text}),el:(tag,text,options)=>{elCalls.push({tag,text,options});return (options?.container??root).createEl(tag,{text});},view:async(name,input)=>{const body=fs.readFileSync(path.join(sample,name.slice('Capture Sample/'.length),'view.js'),'utf8');await new AsyncFunction('app','dv','input',body)(app,{container:root},input);}},{module,lang,path:doubanPaths[lang]??doubanPaths.zh});return root;};
     const button=(root,text)=>all(root).find(node=>node.tag==='button'&&node.text===text);
     const input=(root,name)=>all(root).find(node=>node['aria-label']===name);
-    return {...api,app,files,metadata,opened,view,button,input,requests:()=>requests};
+    return {...api,app,files,metadata,opened,elCalls,view,button,input,requests:()=>requests};
 }
 
 test('sample trackers open without requests or new files and explain disabled modules',async()=>{
@@ -99,15 +99,43 @@ test('sample series can search, link a season, save progress and reload it',asyn
     const reopened=await f.view('series');assert.equal(all(reopened).find(node=>node.type==='checkbox').checked,true);
 });
 
-test('sample Douban sync preserves text outside its managed region',async()=>{
-    const f=fixture(async()=>({status:200,text:'<title>Book collection (0)</title>'}));
+test('sample Douban sync preserves text outside its managed region, same-day order, and completes finished series',async()=>{
+    const musicHtml=(state)=>state==='collect'
+        ? '<title>Music (2)</title><div class="grid-view"><div class="item"><div class="pic"><a href="https://music.douban.com/subject/25920195/"><img src="https://img9.doubanio.com/a.jpg"></a></div><div class="info"><ul><li class="title"><a href="https://music.douban.com/subject/25920195/"><em>0</em></a></li><li><span class="date">2026-12-04</span></li></ul></div></div><div class="item"><div class="pic"><a href="https://music.douban.com/subject/5342124/"><img src="https://img9.doubanio.com/b.jpg"></a></div><div class="info"><ul><li class="title"><a href="https://music.douban.com/subject/5342124/"><em>Implode</em></a></li><li><span class="date">2026-12-04</span></li></ul></div></div></div>'
+        : '<title>Music (0)</title>';
+    const tvHtml=(state)=>state==='collect'
+        ? '<title>TV (1)</title><div class="grid-view"><div class="item"><div class="pic"><a href="https://movie.douban.com/subject/26838164/"><img src="https://img9.doubanio.com/c.jpg"></a></div><div class="info"><ul><li class="title"><a href="https://movie.douban.com/subject/26838164/"><em>Fleabag</em></a></li><li><span class="date">2026-12-10</span></li></ul></div></div></div>'
+        : '<title>TV (0)</title>';
+    const f=fixture(async options=>{
+        if(options.url.includes('music.douban.com')) return {status:200,text:musicHtml(options.url.includes('/collect')?'collect':'other')};
+        if(options.url.includes('movie.douban.com/subject/26838164/')) return {status:200,text:'<script type="application/ld+json">{"@type":"TVSeries","name":"Fleabag"}</script>'};
+        if(options.url.includes('movie.douban.com')) return {status:200,text:tvHtml(options.url.includes('/collect')?'collect':'other')};
+        if(options.url.includes('doubanio.com')) return {status:404,arrayBuffer:new ArrayBuffer(0)};
+        return {status:200,text:'<title>Book collection (0)</title>'};
+    });
     f.app.plugins.plugins['obsidian-douban-plugin']={settings:{loginCookiesContent:'dbcl2="1:sample"'}};
     const p='Capture Sample/zh-CN/豆瓣收藏.md',original=fs.readFileSync(path.join(sample,'zh-CN','豆瓣收藏.md'),'utf8');f.files.set(p,original);
-    const root=await f.view('douban');await f.button(root,'同步豆瓣书籍收藏').click();
+    const root=await f.view('douban');await f.button(root,'同步豆瓣收藏').click();
     const updated=f.files.get(p);
     assert.equal(updated.split('<!-- douban:start -->')[0],original.split('<!-- douban:start -->')[0]);
     assert.equal(updated.split('<!-- douban:end -->')[1],original.split('<!-- douban:end -->')[1]);
     assert(updated.includes('### 读过'));assert.equal(f.requests(),3);
+    // Switch to music and verify newest-first same-day order (0 stays above Implode)
+    f.input(root,'收藏类型').value='music';
+    await f.button(root,'同步豆瓣收藏').click();
+    const musicUpdated=f.files.get(p);
+    assert(musicUpdated.includes('### 听过'));
+    assert(musicUpdated.indexOf('^douban-25920195')<musicUpdated.indexOf('^douban-5342124'));
+    // Switch to teleplay and verify finished series completes active progress on completion diary
+    const day='Capture Sample/daily/2026-12-10.md';
+    f.files.set(day,'---\ndate: 2026-12-10\n---\n');
+    const store=f.records.series('Capture Sample/data/series.json');
+    await store.change({id:'26838164',path:null,syncCurrent:true},{type:'season',seriesId:67070,season:1,name:'S1',episodes:[{number:1,name:'E1'},{number:2,name:'E2'}]});
+    f.input(root,'收藏类型').value='teleplay';
+    await f.button(root,'同步豆瓣收藏').click();
+    const seriesSaved=JSON.parse(f.files.get('Capture Sample/data/series.json'));
+    assert.equal('26838164' in seriesSaved.current,false);
+    assert.deepEqual(seriesSaved.days[day]['26838164'].seasons['67070:1'].watched,[1,2]);
 });
 
 test('sample links, view paths and Daily template work without private configuration',async()=>{
@@ -162,6 +190,7 @@ test('sample translations preserve placeholders and translated Daily templates r
         const render=new AsyncFunction('app','tp','let tR="";'+template+';return tR;');
         const result=await render(f.app,{file:{title:'2026-11-16'}});
         assert(result.includes('## Notes'),lang);
+        assert(/[🌑🌒🌓🌔🌕🌖🌗🌘]/u.test(result),`${lang}: expected offline fallback moon`);
         if(lang!=='ja') assert(!/[\u3400-\u9fff]/.test(result),lang);
     }
     assert.equal(f.requests(),0);
@@ -301,11 +330,43 @@ test('sample Places supports reordering, removing visits, reusing saved notes an
     await f.button(root,'Museum Beijing').click();
     const day=f.opened.at(-1);
     assert.equal(f.metadata[day].places.length,2);
+    const mapsBeforeReorder=f.elCalls.length;
+    assert.equal(mapsBeforeReorder,2);
+    assert(f.elCalls.at(-1).text.includes('type: map'));
     await f.button(root,'Down').click();
     assert(f.metadata[day].places[0].includes('Museum'));
+    assert.equal(f.elCalls.length,mapsBeforeReorder);
     await f.button(root,'Remove').click();
     assert.equal(f.metadata[day].places.length,1);
     const baseText=fs.readFileSync(path.join(sample,'Places.base'),'utf8');
     assert(baseText.includes('Capture Sample/places'));
     assert(!/Snowstorm|Tracking\//.test(baseText));
+});
+
+test('sample Series and Courses mark finished atomically via completeCurrent and hide active checkboxes',async()=>{
+    const f=fixture(async options=>options.url.includes('bilibili')
+        ? {status:200,json:{code:0,data:{bvid:'BV1xx411c7mD',title:'Sample Course',pages:[{page:1,part:'Intro'},{page:2,part:'Core'}]}}}
+        : {status:200,json:options.url.includes('search/tv')?{results:[{id:42,name:'Example',first_air_date:'2020-01-01'}]}:options.url.includes('/season/')?{episodes:[{episode_number:1,name:'Pilot',air_date:'2020-01-01'},{episode_number:2,name:'Finale',air_date:'2020-01-08'}]}:{seasons:[{season_number:1,name:'Season 1',episode_count:2}]}});
+    const sRoot=await f.view('series','en');
+    f.input(sRoot,'Series title').value='Example';
+    await f.button(sRoot,'Search series').click();
+    await f.button(sRoot,'Example 2020').click();
+    await f.button(sRoot,'Season 1 (2 episodes)').click();
+    await f.button(sRoot,'Mark finished').click();
+    const seriesSaved=JSON.parse(f.files.get('Capture Sample/data/series.json'));
+    assert.equal('42' in seriesSaved.current,false);
+    const [[,seriesDay]]=Object.entries(seriesSaved.days);
+    assert.deepEqual(seriesDay['42'].seasons['42:1'].watched,[1,2]);
+    assert.equal(all(sRoot).filter(n=>n.type==='checkbox').length,0);
+    assert(all(sRoot).some(n=>n.text==='Completed today:'));
+
+    const cRoot=await f.view('courses','en');
+    f.input(cRoot,'Course playlist URL').value='https://www.bilibili.com/video/BV1xx411c7mD';
+    await f.button(cRoot,'Fetch playlist').click();
+    await f.button(cRoot,'Mark finished').click();
+    const coursesSaved=JSON.parse(f.files.get('Capture Sample/data/courses.json'));
+    assert.equal('bilibili:BV1xx411c7mD' in coursesSaved.current,false);
+    const [[,courseDay]]=Object.entries(coursesSaved.days);
+    assert.deepEqual(courseDay['bilibili:BV1xx411c7mD'].seasons['bilibili:BV1xx411c7mD'].watched,[1,2]);
+    assert.equal(all(cRoot).filter(n=>n.type==='checkbox').length,0);
 });

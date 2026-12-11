@@ -74,17 +74,57 @@ test('episode actions preserve daily history and implement cumulative checking a
     await assert.rejects(store.change(context,{type:'toggle',key:'42:1',number:99,checked:true}),/分集/);
 });
 
+test('completeCurrent atomically marks active episodes watched on the completion diary and clears current',async()=>{
+    const {records,files}=fixture();const store=records.series('episodes.json');
+    await store.change({id:'show',path:'day-1.md',syncCurrent:true},{type:'season',seriesId:67,season:1,name:'S1',episodes:[1,2,3,4,5,6].map(number=>({number}))});
+    await store.change({id:'show',path:'day-1.md',syncCurrent:true},{type:'toggle',key:'67:1',number:5,checked:true});
+    await store.change({id:'show',path:'day-1.md',syncCurrent:true},{type:'season',seriesId:67,season:0,name:'Special',episodes:[1,2].map(number=>({number}))});
+    await store.change({id:'show',path:'day-1.md',syncCurrent:true},{type:'deactivate',key:'67:0'});
+    await store.change({id:'other',path:'day-1.md',syncCurrent:true},{type:'collection',key:'bilibili:BV1',name:'Course',episodes:[1,2,3].map(number=>({number}))});
+    await store.completeCurrent([{id:'show',diaryPath:'day-2.md'},{id:'missing',diaryPath:'day-2.md'}]);
+    assert.equal((await store.readCurrent()).show,undefined);
+    assert((await store.readCurrent()).other,'unrelated current entries remain intact');
+    const day2=(await store.readDiary('day-2.md')).show;
+    assert.deepEqual(day2.seasons['67:1'].watched,[1,2,3,4,5,6]);
+    assert.deepEqual(day2.seasons['67:0'].watched,[]);
+    assert.deepEqual((await store.readDiary('day-1.md')).show.seasons['67:1'].watched,[1,2,3,4,5]);
+    const before=files.get('episodes.json');
+    await store.completeCurrent([{id:'show',diaryPath:'day-3.md'}]);
+    assert.equal(files.get('episodes.json'),before,'already-completed id is a no-op');
+    await store.completeCurrent([{id:'other',diaryPath:null}]);
+    assert.equal((await store.readCurrent()).other,undefined);
+    assert.equal((await store.readDiary('day-2.md')).other,undefined);
+});
+
+test('mediaMetadata exposes read-only captured note metadata and guards unloaded state',()=>{
+    const app={vault:{getAbstractFileByPath:()=>null,getMarkdownFiles:()=>[]},fileManager:{},metadataCache:{}};
+    const source={currentdate:'2026-12-01',title:'Episode'};
+    const {records,dispose}=attach(app,undefined,{},{'apple-1':source});
+    const copy=records.mediaMetadata('apple-1');
+    assert.deepEqual(copy,{currentdate:'2026-12-01',title:'Episode'});
+    assert.equal(records.mediaMetadata('missing'),undefined);
+    copy.currentdate='mutated';
+    assert.equal(source.currentdate,'2026-12-01');
+    dispose();
+    assert.throws(()=>records.mediaMetadata('apple-1'),/unloaded/);
+});
+
 test('disabled modules reject new calls and previously acquired storage handles without writes',async()=>{
-    const {records,config,files}=fixture();
+    const {records,config,files,dispose}=fixture();
+    assert.equal(records.moduleEnabled('reading'),true);
     const reading=records.reading('reading.json');
     const series=records.series('series.json');
     const exercise=records.selections('groups.json');
     config.modules.reading=false;config.modules.series=false;config.modules.exercise=false;
+    assert.equal(records.moduleEnabled('reading'),false);
+    assert.equal(records.moduleEnabled('places'),true);
     assert.throws(()=>records.reading('reading.json'),/enable/i);
     await assert.rejects(reading.save('Daily/2026-11-16.md','book',0,12),/enable/i);
     await assert.rejects(series.load(),/enable/i);
     await assert.rejects(exercise.save('video',['back']),/enable/i);
     assert.equal(files.size,0);
+    dispose();
+    assert.throws(()=>records.moduleEnabled('places'),/unloaded/);
 });
 
 test('module changes stop service requests and discard in-flight results',async()=>{
