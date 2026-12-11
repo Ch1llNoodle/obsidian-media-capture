@@ -32,7 +32,7 @@ const safeName = (value: string): string => [...value.normalize('NFKC')].filter(
 export class CaptureRecords {
     private readonly clients = createServiceClients(requestUrl);
     readonly services = {
-        validateDoubanLogin: () => this.use('douban', () => validateDoubanLogin(this.credential('doubanCookie'))),
+        validateDoubanLogin: (cookie?: string) => this.use('douban', () => validateDoubanLogin(cookie ?? this.credential('doubanCookie'))),
         fetchDoubanItem: (url: string, options: { imageFolder?: string } = {}) => this.use('douban', async () => {
             const folder = options.imageFolder;
             if (folder !== undefined) recordPath(folder + '/cover.jpg');

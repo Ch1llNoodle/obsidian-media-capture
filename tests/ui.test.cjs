@@ -162,13 +162,24 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
     const moduleToggle = name => all(plugin.settingsTab.containerEl).find(node => node.name === label(name)).children.find(node=>node.type==='checkbox');
     await moduleToggle('豆瓣同步').change(true);
     tab('服务连接').click();
-    const cookie = all(plugin.settingsTab.containerEl).find(node => node.type === 'password');
-    assert.equal(cookie.autocomplete, 'off');
-    cookie.value = 'dbcl2="42:sample"';
-    cookie.change(); await new Promise(resolve => setImmediate(resolve));
-    assert.equal(plugin.getCredential('doubanCookie'), cookie.value);
+    assert.equal(all(plugin.settingsTab.containerEl).filter(node => node.type === 'password').length, 0, 'Douban uses QR login rather than a cookie text box');
+    const qrButton = all(plugin.settingsTab.containerEl).find(node => node.text === label('扫码登录'));
+    assert(qrButton, 'Douban row provides QR sign-in button');
+    qrButton.click();
+    const qrModal = modals.pop();
+    assert(all(qrModal.contentEl).some(node => node.text === label('豆瓣扫码登录')));
+    qrModal.close();
+    await plugin.service.saveSettings({ ...plugin.service.config, credentials: [...plugin.service.config.credentials, { name: 'doubanCookie', value: 'dbcl2="42:sample"' }] });
+    plugin.settingsTab.display();
+    assert.equal(all(plugin.settingsTab.containerEl).filter(node => node.type === 'password').length, 0);
+    assert(all(plugin.settingsTab.containerEl).some(node => node.text === label('重新登录')));
     assert(all(plugin.settingsTab.containerEl).some(node => node.text === label('校验登录状态')));
-    assert(!all(plugin.settingsTab.containerEl).some(node => String(node.text ?? '').includes(cookie.value)));
+    assert(!all(plugin.settingsTab.containerEl).some(node => String(node.text ?? '').includes('42:sample')));
+    const signOutButton = all(plugin.settingsTab.containerEl).find(node => node.text === label('退出登录'));
+    assert(signOutButton);
+    await signOutButton.click();
+    assert.equal(plugin.getCredential('doubanCookie'), '');
+    assert(all(plugin.settingsTab.containerEl).some(node => node.text === label('扫码登录')));
     tab('功能').click(); await moduleToggle('豆瓣同步').change(false);
     await moduleToggle('剧集记录').change(true);
     tab('服务连接').click();
@@ -354,6 +365,32 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
     editor.update({ view });
     assert.equal(editor.decorations.filter(range => range.widget).length, 0);
     assert.equal(editor.decorations.filter(range => range.hidden).length, 3, 'show files hide their own management markers in Live Preview');
+    const config = plugin.service.config;
+    await plugin.service.saveSettings({
+        ...config,
+        modules: { ...config.modules, series: true, study: true, places: true, daily: true },
+        dailySources: { ...config.dailySources, location: 'tencent', greeting: 'deepseek', poetry: 'jinrishici' },
+    });
+    tab('服务连接').click();
+    const manualServices = [
+        ['TMDB', 'tmdbToken'], ['YouTube', 'youtubeApiKey'], ['墨墨背单词', 'maimemoToken'],
+        ['高德地图', 'amapKey'], ['腾讯地图', 'tencentMapKey'], ['DeepSeek', 'deepseekKey'], ['今日诗词', 'jinrishiciToken'],
+    ];
+    for (const [name, key] of manualServices) {
+        const row = all(plugin.settingsTab.containerEl).find(node => node.name === label(name));
+        assert(row, key);
+        const input = row.children.find(node => node.tag === 'input');
+        assert.equal(input.type, 'password', key);
+        const toggle = row.children.find(node => node.tooltip === label('显示凭证'));
+        toggle.click();
+        assert.equal(input.type, 'text', key);
+        toggle.click();
+        assert.equal(input.type, 'password', key);
+        input.value = 'test-' + key;
+        input.change();
+    }
+    await new Promise(resolve => setImmediate(resolve));
+    for (const [, key] of manualServices) assert.equal(plugin.getCredential(key), 'test-' + key);
     plugin.onunload();
     assert.equal(plugin.service.unloaded, true);
     assert.throws(() => plugin.getCredential('example'), /Media Capture/);

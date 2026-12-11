@@ -17,7 +17,7 @@
 | **Gruß** | DeepSeek | API Key |
 | **Gedicht** | Jinrishici | User Token |
 | **Mondphase** | `wttr.in` | Nicht erforderlich |
-| Douban | Douban | Douban-Synchronisierung aktivieren. Unter Media Capture → Dienste den Douban-Cookie mit `dbcl2` einfügen und **Anmeldung prüfen** wählen. |
+| Douban | Douban | Douban-Synchronisierung aktivieren. Unter Media Capture → Dienste **Per QR-Code anmelden** wählen und den Code mit der Douban-App scannen (wird vor dem Speichern geprüft). |
 
 ### Funktionen ohne Dienstschlüssel
 

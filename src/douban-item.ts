@@ -6,7 +6,7 @@ import { pageMetadata } from './metadata';
 export type DoubanKind = 'book' | 'movie' | 'teleplay' | 'music' | 'game' | 'theater' | 'note';
 
 export function loginError(): Error {
-    return new Error(t('豆瓣登录已失效或未配置，请在 Media Capture 的服务连接中更新豆瓣 Cookie。'));
+    return new Error(t('豆瓣登录已失效或未配置，请在 Media Capture 的服务连接中扫码登录豆瓣。'));
 }
 
 export function cookieAccount(cookie: string): string {

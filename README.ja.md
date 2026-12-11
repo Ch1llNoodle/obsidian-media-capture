@@ -40,7 +40,7 @@
 - デイリーソーステンプレートには **Templater**、タスク記録にはコアの**デイリーノート**を使用します。
 - 運動サンプルには人体図が含まれるため、スクリプトとアセットをすべてフォルダごとコピーしてください。
 
-有効化した機能に必要な [サービス認証情報](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-ja) は **サービス** に入力します。Douban 同期を有効にし、Media Capture のサービス接続に `dbcl2` を含む Cookie を貼り付けて「ログイン状態を確認」を選びます。
+有効化した機能に必要な [サービス認証情報](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-ja) は **サービス** で設定します（各 API キー／トークンは手動入力、Douban は Douban 同期を有効にして **QR コードでログイン** から豆瓣アプリでスキャンします）。
 
 ## データとネットワーク
 

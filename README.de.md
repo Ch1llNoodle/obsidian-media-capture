@@ -40,7 +40,7 @@ Um interaktive Tracker ohne eigenen Code auszuprobieren, kopieren Sie den gesamt
 - Vorlagen für Daily-Quellen erfordern **Templater**; das Aufgabenprotokoll nutzt das Kern-Plugin **Tägliche Notizen**.
 - Das Trainingsbeispiel enthält Körperkarten — kopieren Sie alle Skripte und Assets zusammen mit dem Ordner.
 
-Tragen Sie [Zugangsdaten](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-de) für aktivierte Funktionen unter **Dienste** ein. Douban-Synchronisierung aktivieren. Unter Media Capture → Dienste den Douban-Cookie mit `dbcl2` einfügen und **Anmeldung prüfen** wählen.
+Richte die [Zugangsdaten](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-de) für aktivierte Funktionen unter **Dienste** ein (API-Schlüssel und Tokens werden manuell eingetragen; für Douban die Douban-Synchronisierung aktivieren und **Per QR-Code anmelden** wählen).
 
 ## Daten und Netzwerk
 

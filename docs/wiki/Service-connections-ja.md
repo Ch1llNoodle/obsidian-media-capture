@@ -17,7 +17,7 @@
 | **あいさつ** | DeepSeek | API Key |
 | **詩** | Jinrishici | User Token |
 | **月相** | `wttr.in` | 不要 |
-| Douban | Douban | Douban 同期を有効にし、Media Capture のサービス接続に `dbcl2` を含む Cookie を貼り付けて「ログイン状態を確認」を選びます。 |
+| Douban | Douban | Douban 同期を有効にし、Media Capture のサービス接続で「QR コードでログイン」を選び、豆瓣アプリでスキャンして確認します（検証成功後に保存）。 |
 
 ### サービスキーが不要な機能
 

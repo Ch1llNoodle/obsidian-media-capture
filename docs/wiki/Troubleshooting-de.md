@@ -20,7 +20,7 @@
 
 > [!WARNING]
 > - **Lern-Sync** aktualisiert ausschließlich den **heutigen Tag** in der Zeitzone der Seite — verwende ihn nicht zum Nachtragen vergangener Tage.
-> - **Douban** · Bei abgelaufener Sitzung den Cookie ersetzen und die Anmeldung erneut prüfen.
+> - **Douban** · Bei abgelaufener Sitzung unter Media Capture → Dienste erneut per QR-Code anmelden.
 > - **Verwaltete Sync-Bereiche:** Halte eigene Notizen außerhalb verwalteter Sync-Blöcke.
 
 > [!TIP]

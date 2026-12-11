@@ -16,7 +16,7 @@ const pages: { id: Page; name: string }[] = [
 export class CaptureSettings extends PluginSettingTab {
     private page: Page = 'modules';
     private readonly modules: ModuleSettingsView;
-    constructor(app: App, private readonly service: CaptureService, private readonly validateDouban: () => Promise<string>) { super(app, service.plugin); this.modules = new ModuleSettingsView(service, () => this.display(), () => this.select('services')); }
+    constructor(app: App, private readonly service: CaptureService, private readonly validateDouban: (cookie?: string) => Promise<string>) { super(app, service.plugin); this.modules = new ModuleSettingsView(service, () => this.display(), () => this.select('services')); }
     override display(): void {
         const container = this.containerEl;
         container.empty();
@@ -63,7 +63,7 @@ export class CaptureSettings extends PluginSettingTab {
     private renderPage(container: HTMLElement): void {
         const config = this.service.config;
         if (this.page === 'modules') { this.modules.render(container); return; }
-        if (this.page === 'services') { renderCredentials(container, this.service, this.validateDouban); return; }
+        if (this.page === 'services') { renderCredentials(container, this.app, this.service, this.validateDouban, () => this.display()); return; }
         if (!config.modules.media) {
             container.createEl('p', { cls: 'media-settings-note', text: t('已启用的功能没有维护操作。') });
             return;

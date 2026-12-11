@@ -11,7 +11,7 @@ export function validateCredentials(value: unknown): Credential[] {
         const name = entry.name.trim();
         if (!name || name.length > 80 || Array.from(name).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) throw new Error(t("字段名需要 1–80 个字符，不能包含控制字符。"));
         if (names.has(name)) throw new Error(t("凭证字段名不能重复。"));
-        if (name === 'doubanCookie' && /[\r\n]/.test(entry.value)) throw new Error(t('请粘贴单行豆瓣 Cookie。'));
+        if (name === 'doubanCookie' && /[\r\n]/.test(entry.value)) throw new Error(t('豆瓣登录凭证格式无效，请重新扫码登录。'));
         names.add(name);
         return { name, value: entry.value };
     });

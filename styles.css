@@ -136,3 +136,20 @@
 .media-capture .media-capture-link-help p { color: var(--text-muted); font-size: var(--font-ui-small); line-height: var(--line-height-normal); }
 .media-capture-settings .media-start-more { margin-block: 16px; }
 .media-start-guide { max-width: 720px; }
+
+.media-douban-login { max-width: 360px; }
+.media-douban-login-hint { color: var(--text-muted); font-size: var(--font-ui-small); margin-block: 4px 12px; }
+.media-douban-qr-frame {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #fff;
+    padding: 12px;
+    border-radius: var(--radius-m);
+    margin: 12px auto;
+    width: fit-content;
+}
+.media-douban-qr-frame[hidden] { display: none; }
+.media-douban-qr-image { display: block; width: 220px; height: 220px; }
+.media-douban-login-status { text-align: center; }
+.media-douban-login-status.is-error { color: var(--text-error); }

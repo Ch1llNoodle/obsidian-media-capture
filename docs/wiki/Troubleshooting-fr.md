@@ -20,7 +20,7 @@
 
 > [!WARNING]
 > - **Études** cible uniquement la date **du jour** dans le fuseau choisi — ne l’utilisez pas pour remplir un jour passé.
-> - **Douban** · Si la session expire, remplacez le cookie dans Media Capture et vérifiez à nouveau la session.
+> - **Douban** · Si la session expire, reconnectez-vous par QR code dans Media Capture → Services.
 > - **Zones synchronisées gérées :** placez vos notes personnelles hors des blocs gérés.
 
 > [!TIP]

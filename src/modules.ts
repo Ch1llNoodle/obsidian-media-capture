@@ -17,7 +17,7 @@ export type ModuleSettings = Record<ModuleId, boolean>;
 export const defaultModules = (): ModuleSettings => ({ media: true, tasks: false, series: false, reading: false, places: false, study: false, exercise: false, douban: false, daily: false });
 
 export const serviceDefinitions = [
-    { id: 'doubanCookie', name: 'Douban Cookie', description: '粘贴含 dbcl2 的豆瓣登录 Cookie。' },
+    { id: 'doubanCookie', name: '豆瓣账号', description: '使用豆瓣 App 扫码登录，用于同步收藏和导入链接。' },
     { id: 'tmdbToken', name: 'TMDB', description: '搜索电视剧、获取季度与分集。使用 API Read Access Token。' },
     { id: 'youtubeApiKey', name: 'YouTube', description: '可选：通过 YouTube Data API v3 获取完整播放列表；留空时自动免 Key 解析。' },
     { id: 'maimemoToken', name: '墨墨背单词', description: '同步当天的新学与复习词数。' },

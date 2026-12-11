@@ -20,7 +20,7 @@
 
 > [!WARNING]
 > - **Study sync** only updates **today** in the page’s timezone — do not use it to backfill historical dates.
-> - **Douban** · If the session expires, replace the cookie and check the login status again.
+> - **Douban** · If the session expires, open Media Capture → Services and sign in again with a QR code.
 > - **Managed sync regions:** Keep handwritten notes outside managed sync blocks.
 
 > [!TIP]

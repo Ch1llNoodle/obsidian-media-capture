@@ -17,7 +17,7 @@
 | **问候语** | DeepSeek | API Key |
 | **诗词** | 今日诗词 | User Token |
 | **月相** | `wttr.in` | 无需凭证 |
-| Douban | Douban | 启用豆瓣同步，在 Media Capture → 服务连接粘贴含 `dbcl2` 的豆瓣 Cookie，点击「校验登录状态」。 |
+| Douban | Douban | 启用豆瓣同步，在 Media Capture → 服务连接点击「扫码登录」，使用手机豆瓣 App 扫码确认（校验通过后自动保存）。 |
 
 ### 无需填写服务凭证的功能
 

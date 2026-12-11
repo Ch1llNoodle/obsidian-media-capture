@@ -40,7 +40,7 @@ To try interactive trackers without writing code, copy the whole [Capture Sample
 - Daily source templates require **Templater**; task logging uses core **Daily notes**.
 - Exercise includes body maps — keep all scripts and assets with the folder.
 
-Enter [service credentials](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections) for enabled features under **Services**. Enable Douban sync. In Media Capture → Services, paste your Douban cookie (including `dbcl2`) and select **Check login status**.
+Enter [service credentials](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections) for enabled features under **Services** (API keys and tokens are entered manually; for Douban, enable Douban sync and select **Scan QR to sign in**).
 
 ## Data & network
 

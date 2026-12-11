@@ -17,7 +17,7 @@ Après avoir activé un module ou sélectionné une source quotidienne, ouvrez *
 | **Message** | DeepSeek | Clé API |
 | **Poésie** | Jinrishici | User Token |
 | **Phase lunaire** | `wttr.in` | Aucun |
-| Douban | Douban | Activez Douban. Dans Media Capture → Services, collez le cookie Douban contenant `dbcl2` et sélectionnez **Vérifier la session**. |
+| Douban | Douban | Activez Douban. Dans Media Capture → Services, sélectionnez **Connexion par QR code** et scannez le code avec l’application Douban (la session est vérifiée avant d’être enregistrée). |
 
 ### Fonctions sans clé de service
 

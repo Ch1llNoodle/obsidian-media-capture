@@ -40,7 +40,7 @@
 - 日记来源模板使用 **Templater**；任务记录使用核心**日记**。
 - 运动示例附带人体图，请将全部脚本与素材随文件夹一起复制。
 
-在 **服务连接** 中填写已启用功能需要的 [服务凭证](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-zh-CN)。启用豆瓣同步，在 Media Capture → 服务连接粘贴含 `dbcl2` 的豆瓣 Cookie，点击「校验登录状态」。
+在 **服务连接** 中配置已启用功能需要的 [服务凭证](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-zh-CN)（各项 API Key / Token 手动填写；豆瓣在开启「豆瓣同步」后点击 **扫码登录** 使用豆瓣 App 扫码获取会话）。
 
 ## 数据与网络
 

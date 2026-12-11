@@ -4,7 +4,7 @@
 
 #### Vorbereitung
 
-Douban-Synchronisierung aktivieren. Unter Media Capture → Dienste den Douban-Cookie mit `dbcl2` einfügen und **Anmeldung prüfen** wählen. Wähle Bücher, Serien, Filme oder Musik, um Sammlungen chronologisch absteigend zu synchronisieren. Abgeschlossene Serien schließen bei aktiviertem Serien-Tracking auch den aktiven Folgenfortschritt ab. Große Sammlungen können etwas dauern. Per Link lassen sich Bücher, Filme, Serien, Alben, Spiele, Theaterstücke und Artikel einzeln hinzufügen.
+Douban-Synchronisierung aktivieren. Unter Media Capture → Dienste **Per QR-Code anmelden** wählen und mit der Douban-App scannen. Wähle Bücher, Serien, Filme oder Musik, um Sammlungen chronologisch absteigend zu synchronisieren. Abgeschlossene Serien schließen bei aktiviertem Serien-Tracking auch den aktiven Folgenfortschritt ab. Große Sammlungen können etwas dauern. Per Link lassen sich Bücher, Filme, Serien, Alben, Spiele, Theaterstücke und Artikel einzeln hinzufügen.
 
 Ausgabe: Der markierte Bereich unten. Cover werden unter image gespeichert. Eigene Notizen außerhalb der Markierungen bleiben erhalten.
 

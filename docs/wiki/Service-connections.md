@@ -17,7 +17,7 @@ After enabling a module or selecting a Daily source, open **Settings → Media C
 | **Greeting** | DeepSeek | API Key |
 | **Poetry** | Jinrishici | User Token |
 | **Moon phase** | `wttr.in` | None required |
-| Douban | Douban | Enable Douban sync. In Media Capture → Services, paste your Douban cookie (including `dbcl2`) and select **Check login status**. |
+| Douban | Douban | Enable Douban sync. In Media Capture → Services, select **Scan QR to sign in** and scan the QR code with the Douban app (verified automatically before saving). |
 
 ### Features that need no service keys
 
