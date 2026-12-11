@@ -518,6 +518,30 @@ await(async () => {
             await load();
         }
         else if (kind === 'douban') {
+            const itemLink = field(t("豆瓣条目链接"), 'url');
+            action(root, t("添加条目"), async () => {
+                const path = input.path;
+                if (typeof path !== 'string' || !path.startsWith(base + '/')) throw Error(t("请从示例笔记打开豆瓣同步。"));
+                const item = await records.services.fetchDoubanItem(itemLink.value, { imageFolder: base + '/image' });
+                const file = app.vault.getFileByPath(path);
+                if (!file) throw Error(t("请从示例笔记打开豆瓣同步。"));
+                await app.vault.process(file, latest => {
+                    const start = '<!-- douban:items -->', end = '<!-- douban:/items -->';
+                    const first = latest.indexOf(start), last = latest.indexOf(end);
+                    if (first < 0 || last <= first || first !== latest.lastIndexOf(start) || last !== latest.lastIndexOf(end))
+                        throw Error(t("同步区域标记缺失，记录未替换。"));
+                    const block = '^item-' + item.kind + '-' + item.id;
+                    const title = item.title.replace(/[\\[\]<>|]/g, '\\$&');
+                    const row = '- ' + (item.date ? item.date + ' ' : '') + (item.cover ? '![|24](<' + item.cover + '>) ' : '') + '[' + title + '](<' + item.url + '>) ' + block;
+                    const newline = latest.includes('\r\n') ? '\r\n' : '\n';
+                    const rows = latest.slice(first + start.length, last).split(newline);
+                    const index = rows.findIndex(line => line.startsWith('- ') && line.trimEnd().endsWith(' ' + block));
+                    if (index >= 0) rows[index] = row;
+                    else rows.splice(1, 0, row);
+                    return latest.slice(0, first + start.length) + rows.join(newline) + latest.slice(last);
+                });
+                status.textContent = t("已添加：{0}", item.title);
+            });
             const typeLabel = root.createEl('label');
             typeLabel.createEl('span', { text: t("收藏类型") + ' ' });
             const typeSelect = typeLabel.createEl('select');
@@ -528,15 +552,12 @@ await(async () => {
             typeSelect.value = 'book';
             root.createEl('br');
             action(root, t("同步豆瓣收藏"), async () => {
-                const cookie = app.plugins.plugins['obsidian-douban-plugin']?.settings?.loginCookiesContent;
-                if (!cookie)
-                    throw Error(t("先安装 Douban 插件并登录豆瓣，再同步。"));
                 const path = input.path;
                 if (typeof path !== 'string' || !path.startsWith(base + '/'))
                     throw Error(t("请从示例笔记打开豆瓣同步。"));
                 const syncKind = ['book', 'teleplay', 'movie', 'music'].includes(typeSelect.value) ? typeSelect.value : 'book';
                 let syncedEntries = [];
-                await records.syncDouban({ kind: syncKind, path, cookie, catalogs: [{ path }], imageFolder: `${base}/image`, onProgress: () => { status.textContent = t("正在读取豆瓣收藏…"); } }, (latest, captured) => {
+                await records.syncDouban({ kind: syncKind, path, catalogs: [{ path }], imageFolder: `${base}/image`, onProgress: () => { status.textContent = t("正在读取豆瓣收藏…"); } }, (latest, captured) => {
                     syncedEntries = captured.entries;
                     const begin = '<!-- douban:start -->', end = '<!-- douban:end -->';
                     const first = latest.indexOf(begin), last = latest.indexOf(end);

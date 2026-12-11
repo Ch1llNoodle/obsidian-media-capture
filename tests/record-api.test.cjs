@@ -16,7 +16,7 @@ test('record destinations come from the vault and cannot escape it',async()=>{
     for(const path of ['../outside.json','/outside.json','C:/outside.json','a/../b.json','a\\b.json']) assert.throws(()=>records.reading(path));
     await records.reading('custom/read.json').save('Daily/2026-11-16.md','book',0,10);
     assert.equal(JSON.parse(files.get('custom/read.json')).days['Daily/2026-11-16.md'].book.end,10);
-    assert(!files.has('Setup/Obsidian/Tracking/data/reading-progress.json'));
+    assert.deepEqual([...files.keys()], ['custom', 'custom/read.json']);
 });
 test('independent store handles serialize writes and reject damaged JSON',async()=>{
     const {records,files}=fixture();

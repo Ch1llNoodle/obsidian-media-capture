@@ -1,6 +1,6 @@
 > [English](Service-connections.md) · [简体中文](Service-connections-zh-CN.md) · [Français](Service-connections-fr.md) · [日本語](Service-connections-ja.md) · **Deutsch**
 
-Öffne nach dem Aktivieren eines Moduls oder Auswählen einer Tagesnotiz-Quelle **Einstellungen → Media Capture → Dienstverbindungen**. Es werden nur die Zugangsdaten angezeigt, die deine aktiven Funktionen tatsächlich benötigen (Amap wird gemeinsam für Ortssuche und Wetter genutzt).
+Öffne nach dem Aktivieren eines Moduls oder Auswählen einer Tagesnotiz-Quelle **Einstellungen → Media Capture → Dienste**. Es werden nur die Zugangsdaten angezeigt, die deine aktiven Funktionen tatsächlich benötigen (Amap wird gemeinsam für Ortssuche und Wetter genutzt).
 
 > [!NOTE]
 > Eingabefelder sind standardmäßig maskiert; über das Augensymbol lässt sich ein Wert vorübergehend einblenden. Ein ausgefülltes Feld zeigt nur einen gespeicherten Wert an — es prüft die Verbindung **nicht** automatisch.
@@ -17,11 +17,11 @@
 | **Gruß** | DeepSeek | API Key |
 | **Gedicht** | Jinrishici | User Token |
 | **Mondphase** | `wttr.in` | Nicht erforderlich |
+| Douban | Douban | Douban-Synchronisierung aktivieren. Unter Media Capture → Dienste den Douban-Cookie mit `dbcl2` einfügen und **Anmeldung prüfen** wählen. |
 
 ### Funktionen ohne Dienstschlüssel
 
 - **Medien erfassen**, **Lese-Tracking**, **Trainings-Tracking** und **Aufgabenprotokoll** benötigen hier keinen der genannten Schlüssel.
-- **Douban-Sync** verwendet die vom Douban-Plugin gespeicherte Anmeldesitzung weiter und fragt kein separates Passwort ab.
 
 ## Sicherheit & Speicherung
 

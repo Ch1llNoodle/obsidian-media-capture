@@ -4,7 +4,7 @@
 
 #### Vorbereitung
 
-Aktiviere Douban-Synchronisierung. Installiere das Douban-Plugin und melde dich dort an. Wähle Bücher, Serien, Filme oder Musik, um Sammlungen chronologisch absteigend zu synchronisieren. Abgeschlossene Serien schließen bei aktiviertem Serien-Tracking auch den aktiven Folgenfortschritt ab. Große Sammlungen können etwas dauern.
+Douban-Synchronisierung aktivieren. Unter Media Capture → Dienste den Douban-Cookie mit `dbcl2` einfügen und **Anmeldung prüfen** wählen. Wähle Bücher, Serien, Filme oder Musik, um Sammlungen chronologisch absteigend zu synchronisieren. Abgeschlossene Serien schließen bei aktiviertem Serien-Tracking auch den aktiven Folgenfortschritt ab. Große Sammlungen können etwas dauern. Per Link lassen sich Bücher, Filme, Serien, Alben, Spiele, Theaterstücke und Artikel einzeln hinzufügen.
 
 Ausgabe: Der markierte Bereich unten. Cover werden unter image gespeichert. Eigene Notizen außerhalb der Markierungen bleiben erhalten.
 
@@ -17,6 +17,12 @@ await dv.view("Capture Sample/scripts/demo", { module: "douban", lang: "de", pat
 <!-- douban:start -->
 
 <!-- douban:end -->
+
+#### Einzelne Einträge
+
+<!-- douban:items -->
+
+<!-- douban:/items -->
 
 ### Notizen
 

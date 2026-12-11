@@ -39,7 +39,7 @@ function fixture(request=async()=>{throw Error('Unexpected request');}) {
         getMarkdownFiles:()=>[...files.keys()].filter(p=>p.endsWith('.md')).map(p=>({path:p,extension:'md'})),
     },workspace:{trigger(){},getLeaf:()=>({openFile:async file=>opened.push(file.path)})},metadataCache:{getFileCache:file=>({frontmatter:metadata[file?.path]})},
         fileManager:{processFrontMatter:async(file,change)=>change(metadata[file.path]??={})}};
-    const api=attach(app,async options=>{requests++;return request(options);},{tmdbToken:'test',amapKey:'test',maimemoToken:'test'});
+    const api=attach(app,async options=>{requests++;return request(options);},{tmdbToken:'test',amapKey:'test',maimemoToken:'test',doubanCookie:'dbcl2="1:sample"'});
     const doubanPaths={en:'Capture Sample/Douban.md',fr:'Capture Sample/fr/Douban.md',ja:'Capture Sample/ja/Douban.md',de:'Capture Sample/de/Douban.md',zh:'Capture Sample/zh-CN/豆瓣收藏.md'};
     const elCalls=[];
     const view=async (module,lang='zh')=>{const root=element();await run(app,{container:root,paragraph:text=>root.createEl('p',{text}),el:(tag,text,options)=>{elCalls.push({tag,text,options});return (options?.container??root).createEl(tag,{text});},view:async(name,input)=>{const body=fs.readFileSync(path.join(sample,name.slice('Capture Sample/'.length),'view.js'),'utf8');await new AsyncFunction('app','dv','input',body)(app,{container:root},input);}},{module,lang,path:doubanPaths[lang]??doubanPaths.zh});return root;};
@@ -107,19 +107,19 @@ test('sample Douban sync preserves text outside its managed region, same-day ord
         ? '<title>TV (1)</title><div class="grid-view"><div class="item"><div class="pic"><a href="https://movie.douban.com/subject/26838164/"><img src="https://img9.doubanio.com/c.jpg"></a></div><div class="info"><ul><li class="title"><a href="https://movie.douban.com/subject/26838164/"><em>Fleabag</em></a></li><li><span class="date">2026-12-10</span></li></ul></div></div></div>'
         : '<title>TV (0)</title>';
     const f=fixture(async options=>{
+        if(options.url.endsWith('/mine/')) return {status:200,text:'<div class="nav-user-account">'};
         if(options.url.includes('music.douban.com')) return {status:200,text:musicHtml(options.url.includes('/collect')?'collect':'other')};
         if(options.url.includes('movie.douban.com/subject/26838164/')) return {status:200,text:'<script type="application/ld+json">{"@type":"TVSeries","name":"Fleabag"}</script>'};
         if(options.url.includes('movie.douban.com')) return {status:200,text:tvHtml(options.url.includes('/collect')?'collect':'other')};
         if(options.url.includes('doubanio.com')) return {status:404,arrayBuffer:new ArrayBuffer(0)};
         return {status:200,text:'<title>Book collection (0)</title>'};
     });
-    f.app.plugins.plugins['obsidian-douban-plugin']={settings:{loginCookiesContent:'dbcl2="1:sample"'}};
     const p='Capture Sample/zh-CN/豆瓣收藏.md',original=fs.readFileSync(path.join(sample,'zh-CN','豆瓣收藏.md'),'utf8');f.files.set(p,original);
     const root=await f.view('douban');await f.button(root,'同步豆瓣收藏').click();
     const updated=f.files.get(p);
     assert.equal(updated.split('<!-- douban:start -->')[0],original.split('<!-- douban:start -->')[0]);
     assert.equal(updated.split('<!-- douban:end -->')[1],original.split('<!-- douban:end -->')[1]);
-    assert(updated.includes('### 读过'));assert.equal(f.requests(),3);
+    assert(updated.includes('### 读过'));assert.equal(f.requests(),4);
     // Switch to music and verify newest-first same-day order (0 stays above Implode)
     f.input(root,'收藏类型').value='music';
     await f.button(root,'同步豆瓣收藏').click();
@@ -340,7 +340,7 @@ test('sample Places supports reordering, removing visits, reusing saved notes an
     assert.equal(f.metadata[day].places.length,1);
     const baseText=fs.readFileSync(path.join(sample,'Places.base'),'utf8');
     assert(baseText.includes('Capture Sample/places'));
-    assert(!/Snowstorm|Tracking\//.test(baseText));
+    assert.deepEqual([...baseText.matchAll(/file\.inFolder\("([^"]+)"\)/g)].map(match=>match[1]), ['Capture Sample/places']);
 });
 
 test('sample Series and Courses mark finished atomically via completeCurrent and hide active checkboxes',async()=>{
@@ -369,4 +369,26 @@ test('sample Series and Courses mark finished atomically via completeCurrent and
     const [[,courseDay]]=Object.entries(coursesSaved.days);
     assert.deepEqual(courseDay['bilibili:BV1xx411c7mD'].seasons['bilibili:BV1xx411c7mD'].watched,[1,2]);
     assert.equal(all(cRoot).filter(n=>n.type==='checkbox').length,0);
+});
+
+test('sample link import deduplicates and preserves the sample on a blocked response in all five languages', async () => {
+    let html = '<h1>Test game</h1>';
+    const f = fixture(async () => ({status:200, text:html}));
+    for (const [lang, note, label, add] of [
+        ['zh','zh-CN/豆瓣收藏','豆瓣条目链接','添加条目'], ['en','Douban','Douban item link','Add item'],
+        ['fr','fr/Douban','Lien Douban','Ajouter une entrée'], ['ja','ja/Douban','豆瓣の項目リンク','項目を追加'],
+        ['de','de/Douban','Douban-Link','Eintrag hinzufügen'],
+    ]) {
+        const p = 'Capture Sample/' + note + '.md';
+        const original = fs.readFileSync(path.join(sample, note + '.md'), 'utf8');
+        f.files.set(p, original); html = '<h1>Test game</h1>';
+        const root = await f.view('douban', lang);
+        f.input(root,label).value = 'https://www.douban.com/game/7/';
+        await f.button(root,add).click(); await f.button(root,add).click();
+        const saved = f.files.get(p);
+        assert.equal(saved.split('^item-game-7').length,2);
+        assert.equal(saved.split('<!-- douban:items -->')[0], original.split('<!-- douban:items -->')[0]);
+        assert.equal(saved.split('<!-- douban:/items -->')[1], original.split('<!-- douban:/items -->')[1]);
+        html = '<title>安全验证</title>'; await f.button(root,add).click(); assert.equal(f.files.get(p),saved);
+    }
 });

@@ -17,12 +17,12 @@ Interactive examples require Dataview. Install it through Settings → Community
 | Example | Requirements | Action |
 | --- | --- | --- |
 | [[Capture Sample/Reading\|Reading]] | Enable Reading tracking. No credentials needed. Enter a book title and date, load its progress, enter start and current pages, then save. The same title identifies the same book; load again after changing it. | data/reading.json and the sample Daily note for the selected date. |
-| [[Capture Sample/Series\|Series]] | Enable Series tracking and enter the TMDB API Read Access Token in Service connections. Search a series, choose a season, check episodes, refresh, mark finished or unlink. | data/series.json. Reopening the page reloads linked seasons and progress. |
+| [[Capture Sample/Series\|Series]] | Enable Series tracking and enter the TMDB API Read Access Token in Services. Search a series, choose a season, check episodes, refresh, mark finished or unlink. | data/series.json. Reopening the page reloads linked seasons and progress. |
 | [[Capture Sample/Courses\|Courses]] | Enable Series tracking. Paste a Bilibili multi-part/collection or YouTube playlist URL (YouTube API key optional for playlists over 100 items) to fetch episodes, track progress or mark finished. | data/courses.json and today’s sample Daily note. |
 | [[Capture Sample/Places\|Places]] | Enable Place tracking and enter an Amap Web Service Key. Search a keyword with an optional city, reuse saved places, reorder/remove today’s visits, and preview today’s map when Maps is enabled. | Place notes under places, a places property in today’s sample Daily note, and Places.base for Maps. |
 | [[Capture Sample/Study\|Study]] | Enable Study sync and enter a Maimemo Token. Finish syncing in Maimemo, then press the button. Shows recent synced days below. | Today’s sample Daily note: new_words, review_words and studied properties. |
 | [[Capture Sample/Exercise\|Exercise]] | Enable Exercise tracking. No credentials needed. Record daily weight in kg for the trend chart, or select muscle groups for a workout video and save. | weight property in daily notes and data/exercise.json with the bundled male/female, front/back body map. |
-| [[Capture Sample/Douban\|Douban]] | Enable Douban sync. Install the Douban plugin and sign in there. Choose Books, Series, Movies or Music to sync collections (finished Series also complete active episode progress). | The marked region below. Covers are saved under image. Personal notes outside the markers are preserved. |
+| [[Capture Sample/Douban\|Douban]] | Enable Douban sync. In Media Capture → Services, paste your Douban cookie (including `dbcl2`) and select **Check login status**. Paste an item link to add a book, film, series, album, game, play or article. | The marked region below. Covers are saved under image. Personal notes outside the markers are preserved. |
 
 - [[Capture Sample/Tasks|Task logging]]
 - [[Capture Sample/Daily-sources|Daily sources]]

@@ -31,7 +31,7 @@ The sample vault provides ready-to-use interactive pages and templates so you ca
 - **Series:** Search shows, pick a season, and check off episodes.
 - **Places:** Search places and write visit links.
 - **Study:** Save today’s word counts.
-- **Douban:** Demonstrates book collection sync only.
+- **Douban** · Books, series, films and music support collection sync. Paste an item link to add a book, film, series, album, game, play or article.
 - **Daily sources:** Guides you through inserting the Templater template into an empty dated note.
 
 ## Folder layout & data

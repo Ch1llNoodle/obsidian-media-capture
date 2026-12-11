@@ -35,3 +35,11 @@ test('feature settings default to media only and reject retired or invalid confi
     assert.equal(validateSettings({}).dailySources.weather,'none');
     for(const settings of [{taskCompletionLog:true},{modules:null},{modules:[]},{modules:{unknown:true}},{modules:{media:1}},{dailySources:[]},{dailySources:{weather:'tencent'}},{dailySources:{unknown:'none'}}]) assert.throws(()=>validateSettings(settings));
 });
+
+test('Douban cookies round-trip without exposing the value in validation errors', () => {
+    const pair = { name: 'doubanCookie', value: 'dbcl2="42:synthetic-value"; bid=example' };
+    const saved = validateSettings({credentials:[pair]});
+    assert.equal(validateSettings(JSON.parse(JSON.stringify(saved))).credentials[0].value, pair.value);
+    assert.throws(() => validateSettings({credentials:[{...pair, value:pair.value + '\nX: y'}]}),
+        error => !error.message.includes('synthetic-value'));
+});

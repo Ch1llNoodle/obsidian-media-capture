@@ -31,7 +31,7 @@ Der Beispiel-Vault bietet einsatzbereite interaktive Seiten und Vorlagen, mit de
 - **Serien:** Serien suchen, Staffel auswählen und Episoden abhaken.
 - **Orte:** Orte suchen und Besuchslinks schreiben.
 - **Lernen:** Heutige Wortzahlen speichern.
-- **Douban:** Demonstriert ausschließlich die Synchronisierung von Buchsammlungen.
+- **Douban** · Buch-, Serien-, Film- und Musiksammlungen lassen sich synchronisieren. Per Link lassen sich Bücher, Filme, Serien, Alben, Spiele, Theaterstücke und Artikel einzeln hinzufügen.
 - **Tagesnotiz-Quellen:** Führt durch das Einfügen der Templater-Vorlage in eine leere datierte Notiz.
 
 ## Ordnerstruktur & Daten

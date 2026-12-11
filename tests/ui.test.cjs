@@ -160,6 +160,16 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
     assert.equal(all(plugin.settingsTab.containerEl).filter(node=>node.type==='password').length,0);
     tab('功能').click();
     const moduleToggle = name => all(plugin.settingsTab.containerEl).find(node => node.name === label(name)).children.find(node=>node.type==='checkbox');
+    await moduleToggle('豆瓣同步').change(true);
+    tab('服务连接').click();
+    const cookie = all(plugin.settingsTab.containerEl).find(node => node.type === 'password');
+    assert.equal(cookie.autocomplete, 'off');
+    cookie.value = 'dbcl2="42:sample"';
+    cookie.change(); await new Promise(resolve => setImmediate(resolve));
+    assert.equal(plugin.getCredential('doubanCookie'), cookie.value);
+    assert(all(plugin.settingsTab.containerEl).some(node => node.text === label('校验登录状态')));
+    assert(!all(plugin.settingsTab.containerEl).some(node => String(node.text ?? '').includes(cookie.value)));
+    tab('功能').click(); await moduleToggle('豆瓣同步').change(false);
     await moduleToggle('剧集记录').change(true);
     tab('服务连接').click();
     const credentialInputs = all(plugin.settingsTab.containerEl).filter(node=>node.type==='password');

@@ -16,7 +16,7 @@ Aktiviere unter **Einstellungen → Media Capture → Funktionen** nur die Modul
 | **Orte-Tracking** | Begleitseite für Orte | Amap Web Service Key |
 | **Lern-Sync** | Schaltfläche auf der Lern-Begleitseite | Maimemo Open API Token |
 | **Trainings-Tracking** | Begleitseite fürs Training | Video-ID und Muskelgruppen-Auswahl (kein Dienstschlüssel) |
-| **Douban-Sync** | Synchronisierungs-Schaltfläche auf der Begleitseite | Installiertes und angemeldetes Douban-Plugin |
+| **Douban-Sync** | Buch-, Serien-, Film- und Musiksammlungen lassen sich synchronisieren. Per Link lassen sich Bücher, Filme, Serien, Alben, Spiele, Theaterstücke und Artikel einzeln hinzufügen. | `doubanCookie` |
 | **Tagesnotiz-Quellen** | Neue Notiz aus einer kompatiblen Vorlage | Aktivierte Quellen + jeweils erforderliche Zugangsdaten |
 
 ## Begleitseiten
@@ -39,6 +39,16 @@ Standort, Wetter, Mondphase, Gruß und Gedicht lassen sich unabhängig aktiviere
 - **Kein Schlüssel für Mondphase nötig:** Verwendet `wttr.in` ohne Zugangsdaten.
 - **Sicherer Rückfall:** Eine deaktivierte oder fehlgeschlagene Quelle liefert leeren Inhalt zurück, sodass deine Vorlage auf ihren Standardwert zurückfallen kann.
 - **Nicht destruktiv:** Das Aktivieren einer Quelle überschreibt niemals bestehende Tagesnotizen.
+
+### Douban API
+
+Die Suche liefert eine Liste von Treffern mit `{ title, url }`. Bei gesperrter Suche einen direkten Link einfügen. Mit `imageFolder` wird das geprüfte Cover im Vault gespeichert. Ein Eintrag enthält `id`, `kind`, `title`, `url`, `cover` und `date`.
+
+```js
+const { services } = plugin.records;
+const results = await services.searchDouban(keyword);
+const item = await services.fetchDoubanItem(url, { imageFolder });
+```
 
 ---
 

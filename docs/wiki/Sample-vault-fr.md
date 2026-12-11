@@ -31,7 +31,7 @@ Le coffre exemple fournit des pages interactives et modèles prêts à l’emplo
 - **Séries :** recherche de séries, choix de saison et cases à cocher.
 - **Lieux :** recherche et écriture de liens de visite.
 - **Études :** enregistrement des mots du jour.
-- **Douban :** démonstration de synchronisation des collections de livres uniquement.
+- **Douban** · Les collections de livres, séries, films et albums peuvent être synchronisées. Collez un lien pour ajouter un livre, un film, une série, un album, un jeu, une pièce ou un article.
 - **Sources quotidiennes :** guide d’insertion du modèle Templater dans une note datée vide.
 
 ## Structure des dossiers et données

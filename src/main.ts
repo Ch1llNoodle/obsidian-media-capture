@@ -39,7 +39,7 @@ export default class MediaCapture extends Plugin {
         this.taskLog.configure();
         this.service.notes.register(this);
         this.service.appends.register(this);
-        this.addSettingTab(new CaptureSettings(this.app, this.service));
+        this.addSettingTab(new CaptureSettings(this.app, this.service, this.records.services.validateDoubanLogin));
         this.addCommand({ id: 'getting-started', name: t('打开使用指南'), callback: () => new CaptureGuideModal(this.service).open() });
         this.addRibbonIcon('plus', t('采集媒体'), () => {
             if (this.service.config.modules.media) new CaptureModal(this.service).open();

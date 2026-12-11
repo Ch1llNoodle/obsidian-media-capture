@@ -50,7 +50,6 @@
     "电影": "Movies",
     "音乐": "Music",
     "同步豆瓣收藏": "Sync Douban collection",
-    "先安装 Douban 插件并登录豆瓣，再同步。": "Install the Douban plugin and sign in before syncing.",
     "请从示例笔记打开豆瓣同步。": "Open Douban sync from a sample note.",
     "同步区域标记缺失，记录未替换。": "Sync markers are missing. Records were not replaced.",
     "读过": "Finished",
@@ -114,7 +113,10 @@
     "复用已有地点：": "Reuse saved places:",
     "已记录已有地点到今天的示例日记。": "Added saved place to today’s sample Daily note.",
     "已同步记录（共 {0} 天）：": "Synced study days ({0}):",
-    "{0} · 新学 {1} · 复习 {2}": "{0} · {1} new · {2} reviewed"
+    "{0} · 新学 {1} · 复习 {2}": "{0} · {1} new · {2} reviewed",
+    "豆瓣条目链接": "Douban item link",
+    "添加条目": "Add item",
+    "已添加：{0}": "Saved {0}"
   },
   "fr": {
     "先安装并启用 Media Capture，再重新打开本页。": "Installez et activez Media Capture, puis rouvrez cette page.",
@@ -167,7 +169,6 @@
     "电影": "Films",
     "音乐": "Musique",
     "同步豆瓣收藏": "Synchroniser Douban",
-    "先安装 Douban 插件并登录豆瓣，再同步。": "Installez le plugin Douban et connectez-vous avant la synchronisation.",
     "请从示例笔记打开豆瓣同步。": "Ouvrez la synchronisation Douban depuis une note exemple.",
     "同步区域标记缺失，记录未替换。": "Les marqueurs de synchronisation sont absents. Les données sont conservées.",
     "读过": "Terminés",
@@ -231,7 +232,10 @@
     "复用已有地点：": "Réutiliser un lieu enregistré :",
     "已记录已有地点到今天的示例日记。": "Lieu enregistré ajouté à la note quotidienne du jour.",
     "已同步记录（共 {0} 天）：": "Jours synchronisés ({0}) :",
-    "{0} · 新学 {1} · 复习 {2}": "{0} · {1} nouveaux · {2} révisés"
+    "{0} · 新学 {1} · 复习 {2}": "{0} · {1} nouveaux · {2} révisés",
+    "豆瓣条目链接": "Lien Douban",
+    "添加条目": "Ajouter une entrée",
+    "已添加：{0}": "Entrée enregistrée : {0}"
   },
   "ja": {
     "先安装并启用 Media Capture，再重新打开本页。": "Media Capture をインストールして有効化してから、このページを開き直してください。",
@@ -284,7 +288,6 @@
     "电影": "映画",
     "音乐": "音楽",
     "同步豆瓣收藏": "Douban コレクションを同期",
-    "先安装 Douban 插件并登录豆瓣，再同步。": "先に Douban プラグインをインストールしてログインしてから同期してください。",
     "请从示例笔记打开豆瓣同步。": "サンプルノートから Douban 同期を開いてください。",
     "同步区域标记缺失，记录未替换。": "同期範囲マーカーが見つからないため、記録は書き換えられませんでした。",
     "读过": "読了",
@@ -348,7 +351,10 @@
     "复用已有地点：": "保存済みの場所を再利用：",
     "已记录已有地点到今天的示例日记。": "保存済みの場所を本日のサンプルデイリーノートに記録しました。",
     "已同步记录（共 {0} 天）：": "同期済みの学習記録（{0} 日分）：",
-    "{0} · 新学 {1} · 复习 {2}": "{0} · 新規 {1} · 復習 {2}"
+    "{0} · 新学 {1} · 复习 {2}": "{0} · 新規 {1} · 復習 {2}",
+    "豆瓣条目链接": "豆瓣の項目リンク",
+    "添加条目": "項目を追加",
+    "已添加：{0}": "保存しました：{0}"
   },
   "de": {
     "先安装并启用 Media Capture，再重新打开本页。": "Installiere und aktiviere Media Capture und öffne diese Seite dann erneut.",
@@ -401,7 +407,6 @@
     "电影": "Filme",
     "音乐": "Musik",
     "同步豆瓣收藏": "Douban-Sammlung synchronisieren",
-    "先安装 Douban 插件并登录豆瓣，再同步。": "Installiere zuerst das Douban-Plugin und melde dich an, bevor du synchronisierst.",
     "请从示例笔记打开豆瓣同步。": "Öffne die Douban-Synchronisierung aus einer Beispielnotiz.",
     "同步区域标记缺失，记录未替换。": "Synchronisierungsmarkierungen fehlen. Einträge wurden nicht ersetzt.",
     "读过": "Gelesen",
@@ -465,6 +470,9 @@
     "复用已有地点：": "Gespeicherte Orte wiederverwenden:",
     "已记录已有地点到今天的示例日记。": "Gespeicherten Ort zur heutigen Beispiel-Tagesnotiz hinzugefügt.",
     "已同步记录（共 {0} 天）：": "Synchronisierte Lerntage ({0}):",
-    "{0} · 新学 {1} · 复习 {2}": "{0} · {1} neu · {2} wiederholt"
+    "{0} · 新学 {1} · 复习 {2}": "{0} · {1} neu · {2} wiederholt",
+    "豆瓣条目链接": "Douban-Link",
+    "添加条目": "Eintrag hinzufügen",
+    "已添加：{0}": "Gespeichert: {0}"
   }
 }

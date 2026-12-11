@@ -20,7 +20,7 @@
 
 > [!WARNING]
 > - **Lern-Sync** aktualisiert ausschließlich den **heutigen Tag** in der Zeitzone der Seite — verwende ihn nicht zum Nachtragen vergangener Tage.
-> - **Douban-Anmeldung:** Schlägt die Synchronisierung wegen einer abgelaufenen Sitzung fehl, melde dich im Douban-Plugin erneut an.
+> - **Douban** · Bei abgelaufener Sitzung den Cookie ersetzen und die Anmeldung erneut prüfen.
 > - **Verwaltete Sync-Bereiche:** Halte eigene Notizen außerhalb verwalteter Sync-Blöcke.
 
 > [!TIP]

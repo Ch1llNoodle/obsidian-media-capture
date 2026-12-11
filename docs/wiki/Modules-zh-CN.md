@@ -16,7 +16,7 @@
 | **地点记录** | 配套地点页面 | 高德 Web 服务 Key |
 | **学习同步** | 配套同步按钮 | 墨墨开放接口 Token |
 | **运动记录** | 配套运动页面 | 视频标识与肌群选项（无需服务凭证） |
-| **豆瓣同步** | 配套收藏同步按钮 | 已安装并登录 Douban 插件 |
+| **豆瓣同步** | 书籍、剧集、电影和音乐支持批量同步。 粘贴条目链接可添加书籍、电影、剧集、音乐、游戏、舞台剧或日记。 | `doubanCookie` |
 | **日记信息** | 使用配套模板新建日记 | 选择所需来源并填写对应凭证 |
 
 ## 配套页面说明
@@ -39,6 +39,16 @@ Media Capture 负责提供记录与写入能力，笔记库负责提供交互页
 - **月相免凭证：** 直接使用 `wttr.in`，无需填写任何密钥。
 - **失败优雅回退：** 已关闭或请求失败的来源不返回内容，由模板回退至默认值。
 - **不改写历史日记：** 开启日记来源不会重写已存在的旧日记。
+
+### Douban API
+
+关键词搜索返回 `{ title, url }` 列表。搜索受限时可粘贴条目直链。传入 `imageFolder` 可下载经校验的封面。单条结果包含 `id`、`kind`、`title`、`url`、`cover` 和 `date`。
+
+```js
+const { services } = plugin.records;
+const results = await services.searchDouban(keyword);
+const item = await services.fetchDoubanItem(url, { imageFolder });
+```
 
 ---
 

@@ -20,7 +20,7 @@
 
 > [!WARNING]
 > - **Study sync** only updates **today** in the page’s timezone — do not use it to backfill historical dates.
-> - **Douban authentication:** If sync fails due to an expired session, sign in again through the Douban plugin.
+> - **Douban** · If the session expires, replace the cookie and check the login status again.
 > - **Managed sync regions:** Keep handwritten notes outside managed sync blocks.
 
 > [!TIP]

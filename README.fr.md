@@ -40,7 +40,7 @@ Pour essayer les suivis interactifs sans coder, copiez tout le dossier [Capture 
 - Les modèles quotidiens utilisent **Templater** et le journal des tâches les **Notes quotidiennes** principales.
 - L’exemple Sport inclut les schémas corporels ; conservez tous les scripts et fichiers du dossier.
 
-Renseignez les [identifiants](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-fr) des fonctions activées dans **Services**. La synchronisation des collections Douban réutilise la session du plugin Douban.
+Renseignez les [identifiants](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-fr) des fonctions activées dans **Services**. Activez Douban. Dans Media Capture → Services, collez le cookie Douban contenant `dbcl2` et sélectionnez **Vérifier la session**.
 
 ## Données et réseau
 

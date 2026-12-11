@@ -121,16 +121,13 @@ test('真实同步保留作品的播客来源，删除豆瓣收藏后不再重�
             return { status: 200, text: '<title>电影 (' + (hasItem ? 1 : 0) + ')</title>' + (hasItem ? '<div class="item"><a href="https://movie.douban.com/subject/100/"><em>电影</em></a><span class="date">2026-11-04</span>' : '') };
         };
         const app = {
-            plugins: { plugins: {
-                'obsidian-douban-plugin': { settings: { loginCookiesContent: 'dbcl2="123:test"' } },
-                'templater-obsidian': { templater: { functions_generator: { additional_functions: () => ({ obsidian: { requestUrl } }) } } },
-            } },
             vault: {
-                getAbstractFileByPath: p => ['追踪/电影.md', '追踪/image', 'cover.jpg'].includes(p) ? { path: p } : null,
+                getAbstractFileByPath: p => /(?:Movies\.md|image|cover\.jpg|^[^/.]+)$/.test(p) ? { path: p } : null,
                 read: async () => content,
                 process: async (_file, transform) => { content = transform(content); },
             },
         };
+        require('./record-fixture.cjs').attach(app, options => options.url.endsWith('/mine/') ? {status:200, text:'<div class="nav-user-account">'} : requestUrl(options), {doubanCookie:'dbcl2="123:test"'});
         await new AsyncFunction('input', 'dv', 'app', 'document', 'setTimeout', script)({ kind: 'movie' }, { container }, app, { createElement: node }, fn => fn());
         await container.children.find(e => e.textContent === 'Sync from Douban').click();
     }

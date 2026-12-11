@@ -17,11 +17,11 @@ Après avoir activé un module ou sélectionné une source quotidienne, ouvrez *
 | **Message** | DeepSeek | Clé API |
 | **Poésie** | Jinrishici | User Token |
 | **Phase lunaire** | `wttr.in` | Aucun |
+| Douban | Douban | Activez Douban. Dans Media Capture → Services, collez le cookie Douban contenant `dbcl2` et sélectionnez **Vérifier la session**. |
 
 ### Fonctions sans clé de service
 
 - **Capture de médias**, **Lecture**, **Sport** et **Journal des tâches** ne nécessitent aucune de ces clés.
-- **Douban** réutilise la session enregistrée par le plugin Douban sans demander de second mot de passe.
 
 ## Sécurité et stockage
 

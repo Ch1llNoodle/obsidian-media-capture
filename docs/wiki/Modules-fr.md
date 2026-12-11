@@ -16,7 +16,7 @@ Dans **Paramètres → Media Capture → Fonctions**, activez uniquement les mod
 | **Lieux** | Page associée | Clé Amap Web Service |
 | **Études** | Bouton associé | Jeton Open API Maimemo |
 | **Sport** | Page associée | Identifiant vidéo et groupes musculaires (sans clé) |
-| **Douban** | Bouton de synchronisation associé | Plugin Douban installé et connecté |
+| **Douban** | Les collections de livres, séries, films et albums peuvent être synchronisées. Collez un lien pour ajouter un livre, un film, une série, un album, un jeu, une pièce ou un article. | `doubanCookie` |
 | **Sources quotidiennes** | Nouvelle note créée depuis un modèle compatible | Sources choisies + identifiants requis |
 
 ## Pages associées
@@ -39,6 +39,16 @@ Localisation, météo, phase lunaire, message et poésie sont activables indépe
 - **Phase lunaire sans clé :** utilise `wttr.in` sans identifiant.
 - **Repli propre :** une source désactivée ou en échec ne renvoie aucun contenu afin que le modèle utilise sa valeur par défaut.
 - **Non destructif :** activer une source ne réécrit jamais les anciennes notes quotidiennes.
+
+### Douban API
+
+La recherche renvoie une liste de résultats `{ title, url }`. Si Douban bloque la recherche, collez un lien direct. Fournissez `imageFolder` pour télécharger la couverture vérifiée. Une entrée contient `id`, `kind`, `title`, `url`, `cover` et `date`.
+
+```js
+const { services } = plugin.records;
+const results = await services.searchDouban(keyword);
+const item = await services.fetchDoubanItem(url, { imageFolder });
+```
 
 ---
 

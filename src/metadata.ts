@@ -4,7 +4,7 @@ import { coverUrl, decode, plain, publicationDate } from "./metadata-helpers";
 import { parseJson, record, isRecord, isUnknownArray } from "./validation";
 import { isApplePlayerTitle } from "./apple";
 
-export function metadata(html: string, episode: Pick<Episode, "provider"> & Partial<Pick<Episode, "id">> = { provider: "douban" }): EpisodeMetadata {
+export function pageMetadata(html: string): Map<string, string> {
     const metas = new Map<string, string>();
     for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
         const attrs = new Map<string, string>();
@@ -14,6 +14,11 @@ export function metadata(html: string, episode: Pick<Episode, "provider"> & Part
         const key = attrs.get("property") ?? attrs.get("name");
         if (key) metas.set(key, attrs.get("content") ?? "");
     }
+    return metas;
+}
+
+export function metadata(html: string, episode: Pick<Episode, "provider"> & Partial<Pick<Episode, "id">> = { provider: "douban" }): EpisodeMetadata {
+    const metas = pageMetadata(html);
     let title = plain(metas.get("og:title") || metas.get("twitter:title") || html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]);
     let cover = coverUrl(metas.get("og:image:secure_url"), metas.get("og:image"), metas.get("og:image:url"), metas.get("twitter:image"), metas.get("twitter:image:src"));
     let show = "";

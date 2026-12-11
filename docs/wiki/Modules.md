@@ -16,7 +16,7 @@ Enable only the modules you need under **Settings → Media Capture → Features
 | **Place tracking** | Companion places page | Amap Web Service Key |
 | **Study sync** | Companion study sync button | Maimemo Open API Token |
 | **Exercise tracking** | Companion exercise page | Video ID & muscle choices (no service key) |
-| **Douban sync** | Companion collection sync button | Douban plugin installed & signed in |
+| **Douban sync** | Books, series, films and music support collection sync. Paste an item link to add a book, film, series, album, game, play or article. | `doubanCookie` |
 | **Daily note sources** | New note created from a compatible template | Enabled sources + their required credentials |
 
 ## Companion pages
@@ -39,6 +39,16 @@ Location, weather, moon phase, greeting, and poetry can be enabled independently
 - **No key needed for moon phase:** Uses `wttr.in` without credentials.
 - **Graceful fallback:** A disabled or failed source returns empty content so your template can fall back to its default value.
 - **Non-destructive:** Enabling a source never rewrites existing Daily notes.
+
+### Douban API
+
+Keyword search returns a list of `{ title, url }` results. If Douban blocks search, paste a direct item link. Pass `imageFolder` to download a validated cover into the vault. The item result contains `id`, `kind`, `title`, `url`, `cover` and `date`.
+
+```js
+const { services } = plugin.records;
+const results = await services.searchDouban(keyword);
+const item = await services.fetchDoubanItem(url, { imageFolder });
+```
 
 ---
 

@@ -7,6 +7,8 @@ import { createSeriesStore } from './series-records';
 import { RecordStore, recordPath } from './record-store';
 import { isRecord } from './validation';
 import { ensureFolder } from './storage';
+import { cacheCover } from './covers';
+import { fetchDoubanItem, searchDouban, validateDoubanLogin } from './douban-item';
 import { collectDouban, type DoubanSyncOptions } from './douban-capture';
 import { createDailySources } from './daily-sources';
 
@@ -30,6 +32,17 @@ const safeName = (value: string): string => [...value.normalize('NFKC')].filter(
 export class CaptureRecords {
     private readonly clients = createServiceClients(requestUrl);
     readonly services = {
+        validateDoubanLogin: () => this.use('douban', () => validateDoubanLogin(this.credential('doubanCookie'))),
+        fetchDoubanItem: (url: string, options: { imageFolder?: string } = {}) => this.use('douban', async () => {
+            const folder = options.imageFolder;
+            if (folder !== undefined) recordPath(folder + '/cover.jpg');
+            const item = await fetchDoubanItem(url, this.credential('doubanCookie'));
+            if (folder && item.cover) {
+                item.cover = await cacheCover(this.app, item.cover, folder, item.title, [], [], this.guard('douban'));
+            }
+            return item;
+        }),
+        searchDouban: (query: string) => this.use('douban', () => searchDouban(query)),
         fetchStudyProgress: () => this.use('study', () => this.clients.study.fetchStudyProgress(this.credential('maimemoToken', true))),
         searchTv: (query: string) => this.use('series', () => this.clients.tv.searchTv(this.credential('tmdbToken', true), query)),
         tvSeasons: (id: number) => this.use('series', () => this.clients.tv.tvSeasons(this.credential('tmdbToken', true), id)),
@@ -99,7 +112,7 @@ export class CaptureRecords {
         if (this.doubanPending) throw new Error('另一项同步正在进行。');
         this.doubanPending = true;
         try {
-            const captured = await collectDouban(this.app, options, active);
+            const captured = await collectDouban(this.app, { ...options, cookie: options.cookie ?? this.credential('doubanCookie') }, active);
             active();
             const file = this.app.vault.getFileByPath(options.path);
             if (!file) throw new Error('找不到记录页。');
