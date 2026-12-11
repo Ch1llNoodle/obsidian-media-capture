@@ -16,8 +16,13 @@ export function cookieAccount(cookie: string): string {
 }
 
 export async function doubanRequest(url: string, cookie = '') {
+    const headers: Record<string, string> = {
+        Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    };
+    if (cookie) headers.Cookie = cookie;
     try {
-        return await requestUrl({ url, headers: cookie ? { Cookie: cookie } : {}, throw: false });
+        return await requestUrl({ url, headers, throw: false });
     } catch {
         throw new Error(t('无法连接豆瓣，请稍后重试。'));
     }
@@ -32,7 +37,7 @@ export function checkPage(status: number, html: string): void {
 
 export async function validateDoubanLogin(cookie: string): Promise<string> {
     const id = cookieAccount(cookie);
-    const response = await doubanRequest('https://www.douban.com/mine/', cookie);
+    const response = await doubanRequest('https://book.douban.com/', cookie);
     checkPage(response.status, response.text);
     if (!/class=["'][^"']*\bnav-user-account\b/i.test(response.text)) throw loginError();
     return id;

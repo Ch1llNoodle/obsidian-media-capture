@@ -107,7 +107,7 @@ test('sample Douban sync preserves text outside its managed region, same-day ord
         ? '<title>TV (1)</title><div class="grid-view"><div class="item"><div class="pic"><a href="https://movie.douban.com/subject/26838164/"><img src="https://img9.doubanio.com/c.jpg"></a></div><div class="info"><ul><li class="title"><a href="https://movie.douban.com/subject/26838164/"><em>Fleabag</em></a></li><li><span class="date">2026-12-10</span></li></ul></div></div></div>'
         : '<title>TV (0)</title>';
     const f=fixture(async options=>{
-        if(options.url.endsWith('/mine/')) return {status:200,text:'<div class="nav-user-account">'};
+        if(options.url==='https://book.douban.com/') return {status:200,text:'<div class="nav-user-account">'};
         if(options.url.includes('music.douban.com')) return {status:200,text:musicHtml(options.url.includes('/collect')?'collect':'other')};
         if(options.url.includes('movie.douban.com/subject/26838164/')) return {status:200,text:'<script type="application/ld+json">{"@type":"TVSeries","name":"Fleabag"}</script>'};
         if(options.url.includes('movie.douban.com')) return {status:200,text:tvHtml(options.url.includes('/collect')?'collect':'other')};

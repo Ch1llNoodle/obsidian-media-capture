@@ -4,8 +4,6 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { buildSync } = require('esbuild');
 
-const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]).buffer;
-
 function loadAuthModule(requestImpl = async () => { throw new Error('Unexpected request'); }) {
     const bundle = buildSync({
         stdin: {
@@ -108,21 +106,27 @@ test('collectCookies merges case-insensitive multi-cookie headers and strips coo
     assert(!redacted.includes('xyz'));
 });
 
-test('startDoubanQrLogin and pollDoubanQrLogin flow through pending, scanned, confirmed, expired and cancelled states', async () => {
+test('startDoubanQrLogin and pollDoubanQrLogin render QR SVG locally and flow through all login states', async () => {
     const { startDoubanQrLogin, pollDoubanQrLogin } = loadAuthModule();
     const statuses = ['pending', 'scan', 'login'];
     let pollIndex = 0;
+    let requestCount = 0;
     const request = async param => {
+        requestCount++;
         if (param.url.includes('qrlogin_code')) {
             assert.equal(param.method, 'POST');
             return {
                 status: 200,
                 headers: { 'x-douban-newbid': 'init-bid' },
-                json: { status: 'success', payload: { code: 'qr-token-1', img: 'https://accounts.douban.com/dae/qrgen/v2/sample.png' } },
+                json: {
+                    status: 'success',
+                    payload: {
+                        code: 'qr-token-1',
+                        login_url: 'https://accounts.douban.com/passport/qrlogin?code=qr-token-1',
+                        img: 'https://img2.doubanio.com/dae/qrgen/v2/https%3A//accounts.douban.com/passport/qrlogin%3Fcode%3Dqr-token-1.png',
+                    },
+                },
             };
-        }
-        if (param.url.endsWith('.png')) {
-            return { status: 200, headers: {}, arrayBuffer: PNG_BYTES };
         }
         if (param.url.includes('qrlogin_status')) {
             const loginStatus = statuses[pollIndex++];
@@ -138,8 +142,11 @@ test('startDoubanQrLogin and pollDoubanQrLogin flow through pending, scanned, co
     };
 
     const session = await startDoubanQrLogin(request);
+    assert.equal(requestCount, 1, 'local SVG rendering avoids a second image fetch');
     assert.equal(session.code, 'qr-token-1');
-    assert(session.qrImageSrc.startsWith('data:image/png;base64,'));
+    assert.equal(session.qrContent, 'https://accounts.douban.com/passport/qrlogin?code=qr-token-1');
+    assert(session.qrImageSrc.startsWith('data:image/svg+xml;charset=utf-8,'));
+    assert(decodeURIComponent(session.qrImageSrc).includes('<svg'));
     assert.equal((await pollDoubanQrLogin(session, request)).state, 'pending');
     assert.equal((await pollDoubanQrLogin(session, request)).state, 'scanned');
     const confirmed = await pollDoubanQrLogin(session, request);
@@ -151,28 +158,30 @@ test('startDoubanQrLogin and pollDoubanQrLogin flow through pending, scanned, co
     assert.equal(expired.state, 'expired');
     const cancelled = await pollDoubanQrLogin(session, async () => ({ status: 200, headers: {}, json: { status: 'success', payload: { login_status: 'cancel' } } }));
     assert.equal(cancelled.state, 'cancelled');
-    const noDbcl2Session = { code: 'qr-token-2', qrImageSrc: 'data:image/png;base64,AA==', cookies: new Map() };
+    const noDbcl2Session = { code: 'qr-token-2', qrContent: 'https://accounts.douban.com/passport/qrlogin?code=qr-token-2', qrImageSrc: 'data:image/svg+xml;charset=utf-8,', cookies: new Map() };
     await assert.rejects(
         pollDoubanQrLogin(noDbcl2Session, async () => ({ status: 200, headers: {}, json: { status: 'success', payload: { login_status: 'login' } } })),
         /未获取到有效登录凭证/,
     );
 });
 
-test('startDoubanQrLogin rejects non-Douban image URLs and invalid image bytes', async () => {
-    const { startDoubanQrLogin } = loadAuthModule();
+test('resolveQrContent ignores non-Douban URLs and startDoubanQrLogin rejects missing code', async () => {
+    const { startDoubanQrLogin, resolveQrContent } = loadAuthModule();
+    assert.equal(
+        resolveQrContent('abc123', 'https://evil.example/qr', 'https://evil.example/dae/qrgen/v2/x.png'),
+        'https://accounts.douban.com/passport/qrlogin?code=abc123',
+    );
     await assert.rejects(
         startDoubanQrLogin(async () => ({
             status: 200,
             headers: {},
-            json: { status: 'success', payload: { code: 'x', img: 'https://evil.example/qr.png' } },
+            json: { status: 'success', payload: {} },
         })),
         /无法加载豆瓣登录二维码/,
     );
     await assert.rejects(
-        startDoubanQrLogin(async param => param.url.includes('qrlogin_code')
-            ? { status: 200, headers: {}, json: { status: 'success', payload: { code: 'x', img: 'https://accounts.douban.com/dae/qrgen/v2/x.png' } } }
-            : { status: 200, headers: {}, arrayBuffer: new Uint8Array([1, 2, 3, 4]).buffer }),
-        /无法加载豆瓣登录二维码/,
+        startDoubanQrLogin(async () => { throw new Error('net::ERR_CONNECTION_RESET at ?code=secret'); }),
+        error => error.message.includes('ERR_CONNECTION_RESET') && !error.message.includes('secret'),
     );
 });
 

@@ -47,6 +47,7 @@ export class DoubanLoginModal extends Modal {
 
     override onOpen(): void {
         this.closed = false;
+        this.modalEl?.addClass?.('media-douban-login-modal');
         const { contentEl } = this;
         contentEl.empty();
         contentEl.addClass('media-douban-login');

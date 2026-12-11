@@ -23,7 +23,7 @@ test('checks the current account before sync and keeps credential values out of 
         [secret, { status: 200, text: '<title>豆瓣安全验证</title>' }], [secret, new Error(secret)]]) {
         let requests = 0;
         const { records } = attach({ vault: {} }, async options => {
-            requests++; assert.equal(options.url, 'https://www.douban.com/mine/');
+            requests++; assert.equal(options.url, 'https://book.douban.com/');
             assert.equal(options.headers.Cookie, cookie);
             if (response instanceof Error) throw response;
             return response;

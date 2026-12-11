@@ -1,4 +1,5 @@
 import { requestUrl, type RequestUrlParam, type RequestUrlResponse } from 'obsidian';
+import qrcode from 'qrcode-generator';
 import { t } from './i18n';
 
 export const DOUBAN_LOGIN_PAGE = 'https://accounts.douban.com/passport/login';
@@ -11,6 +12,7 @@ export type DoubanQrRequest = (param: RequestUrlParam) => Promise<RequestUrlResp
 
 export interface DoubanQrSession {
     code: string;
+    qrContent: string;
     qrImageSrc: string;
     cookies: Map<string, string>;
 }
@@ -70,49 +72,61 @@ export function formatCookieHeader(jar: ReadonlyMap<string, string>): string {
 }
 
 export function safeQrError(error: unknown): string {
-    const raw = error instanceof Error ? error.message : typeof error === 'string' ? error : '';
+    const raw = error instanceof Error
+        ? error.message
+        : typeof error === 'string'
+            ? error
+            : typeof error === 'object' && error !== null && 'message' in error && typeof (error as { message?: unknown }).message === 'string'
+                ? (error as { message: string }).message
+                : '';
     return raw
         .replace(/([?&]code=)[^&\s]+/gi, '$1<redacted>')
         .replace(/(\b(?:dbcl2|ck|bid)=)[^;\s]+/gi, '$1<redacted>');
 }
 
-function isAllowedDoubanImageUrl(raw: string): boolean {
-    try {
-        const parsed = new URL(raw);
-        if (parsed.protocol !== 'https:' || parsed.port || parsed.username || parsed.password) return false;
-        const host = parsed.hostname.toLowerCase();
-        return host === 'douban.com' || host.endsWith('.douban.com') || host === 'doubanio.com' || host.endsWith('.doubanio.com');
-    } catch {
-        return false;
+export function resolveQrContent(code: string, loginUrl?: string, imgUrl?: string): string {
+    if (loginUrl) {
+        try {
+            const parsed = new URL(loginUrl);
+            if (parsed.protocol === 'https:' && parsed.hostname.toLowerCase() === 'accounts.douban.com') {
+                return loginUrl;
+            }
+        } catch {
+            // Fall through to official URL construction.
+        }
     }
+    if (imgUrl) {
+        try {
+            const pathname = new URL(imgUrl).pathname;
+            const prefix = '/dae/qrgen/v2/';
+            if (pathname.startsWith(prefix) && pathname.endsWith('.png')) {
+                const decoded = decodeURIComponent(pathname.slice(prefix.length, -4));
+                const parsed = new URL(decoded);
+                if (parsed.protocol === 'https:' && parsed.hostname.toLowerCase() === 'accounts.douban.com') {
+                    return decoded;
+                }
+            }
+        } catch {
+            // Fall through to official URL construction.
+        }
+    }
+    return `https://accounts.douban.com/passport/qrlogin?code=${encodeURIComponent(code)}`;
 }
 
-function detectImageMime(bytes: Uint8Array): string | null {
-    if (bytes.length >= 4 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return 'image/png';
-    if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'image/jpeg';
-    if (bytes.length >= 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46
-        && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) return 'image/webp';
-    if (bytes.length >= 4 && bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38) return 'image/gif';
-    return null;
-}
-
-function bytesToDataUrl(buffer: ArrayBuffer): string {
-    const bytes = new Uint8Array(buffer);
-    const mime = detectImageMime(bytes);
-    if (!mime) throw new Error(t('无法加载豆瓣登录二维码，请稍后重试。'));
-    let binary = '';
-    const chunk = 0x8000;
-    for (let index = 0; index < bytes.length; index += chunk) {
-        binary += String.fromCharCode(...bytes.subarray(index, index + chunk));
-    }
-    return `data:${mime};base64,${btoa(binary)}`;
+export function renderQrSvgDataUrl(content: string): string {
+    const qr = qrcode(0, 'M');
+    qr.addData(content);
+    qr.make();
+    const svg = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }).replace('<svg ', '<svg shape-rendering="crispEdges" ');
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
 async function safeRequest(request: DoubanQrRequest, param: RequestUrlParam): Promise<RequestUrlResponse> {
     try {
         return await request({ ...param, throw: false });
-    } catch {
-        throw new Error(t('无法连接豆瓣，请稍后重试。'));
+    } catch (error) {
+        const detail = safeQrError(error).trim();
+        throw new Error(detail ? `${t('无法连接豆瓣，请稍后重试。')} (${detail})` : t('无法连接豆瓣，请稍后重试。'));
     }
 }
 
@@ -129,30 +143,21 @@ export async function startDoubanQrLogin(request: DoubanQrRequest = requestUrl):
     }
     const cookies = new Map<string, string>();
     collectCookies(response.headers, cookies);
-    let data: { status?: unknown; payload?: { code?: unknown; img?: unknown } } | undefined;
+    let data: { status?: unknown; payload?: { code?: unknown; login_url?: unknown; img?: unknown } } | undefined;
     try {
-        data = response.json as { status?: unknown; payload?: { code?: unknown; img?: unknown } };
+        data = response.json as { status?: unknown; payload?: { code?: unknown; login_url?: unknown; img?: unknown } };
     } catch {
         data = undefined;
     }
     const code = typeof data?.payload?.code === 'string' ? data.payload.code.trim() : '';
-    const imgUrl = typeof data?.payload?.img === 'string' ? data.payload.img.trim() : '';
-    if (!code || !imgUrl || !isAllowedDoubanImageUrl(imgUrl)) {
+    if (!code) {
         throw new Error(t('无法加载豆瓣登录二维码，请稍后重试。'));
     }
-    const imageResponse = await safeRequest(request, {
-        url: imgUrl,
-        method: 'GET',
-        headers: { Accept: 'image/*', Referer: DOUBAN_LOGIN_PAGE },
-    });
-    if (imageResponse.status < 200 || imageResponse.status >= 300 || !imageResponse.arrayBuffer) {
-        throw new Error(t('无法加载豆瓣登录二维码，请稍后重试。'));
-    }
-    if (new URL(imgUrl).hostname.toLowerCase().endsWith('douban.com')) {
-        collectCookies(imageResponse.headers, cookies);
-    }
-    const qrImageSrc = bytesToDataUrl(imageResponse.arrayBuffer);
-    return { code, qrImageSrc, cookies };
+    const loginUrl = typeof data?.payload?.login_url === 'string' ? data.payload.login_url.trim() : undefined;
+    const imgUrl = typeof data?.payload?.img === 'string' ? data.payload.img.trim() : undefined;
+    const qrContent = resolveQrContent(code, loginUrl, imgUrl);
+    const qrImageSrc = renderQrSvgDataUrl(qrContent);
+    return { code, qrContent, qrImageSrc, cookies };
 }
 
 export async function pollDoubanQrLogin(

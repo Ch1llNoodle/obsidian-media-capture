@@ -137,8 +137,10 @@
 .media-capture-settings .media-start-more { margin-block: 16px; }
 .media-start-guide { max-width: 720px; }
 
-.media-douban-login { max-width: 360px; }
-.media-douban-login-hint { color: var(--text-muted); font-size: var(--font-ui-small); margin-block: 4px 12px; }
+.modal.media-douban-login-modal { width: min(400px, calc(100vw - 32px)); max-width: 400px; }
+.media-douban-login { display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; }
+.media-douban-login h3 { margin-block: 0 6px; }
+.media-douban-login-hint { color: var(--text-muted); font-size: var(--font-ui-small); margin-block: 0 14px; }
 .media-douban-qr-frame {
     display: flex;
     justify-content: center;
@@ -146,10 +148,11 @@
     background: #fff;
     padding: 12px;
     border-radius: var(--radius-m);
-    margin: 12px auto;
+    margin: 4px auto 12px;
     width: fit-content;
 }
 .media-douban-qr-frame[hidden] { display: none; }
-.media-douban-qr-image { display: block; width: 220px; height: 220px; }
-.media-douban-login-status { text-align: center; }
+.media-douban-qr-image { display: block; width: 220px; height: 220px; image-rendering: pixelated; }
+.media-douban-login-status { text-align: center; margin-block: 0 4px; }
 .media-douban-login-status.is-error { color: var(--text-error); }
+.media-douban-login .media-capture-actions { justify-content: center; width: 100%; margin-top: 12px; }
