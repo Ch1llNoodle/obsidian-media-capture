@@ -1,6 +1,6 @@
-### Media Capture 0.21.0
+### Media Capture 0.23.0
 
-- Add Japanese (`ja`) and German (`de`) localization across the plugin UI, help links, Capture Sample vault, READMEs, and GitHub Wiki (expanding support to 5 languages: `zh`, `en`, `fr`, `ja`, `de`).
-- Expand Capture Sample with daily weight logging and SVG trend chart (`30D`/`90D`/`All`), Bilibili/YouTube course playlist tracking, bundled `Places.base` map view, place reordering/removal/reuse, reading book list, series refresh/unlink, study sync history, and Daily template retry/fallback improvements.
+- Expand Douban collection sync to support **theater** (`/location/people/<uid>/drama/{collect,wish}`) and **games** (`/people/<uid>/games?action={collect,do,wish}`), bringing full collection sync coverage to all 6 Douban media categories (books, films, series, music, games, and theater).
+- Update Capture Sample Douban sync and all 5 Wiki languages (`en`, `zh-CN`, `fr`, `ja`, `de`) to include games and theater collection sync.
 
 Requires Obsidian 1.8.7 or later.

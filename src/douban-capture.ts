@@ -5,43 +5,92 @@ import { decode } from './metadata-helpers';
 import { ensureFolder } from './storage';
 export interface DoubanEntry { id: string; url: string; title: string; date: string; image: string; state?: string; label?: string; cover?: string }
 export interface OldRow { image?: string; title?: string; line: string }
-export interface DoubanSyncOptions { kind: 'book' | 'movie' | 'teleplay' | 'music'; path: string; catalogs: {path: string; type?: string}[]; imageFolder: string; cookie?: string; onProgress?: (message: string) => void }
+export type DoubanSyncKind = 'book' | 'movie' | 'teleplay' | 'music' | 'theater' | 'game';
+export interface DoubanSyncOptions { kind: DoubanSyncKind; path: string; catalogs: {path: string; type?: string}[]; imageFolder: string; cookie?: string; onProgress?: (message: string) => void }
 
 const ITEM_SHOW_SPLIT = /<div\b[^>]*\bclass=["'](?:[^"']*\s)?item-show(?:\s[^"']*)?["'][^>]*>/i;
 const GRID_ITEM_SPLIT = /<(?:div|li)\b[^>]*\bclass=["'](?:[^"']*\s)?(?:item|subject-item)(?:\s[^"']*)?["'][^>]*>/i;
+const GAME_ITEM_SPLIT = /<li\b[^>]*>/i;
+const SUBJECT_URL_RE = /https:\/\/(?:movie|book|music)\.douban\.com\/subject\/(\d+)\//;
+const DRAMA_URL_RE = /https:\/\/www\.douban\.com\/location\/drama\/(\d+)\//;
+const GAME_URL_RE = /https:\/\/www\.douban\.com\/game\/(\d+)\//;
+const SUBJECT_ANCHOR_RE = /<a\b[^>]*href="https:\/\/(?:book|movie|music)\.douban\.com\/subject\/\d+\/(?:\?[^"]*)?"[^>]*>\s*([^<]+?)\s*<\/a>/;
+const DRAMA_ANCHOR_RE = /<a\b[^>]*href="https:\/\/www\.douban\.com\/location\/drama\/\d+\/(?:\?[^"]*)?"[^>]*>\s*([^<]+?)\s*<\/a>/;
+const GAME_ANCHOR_RE = /<a\b[^>]*href="https:\/\/www\.douban\.com\/game\/\d+\/(?:\?[^"]*)?"[^>]*>\s*([^<]+?)\s*<\/a>/;
+const GAME_TITLE_RE = /<div\b[^>]*\bclass=["'][^"']*\bgame-title\b[^"']*["'][^>]*>[\s\S]*?<a\b[^>]*>([\s\S]*?)<\/a>/i;
 
-function parse(html: string, mode: 'grid' | 'list' = 'grid'): { rows: DoubanEntry[]; missing: string[] } {
-    const splitter = mode === 'list' && ITEM_SHOW_SPLIT.test(html) ? ITEM_SHOW_SPLIT : GRID_ITEM_SPLIT;
+function gameListRegion(html: string): string {
+    const clean = html.replace(/<script\b[\s\S]*?<\/script>/gi, '');
+    return clean.match(/<div\b[^>]*\bclass=["'][^"']*\bgame-list\b[^"']*["'][^>]*>[\s\S]*?<ul\b[^>]*>([\s\S]*?)<\/ul>/i)?.[1]
+        ?? clean;
+}
+
+function parse(html: string, mode: 'grid' | 'list' = 'grid', kind: DoubanSyncKind = 'book'): { rows: DoubanEntry[]; missing: string[] } {
+    const isTheater = kind === 'theater';
+    const isGame = kind === 'game';
+    const source = isGame ? gameListRegion(html) : html;
+    const splitter = isGame ? GAME_ITEM_SPLIT : (mode === 'list' && ITEM_SHOW_SPLIT.test(source) ? ITEM_SHOW_SPLIT : GRID_ITEM_SPLIT);
+    const urlRe = isTheater ? DRAMA_URL_RE : isGame ? GAME_URL_RE : SUBJECT_URL_RE;
+    const anchorRe = isTheater ? DRAMA_ANCHOR_RE : isGame ? GAME_ANCHOR_RE : SUBJECT_ANCHOR_RE;
     const missing: string[] = [];
-    const rows = html.split(splitter).slice(1).flatMap(block => {
-        const url = block.match(/https:\/\/(?:movie|book|music)\.douban\.com\/subject\/\d+\//)?.[0];
-        const title = block.match(/<em>([\s\S]*?)<\/em>/)?.[1]
+    const rows = source.split(splitter).slice(1).flatMap(block => {
+        const urlMatch = block.match(urlRe);
+        const url = urlMatch?.[0];
+        const id = urlMatch?.[1] ?? '';
+        const title = (isGame ? block.match(GAME_TITLE_RE)?.[1] : undefined)
+            ?? block.match(/<em>([\s\S]*?)<\/em>/)?.[1]
             ?? block.match(/<a[^>]+title="([^"]+)"/)?.[1]
-            ?? block.match(/<a\b[^>]*href="https:\/\/(?:book|movie|music)\.douban\.com\/subject\/\d+\/(?:\?[^"]*)?"[^>]*>\s*([^<]+?)\s*<\/a>/)?.[1];
-        const date = block.match(/class="[^"]*\bdate\b[^"]*"[^>]*>\s*(?:(?:读过|在读|想读|看过|在看|想看|听过|在听|想听)\s*[:：]?\s*)?(\d{4}-\d{2}-\d{2})/)?.[1];
+            ?? block.match(anchorRe)?.[1];
+        const date = block.match(/class="[^"]*\bdate\b[^"]*"[^>]*>\s*(?:(?:读过|在读|想读|看过|在看|想看|听过|在听|想听|玩过|在玩|想玩)\s*[:：]?\s*)?(\d{4}-\d{2}-\d{2})/)?.[1];
         const image = block.match(/<img[^>]+src="([^"]+)"/)?.[1];
         if (!url || !title || !date) {
             const fields = [!url && '作品链接', !title && '标题', !date && '标记日期'].filter(Boolean);
-            missing.push(`${url?.match(/subject\/(\d+)/)?.[1] ?? '无编号条目'} 缺${fields.join('、')}`);
+            missing.push(`${id || '无编号条目'} 缺${fields.join('、')}`);
             return [];
         }
-        return [{ id: url.match(/subject\/(\d+)/)?.[1] ?? "", url, title: decode(title.replace(/<[^>]*>/g, "").trim()),
+        return [{ id, url, title: decode(title.replace(/<[^>]*>/g, "").trim()),
             date, image: image ? decode(image) : "" }];
     });
     return { rows, missing };
+}
+
+function collectionCount(html: string, kind: DoubanSyncKind): number | null {
+    const title = /<title>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? "";
+    const titleCount = title.match(/\((\d+)\)/)?.[1];
+    if (titleCount != null) return Number(titleCount);
+    if (kind === 'theater' || kind === 'game') {
+        const heading = /<h1\b[^>]*>([\s\S]*?)<\/h1>/i.exec(html)?.[1] ?? "";
+        const headingCount = heading.match(/\((\d+)\)/)?.[1];
+        if (headingCount != null) return Number(headingCount);
+        const subjectNum = /<span\b[^>]*class=["'][^"']*\bsubject-num\b[^"']*["'][^>]*>[^<]*\/\s*(?:&nbsp;\s*)*(\d+)\s*<\/span>/i.exec(html)?.[1];
+        if (subjectNum != null) return Number(subjectNum);
+        const paginatorCount = /<span\b[^>]*class=["'][^"']*\bcount\b[^"']*["'][^>]*>\s*\(共(\d+)个\)\s*<\/span>/i.exec(html)?.[1];
+        if (paginatorCount != null) return Number(paginatorCount);
+    }
+    return null;
 }
 
 function isLoggedOutDoubanPage(html: string): boolean {
     return /class=["'][^"']*\bnav-login\b[^"']*["']/i.test(html) && !/class=["'][^"']*\bnav-user-account\b[^"']*["']/i.test(html);
 }
 
-function unparsedSubjectIds(html: string, sourceDomain: string, parsedIds: Set<string>): string[] {
-    const listRegion = html.match(/<ul\b[^>]*\bclass=["'][^"']*\binterest-list\b[^"']*["'][^>]*>([\s\S]*?)<\/ul>/i)?.[1]
-        ?? html.match(/<div\b[^>]*\bclass=["'][^"']*\bgrid-view\b[^"']*["'][^>]*>([\s\S]*?)<div\b[^>]*\bclass=["'][^"']*\bpaginator\b/i)?.[1]
-        ?? '';
+function unparsedSubjectIds(html: string, sourceDomain: string, parsedIds: Set<string>, kind: DoubanSyncKind = 'book'): string[] {
+    const isTheater = kind === 'theater';
+    const isGame = kind === 'game';
+    const listRegion = isGame
+        ? gameListRegion(html)
+        : html.match(/<ul\b[^>]*\bclass=["'][^"']*\b(?:interest-list|list-view)\b[^"']*["'][^>]*>([\s\S]*?)<\/ul>/i)?.[1]
+            ?? html.match(/<div\b[^>]*\bclass=["'][^"']*\bgrid-view\b[^"']*["'][^>]*>([\s\S]*?)<div\b[^>]*\bclass=["'][^"']*\bpaginator\b/i)?.[1]
+            ?? (isTheater ? html.match(/<div\b[^>]*\bclass=["'][^"']*\bgrid-view\b[^"']*["'][^>]*>([\s\S]*?)<\/div>\s*(?:<div\b[^>]*\bclass=["'][^"']*\baside\b|$)/i)?.[1] : undefined)
+            ?? '';
     if (!listRegion) return [];
+    const pattern = isTheater
+        ? /https:\/\/www\.douban\.com\/location\/drama\/(\d+)\//g
+        : isGame
+            ? /https:\/\/www\.douban\.com\/game\/(\d+)\//g
+            : new RegExp(`https://${sourceDomain}\\.douban\\.com/subject/(\\d+)/`, 'g');
     const found = new Set<string>();
-    for (const match of listRegion.matchAll(new RegExp(`https://${sourceDomain}\\.douban\\.com/subject/(\\d+)/`, 'g'))) {
+    for (const match of listRegion.matchAll(pattern)) {
         if (match[1] && !parsedIds.has(match[1])) found.add(match[1]);
     }
     return [...found];
@@ -50,12 +99,20 @@ function unparsedSubjectIds(html: string, sourceDomain: string, parsedIds: Set<s
 export async function collectDouban(app: App, options: DoubanSyncOptions, active: () => void) {
     active();
     const { kind, cookie = '' } = options;
-    if (!['book', 'movie', 'teleplay', 'music'].includes(kind)) throw new Error('Invalid Douban kind.');
+    if (!['book', 'movie', 'teleplay', 'music', 'theater', 'game'].includes(kind)) throw new Error('Invalid Douban kind.');
     const isScreen = kind === 'movie' || kind === 'teleplay';
+    const isTheater = kind === 'theater';
+    const isGame = kind === 'game';
     const sourceDomain = isScreen ? 'movie' : kind;
+    const states = isTheater ? ['collect', 'wish'] : ['collect', 'do', 'wish'];
     const notePath = options.path;
     const userId = await validateDoubanLogin(cookie);
     active();
+    const pageUrl = (state: string, start: number, mode: 'grid' | 'list') => isTheater
+        ? `https://www.douban.com/location/people/${userId}/drama/${state}?start=${start}&sort=time&rating=all&filter=all&mode=${mode}`
+        : isGame
+            ? `https://www.douban.com/people/${userId}/games?action=${state}&start=${start}`
+            : `https://${sourceDomain}.douban.com/people/${userId}/${state}?start=${start}&sort=time&rating=all&filter=all&mode=${mode}`;
     const requireFile = (path: string): TFile => { const file = app.vault.getFileByPath(path); if (!file) throw new Error(`找不到记录页：${path}`); return file; };
     const file = requireFile(notePath);
     const request = async (parameters: RequestUrlParam) => { active(); const response = parameters.headers?.Cookie ? await doubanRequest(parameters.url, cookie) : await requestUrl(parameters); active(); return response; };
@@ -65,15 +122,21 @@ export async function collectDouban(app: App, options: DoubanSyncOptions, active
         const oldRows = new Map<string, OldRow>();
         const typeCache = new Map<string, string>();
         const catalogs = options.catalogs;
+        const oldUrlRe = isTheater ? DRAMA_URL_RE : isGame ? GAME_URL_RE : SUBJECT_URL_RE;
+        const oldTitleRe = isTheater
+            ? /(?:^|\s)\[((?:\\.|[^\]])+)\]\(<https:\/\/www\.douban\.com\/location\/drama\//
+            : isGame
+                ? /(?:^|\s)\[((?:\\.|[^\]])+)\]\(<https:\/\/www\.douban\.com\/game\//
+                : /(?:^|\s)\[((?:\\.|[^\]])+)\]\(<https:\/\/(?:book|movie|music)\.douban\.com\/subject\//;
         for (const catalogConfig of catalogs) {
             const catalogPath = catalogConfig.path;
             const catalog = app.vault.getFileByPath(catalogPath);
             if (!catalog) continue;
             const text = catalogPath === notePath ? before : await app.vault.read(catalog);
             for (const line of text.split(/\r?\n/)) {
-                const id = /https:\/\/(?:movie|book|music)\.douban\.com\/subject\/(\d+)\//.exec(line)?.[1];
+                const id = oldUrlRe.exec(line)?.[1];
                 const image = /!\[(?:cover)?\|24\]\(<([^>]+)>\)/.exec(line)?.[1];
-                const title = /(?:^|\s)\[((?:\\.|[^\]])+)\]\(<https:\/\/(?:book|movie|music)\.douban\.com\/subject\//.exec(line)?.[1];
+                const title = oldTitleRe.exec(line)?.[1];
                 if (!id) continue;
                 oldRows.set(id, { image, title, line });
                 if (isScreen) {
@@ -84,27 +147,26 @@ export async function collectDouban(app: App, options: DoubanSyncOptions, active
         }
 
         let entries: DoubanEntry[] = [];
-        for (const state of ["collect", "do", "wish"]) {
+        for (const state of states) {
             let total = 1;
             for (let start = 0; start < total; start += 15) {
                 options.onProgress?.(`同步 ${state} · ${start}…`);
-                const response = await request({ url: `https://${sourceDomain}.douban.com/people/${userId}/${state}?start=${start}&sort=time&rating=all&filter=all&mode=grid`,
+                const response = await request({ url: pageUrl(state, start, 'grid'),
                     headers: { Cookie: cookie, "User-Agent": "Mozilla/5.0" }, throw: false });
                 checkPage(response.status, response.text);
                 if (isLoggedOutDoubanPage(response.text)) throw loginError();
-                const title = /<title>([\s\S]*?)<\/title>/.exec(response.text)?.[1] ?? "";
-                const count = title.match(/\((\d+)\)/)?.[1];
+                const count = collectionCount(response.text, kind);
                 if (count == null) throw new Error("豆瓣登录失效或列表结构变化，原记录已保留。");
-                total = Number(count);
+                total = count;
                 const expected = Math.min(15, total - start);
-                const grid = parse(response.text, 'grid');
+                const grid = parse(response.text, 'grid', kind);
                 let rows = grid.rows;
                 let extraGridIds: string[] = [];
                 let pageAccepted = rows.length === expected;
                 if (total > start && rows.length < expected) {
-                    extraGridIds = unparsedSubjectIds(response.text, sourceDomain, new Set(rows.map(row => row.id)));
-                    const fallback = await request({
-                        url: `https://${sourceDomain}.douban.com/people/${userId}/${state}?start=${start}&sort=time&rating=all&filter=all&mode=list`,
+                    extraGridIds = unparsedSubjectIds(response.text, sourceDomain, new Set(rows.map(row => row.id)), kind);
+                    const fallback = isGame ? null : await request({
+                        url: pageUrl(state, start, 'list'),
                         headers: { Cookie: cookie, "User-Agent": "Mozilla/5.0" },
                         throw: false
                     }).catch(() => null);
@@ -112,7 +174,7 @@ export async function collectDouban(app: App, options: DoubanSyncOptions, active
                     if (fallback) {
                         checkPage(fallback.status, fallback.text);
                         if (isLoggedOutDoubanPage(fallback.text)) throw loginError();
-                        const list = parse(fallback.text, 'list');
+                        const list = parse(fallback.text, 'list', kind);
                         const altIds = new Set(list.rows.map(row => row.id));
                         const coversGrid = altIds.size === list.rows.length && rows.every(row => altIds.has(row.id));
                         if (coversGrid && list.rows.length === expected) {

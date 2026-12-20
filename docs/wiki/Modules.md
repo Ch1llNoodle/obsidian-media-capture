@@ -16,7 +16,7 @@ Enable only the modules you need under **Settings → Media Capture → Features
 | **Place tracking** | Companion places page | Amap Web Service Key |
 | **Study sync** | Companion study sync button | Maimemo Open API Token |
 | **Exercise tracking** | Companion exercise page | Video ID & muscle choices (no service key) |
-| **Douban sync** | Books, series, films and music support collection sync. Paste an item link to add a book, film, series, album, game, play or article. | `doubanCookie` |
+| **Douban sync** | Books, series, films, music, games, and theater support collection sync. Paste an item link to add a book, film, series, album, game, play or article. | `doubanCookie` |
 | **Daily note sources** | New note created from a compatible template | Enabled sources + their required credentials |
 
 ## Companion pages

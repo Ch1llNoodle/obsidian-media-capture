@@ -16,7 +16,7 @@ Dans **Paramètres → Media Capture → Fonctions**, activez uniquement les mod
 | **Lieux** | Page associée | Clé Amap Web Service |
 | **Études** | Bouton associé | Jeton Open API Maimemo |
 | **Sport** | Page associée | Identifiant vidéo et groupes musculaires (sans clé) |
-| **Douban** | Les collections de livres, séries, films et albums peuvent être synchronisées. Collez un lien pour ajouter un livre, un film, une série, un album, un jeu, une pièce ou un article. | `doubanCookie` |
+| **Douban** | Les collections de livres, séries, films, albums, jeux et pièces de théâtre peuvent être synchronisées. Collez un lien pour ajouter un livre, un film, une série, un album, un jeu, une pièce ou un article. | `doubanCookie` |
 | **Sources quotidiennes** | Nouvelle note créée depuis un modèle compatible | Sources choisies + identifiants requis |
 
 ## Pages associées

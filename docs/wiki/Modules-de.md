@@ -16,7 +16,7 @@ Aktiviere unter **Einstellungen → Media Capture → Funktionen** nur die Modul
 | **Orte-Tracking** | Begleitseite für Orte | Amap Web Service Key |
 | **Lern-Sync** | Schaltfläche auf der Lern-Begleitseite | Maimemo Open API Token |
 | **Trainings-Tracking** | Begleitseite fürs Training | Video-ID und Muskelgruppen-Auswahl (kein Dienstschlüssel) |
-| **Douban-Sync** | Buch-, Serien-, Film- und Musiksammlungen lassen sich synchronisieren. Per Link lassen sich Bücher, Filme, Serien, Alben, Spiele, Theaterstücke und Artikel einzeln hinzufügen. | `doubanCookie` |
+| **Douban-Sync** | Buch-, Serien-, Film-, Musik-, Spiel- und Theater-Sammlungen lassen sich synchronisieren. Per Link lassen sich Bücher, Filme, Serien, Alben, Spiele, Theaterstücke und Artikel einzeln hinzufügen. | `doubanCookie` |
 | **Tagesnotiz-Quellen** | Neue Notiz aus einer kompatiblen Vorlage | Aktivierte Quellen + jeweils erforderliche Zugangsdaten |
 
 ## Begleitseiten

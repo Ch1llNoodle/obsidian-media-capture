@@ -546,7 +546,7 @@ await(async () => {
             typeLabel.createEl('span', { text: t("收藏类型") + ' ' });
             const typeSelect = typeLabel.createEl('select');
             typeSelect.setAttribute('aria-label', t("收藏类型"));
-            for (const [value, label] of [['book', t("书籍")], ['teleplay', t("剧集")], ['movie', t("电影")], ['music', t("音乐")]]) {
+            for (const [value, label] of [['book', t("书籍")], ['teleplay', t("剧集")], ['movie', t("电影")], ['music', t("音乐")], ['game', t("游戏")], ['theater', t("舞台剧")]]) {
                 typeSelect.createEl('option', { value, text: label });
             }
             typeSelect.value = 'book';
@@ -555,7 +555,7 @@ await(async () => {
                 const path = input.path;
                 if (typeof path !== 'string' || !path.startsWith(base + '/'))
                     throw Error(t("请从示例笔记打开豆瓣同步。"));
-                const syncKind = ['book', 'teleplay', 'movie', 'music'].includes(typeSelect.value) ? typeSelect.value : 'book';
+                const syncKind = ['book', 'teleplay', 'movie', 'music', 'game', 'theater'].includes(typeSelect.value) ? typeSelect.value : 'book';
                 let syncedEntries = [];
                 await records.syncDouban({ kind: syncKind, path, catalogs: [{ path }], imageFolder: `${base}/image`, onProgress: () => { status.textContent = t("正在读取豆瓣收藏…"); } }, (latest, captured) => {
                     syncedEntries = captured.entries;
@@ -574,12 +574,16 @@ await(async () => {
                         ? { do: t("在读"), collect: t("读过"), wish: t("想读") }
                         : syncKind === 'music'
                             ? { do: t("在听"), collect: t("听过"), wish: t("想听") }
-                            : { do: t("在看"), collect: t("看过"), wish: t("想看") };
+                            : syncKind === 'game'
+                                ? { do: t("在玩"), collect: t("玩过"), wish: t("想玩") }
+                                : { do: t("在看"), collect: t("看过"), wish: t("想看") };
                     const states = syncKind === 'book'
                         ? { do: '在读', collect: '读过', wish: '想读' }
                         : syncKind === 'music'
                             ? { do: '在听', collect: '听过', wish: '想听' }
-                            : { do: '在看', collect: '看过', wish: '想看' };
+                            : syncKind === 'game'
+                                ? { do: '在玩', collect: '玩过', wish: '想玩' }
+                                : { do: '在看', collect: '看过', wish: '想看' };
                     // Stable date-desc sort preserves Douban's newest-first order within the same day.
                     const ordered = [...captured.entries].sort((a, b) => b.date.localeCompare(a.date));
                     const sections = ['do', 'collect', 'wish'].map(state => {
