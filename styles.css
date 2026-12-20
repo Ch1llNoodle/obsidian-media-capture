@@ -156,3 +156,6 @@
 .media-douban-login-status { text-align: center; margin-block: 0 4px; }
 .media-douban-login-status.is-error { color: var(--text-error); }
 .media-douban-login .media-capture-actions { justify-content: center; width: 100%; margin-top: 12px; }
+.media-weread-otp-row { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 10px 0 12px; width: 100%; }
+.media-weread-otp-row[hidden] { display: none; }
+.media-weread-otp-input { width: 140px; text-align: center; letter-spacing: 0.2em; font-family: var(--font-monospace); }

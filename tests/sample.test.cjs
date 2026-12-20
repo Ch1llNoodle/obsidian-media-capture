@@ -39,7 +39,7 @@ function fixture(request=async()=>{throw Error('Unexpected request');}) {
         getMarkdownFiles:()=>[...files.keys()].filter(p=>p.endsWith('.md')).map(p=>({path:p,extension:'md'})),
     },workspace:{trigger(){},getLeaf:()=>({openFile:async file=>opened.push(file.path)})},metadataCache:{getFileCache:file=>({frontmatter:metadata[file?.path]})},
         fileManager:{processFrontMatter:async(file,change)=>change(metadata[file.path]??={})}};
-    const api=attach(app,async options=>{requests++;return request(options);},{tmdbToken:'test',amapKey:'test',maimemoToken:'test',doubanCookie:'dbcl2="1:sample"'});
+    const api=attach(app,async options=>{requests++;return request(options);},{tmdbToken:'test',amapKey:'test',maimemoToken:'test',doubanCookie:'dbcl2="1:sample"',wereadApiKey:'wrk-synthetic-sample'});
     const doubanPaths={en:'Capture Sample/Douban.md',fr:'Capture Sample/fr/Douban.md',ja:'Capture Sample/ja/Douban.md',de:'Capture Sample/de/Douban.md',zh:'Capture Sample/zh-CN/豆瓣收藏.md'};
     const elCalls=[];
     const view=async (module,lang='zh')=>{const root=element();await run(app,{container:root,paragraph:text=>root.createEl('p',{text}),el:(tag,text,options)=>{elCalls.push({tag,text,options});return (options?.container??root).createEl(tag,{text});},view:async(name,input)=>{const body=fs.readFileSync(path.join(sample,name.slice('Capture Sample/'.length),'view.js'),'utf8');await new AsyncFunction('app','dv','input',body)(app,{container:root},input);}},{module,lang,path:doubanPaths[lang]??doubanPaths.zh});return root;};
@@ -416,4 +416,52 @@ test('sample link import deduplicates and preserves the sample on a blocked resp
         assert.equal(saved.split('<!-- douban:/items -->')[1], original.split('<!-- douban:/items -->')[1]);
         html = '<title>安全验证</title>'; await f.button(root,add).click(); assert.equal(f.files.get(p),saved);
     }
+});
+
+test('sample reading syncs WeRead highlights non-destructively and deduplicates on repeat sync', async () => {
+    const t1 = Math.floor(Date.UTC(2026, 4, 15, 12, 0, 0) / 1000);
+    const f = fixture(async options => {
+        const body = JSON.parse(options.body);
+        if (body.api_name === '/user/notebooks') {
+            return {
+                status: 200,
+                json: {
+                    hasMore: 0,
+                    books: [
+                        { book: { bookId: '9001', title: 'Sample Novel', author: 'Author X', cover: '', type: 0 }, noteCount: 1, reviewCount: 1, sort: t1 },
+                        { book: { bookId: '9002', title: 'Sample Feed', author: '', cover: '', type: 3 }, noteCount: 3, reviewCount: 0, sort: t1 },
+                    ],
+                },
+            };
+        }
+        if (body.api_name === '/book/bookmarklist') {
+            return {
+                status: 200,
+                json: {
+                    chapters: [{ chapterUid: 1, chapterIdx: 1, title: 'Chapter 1' }],
+                    updated: [{ bookmarkId: 'bm-1', chapterUid: 1, range: '10-40', markText: 'A synthetic highlight line.', createTime: t1 }],
+                },
+            };
+        }
+        if (body.api_name === '/review/list/mine') {
+            return {
+                status: 200,
+                json: {
+                    hasMore: 0,
+                    reviews: [{ reviewId: 'rv-1', review: { reviewId: 'rv-1', chapterUid: 1, range: '10-40', abstract: 'A synthetic highlight line.', content: 'Synthetic note.', type: 1, createTime: t1 } }],
+                },
+            };
+        }
+        throw new Error(`Unexpected WeRead call: ${body.api_name}`);
+    });
+    const notePath = 'Capture Sample/reading/Sample Novel.md';
+    f.files.set(notePath, '---\ntitle: "Sample Novel"\n---\n\n### Notes\n\nKeep handwritten note.\n\n### Quotes\n');
+    const root = await f.view('reading', 'en');
+    await f.button(root, 'Sync WeRead highlights').click();
+    const afterFirst = f.files.get(notePath);
+    assert(afterFirst.includes('Keep handwritten note.'));
+    assert(afterFirst.includes('> A synthetic highlight line.\n>\n> Note: Synthetic note.\n> —— 2026-05-15 · WeRead'));
+    assert(!f.files.has('Capture Sample/reading/Sample Feed.md'));
+    await f.button(root, 'Sync WeRead highlights').click();
+    assert.equal(f.files.get(notePath), afterFirst);
 });

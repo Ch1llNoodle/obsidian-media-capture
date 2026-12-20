@@ -40,12 +40,12 @@ Um interaktive Tracker ohne eigenen Code auszuprobieren, kopieren Sie den gesamt
 - Vorlagen für Daily-Quellen erfordern **Templater**; das Aufgabenprotokoll nutzt das Kern-Plugin **Tägliche Notizen**.
 - Das Trainingsbeispiel enthält Körperkarten — kopieren Sie alle Skripte und Assets zusammen mit dem Ordner.
 
-Richte die [Zugangsdaten](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-de) für aktivierte Funktionen unter **Dienste** ein (API-Schlüssel und Tokens werden manuell eingetragen; für Douban die Douban-Synchronisierung aktivieren und **Per QR-Code anmelden** wählen).
+Richte die [Zugangsdaten](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-de) für aktivierte Funktionen unter **Dienste** ein (API-Schlüssel und Tokens werden manuell eingetragen; Douban und das optionale WeRead unterstützen QR-Anmeldung direkt unter **Dienste**).
 
 ## Daten und Netzwerk
 
 - **Lokale Dateien:** `data.json` speichert Einstellungen und Zugangsdaten; `records.json` speichert erfasste Metadaten und Ausgabeindizes. Behalten Sie beide Dateien bei der Gerätesynchronisierung und entfernen Sie Zugangsdaten, bevor Sie Konfigurationen teilen. Beispiel-Trackingdaten bleiben in `Capture Sample`.
-- **Netzwerkanfragen:** Erfassung und Cover-Reparatur kontaktieren Medienplattformen, öffentliche Verzeichnisse und Bilddienste. Aktivierte Such-, Synchronisierungs- und Daily-Quellen kontaktieren ihre jeweiligen Anbieter. DeepSeek erhält den Prompt der Vorlage; Anfragen für Douban-Sammlungen nutzen ein Login-Cookie. **Das Plugin enthält keine Telemetrie.** Anbieterdetails und Fehlerbehebung finden Sie im [Benutzerhandbuch](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-de).
+- **Netzwerkanfragen:** Erfassung und Cover-Reparatur kontaktieren Medienplattformen, öffentliche Verzeichnisse und Bilddienste. Aktivierte Such-, Synchronisierungs- und Daily-Quellen kontaktieren ihre jeweiligen Anbieter. DeepSeek erhält den Prompt der Vorlage; Anfragen für Douban-Sammlungen nutzen ein Login-Cookie; die optionale WeRead-Markierungssynchronisierung nutzt einen API-Key. **Das Plugin enthält keine Telemetrie.** Anbieterdetails und Fehlerbehebung finden Sie im [Benutzerhandbuch](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-de).
 - **Sprachen und Plattformen:** Die Oberfläche folgt der Sprache von Obsidian und unterstützt 5 Sprachen (Vereinfachtes Chinesisch, Englisch, Französisch, Japanisch und Deutsch — `zh`, `en`, `fr`, `ja`, `de`). Das Plugin lässt sich auf Desktop und Mobilgeräten aktivieren; mobile Bedienung und Wiedergabekompatibilität müssen noch auf Geräten getestet werden.
 
 ## Entwicklung

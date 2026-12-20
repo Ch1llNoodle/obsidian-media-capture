@@ -40,12 +40,12 @@ To try interactive trackers without writing code, copy the whole [Capture Sample
 - Daily source templates require **Templater**; task logging uses core **Daily notes**.
 - Exercise includes body maps — keep all scripts and assets with the folder.
 
-Enter [service credentials](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections) for enabled features under **Services** (API keys and tokens are entered manually; for Douban, enable Douban sync and select **Scan QR to sign in**).
+Enter [service credentials](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections) for enabled features under **Services** (API keys and tokens are entered manually; Douban and optional WeRead support QR sign-in directly in **Services**).
 
 ## Data & network
 
 - **Local files:** `data.json` stores settings and credentials; `records.json` stores captured metadata and output indexes. Keep both when syncing devices, and remove credentials before sharing configuration. Sample tracking data stays inside `Capture Sample`.
-- **Network requests:** Capture and cover repair contact media platforms, public directories, and image services. Enabled search, sync, and Daily sources contact their respective providers. DeepSeek receives the template’s prompt; Douban collection requests use a login cookie. **The plugin contains no telemetry.** See the [User Guide](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki) for provider details and troubleshooting.
+- **Network requests:** Capture and cover repair contact media platforms, public directories, and image services. Enabled search, sync, and Daily sources contact their respective providers. DeepSeek receives the template’s prompt; Douban collection requests use a login cookie; optional WeRead highlight sync uses its API key. **The plugin contains no telemetry.** See the [User Guide](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki) for provider details and troubleshooting.
 - **Languages & platforms:** The UI follows Obsidian’s language (Simplified Chinese, English, French, Japanese, and German — `zh`, `en`, `fr`, `ja`, `de`). The plugin can be enabled on desktop and mobile; mobile interaction and playback compatibility still need device testing.
 
 ## Development

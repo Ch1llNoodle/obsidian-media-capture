@@ -12,7 +12,7 @@
 | **媒体采集** | 侧栏图标或 **采集媒体** 命令 | 分享链接（无需服务凭证） |
 | **任务完成记录** | 勾选普通 Markdown 任务 | 核心**日记**设置与任务记录标题 |
 | **剧集记录** | 配套剧集或课程页面 | TMDB Read Access Token（剧集）；可选 YouTube API Key（播放列表；Bilibili 无需凭证） |
-| **阅读记录** | 配套阅读页面 | 书名与页码（无需服务凭证） |
+| **阅读记录** | 配套阅读页面 | 书名与页码（免凭证）；可选微信读书 API Key（`wereadApiKey`，支持扫码获取）用于同步书籍划线 |
 | **地点记录** | 配套地点页面 | 高德 Web 服务 Key |
 | **学习同步** | 配套同步按钮 | 墨墨开放接口 Token |
 | **运动记录** | 配套运动页面 | 视频标识与肌群选项（无需服务凭证） |
@@ -48,6 +48,16 @@ Media Capture 负责提供记录与写入能力，笔记库负责提供交互页
 const { services } = plugin.records;
 const results = await services.searchDouban(keyword);
 const item = await services.fetchDoubanItem(url, { imageFolder });
+```
+
+### WeRead API
+
+需开启**阅读记录**并配置微信读书 API Key（`wrk-...`，可在 **服务连接** 点击「扫码获取」自动换取或手动粘贴）。接口返回归一化书目（`bookId`、`title`、`author`、`cover`、`noteCount`、`reviewCount`、`sort`、`bookType`）与按章节顺序排列的划线与想法（`id`、`text`、`thought`、`chapterTitle`、`range`、`date`）。
+
+```js
+const { services } = plugin.records;
+const books = await services.fetchWereadNotebooks();
+const { highlights } = await services.fetchWereadHighlights(books[0].bookId);
 ```
 
 ---

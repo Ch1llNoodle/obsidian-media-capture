@@ -12,7 +12,7 @@ Dans **Paramètres → Media Capture → Fonctions**, activez uniquement les mod
 | **Capture de médias** | Icône du ruban ou commande **Capturer un média** | Lien de partage (sans clé) |
 | **Journal des tâches** | Cocher une tâche Markdown ordinaire | **Notes quotidiennes** principales + titre de section |
 | **Séries** | Page associée (séries ou cours) | Jeton `TMDB API Read Access Token` (séries) ; clé API YouTube facultative (listes ; Bilibili sans clé) |
-| **Lecture** | Page associée | Livre et pages (sans clé) |
+| **Lecture** | Page associée | Livre et pages (sans clé) ; clé API WeRead facultative (`wereadApiKey`, QR code pris en charge) pour synchroniser les surlignages |
 | **Lieux** | Page associée | Clé Amap Web Service |
 | **Études** | Bouton associé | Jeton Open API Maimemo |
 | **Sport** | Page associée | Identifiant vidéo et groupes musculaires (sans clé) |
@@ -48,6 +48,16 @@ La recherche renvoie une liste de résultats `{ title, url }`. Si Douban bloque 
 const { services } = plugin.records;
 const results = await services.searchDouban(keyword);
 const item = await services.fetchDoubanItem(url, { imageFolder });
+```
+
+### WeRead API
+
+Nécessite **Lecture** et une clé API WeRead facultative (`wrk-...`, obtenue via **Scanner QR** dans **Services** ou saisie manuellement). Renvoie les livres (`bookId`, `title`, `author`, `cover`, `noteCount`, `reviewCount`, `sort`, `bookType`) et les surlignages triés (`id`, `text`, `thought`, `chapterTitle`, `range`, `date`).
+
+```js
+const { services } = plugin.records;
+const books = await services.fetchWereadNotebooks();
+const { highlights } = await services.fetchWereadHighlights(books[0].bookId);
 ```
 
 ---

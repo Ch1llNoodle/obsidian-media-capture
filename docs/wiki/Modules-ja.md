@@ -12,7 +12,7 @@
 | **メディアキャプチャ** | リボンアイコンまたは **メディアをキャプチャ** コマンド | 共有リンク（サービスキー不要） |
 | **タスク完了ログ** | 通常の Markdown タスクを完了する | コア **デイリーノート** + ログ用見出しの設定 |
 | **シリーズ記録** | 対応するシリーズ／コースページ | TMDB API Read Access Token（TV シリーズ）；任意の YouTube API Key（プレイリスト；Bilibili はキー不要） |
-| **読書記録** | 対応する読書ページ | 書籍タイトルとページ範囲（サービスキー不要） |
+| **読書記録** | 対応する読書ページ | 書籍タイトルとページ範囲（キー不要）；任意の WeRead API Key（`wereadApiKey`、QR 取得対応）でハイライト同期 |
 | **場所記録** | 対応する場所ページ | Amap Web Service Key |
 | **学習同期** | 対応する学習同期ボタン | Maimemo Open API Token |
 | **運動記録** | 対応する運動ページ | 動画 ID と筋肉部位の選択（サービスキー不要） |
@@ -48,6 +48,16 @@ Media Capture は記録・書き込み処理を提供し、インタラクティ
 const { services } = plugin.records;
 const results = await services.searchDouban(keyword);
 const item = await services.fetchDoubanItem(url, { imageFolder });
+```
+
+### WeRead API
+
+**読書記録**と任意の WeRead API Key（`wrk-...`、**サービス接続**の「QR で取得」または手動入力）が必要です。正規化された書籍一覧（`bookId`、`title`、`author`、`cover`、`noteCount`、`reviewCount`、`sort`、`bookType`）と章順に並んだハイライト・メモ（`id`、`text`、`thought`、`chapterTitle`、`range`、`date`）を返します。
+
+```js
+const { services } = plugin.records;
+const books = await services.fetchWereadNotebooks();
+const { highlights } = await services.fetchWereadHighlights(books[0].bookId);
 ```
 
 ---

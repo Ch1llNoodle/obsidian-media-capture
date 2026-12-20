@@ -40,12 +40,12 @@ Pour essayer les suivis interactifs sans coder, copiez tout le dossier [Capture 
 - Les modèles quotidiens utilisent **Templater** et le journal des tâches les **Notes quotidiennes** principales.
 - L’exemple Sport inclut les schémas corporels ; conservez tous les scripts et fichiers du dossier.
 
-Renseignez les [identifiants](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-fr) des fonctions activées dans **Services** (les clés API et jetons se saisissent manuellement ; pour Douban, activez Douban puis sélectionnez **Connexion par QR code**).
+Renseignez les [identifiants](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-fr) des fonctions activées dans **Services** (les clés API et jetons se saisissent manuellement ; Douban et WeRead en option prennent en charge la connexion par QR code dans **Services**).
 
 ## Données et réseau
 
 - **Fichiers locaux :** `data.json` contient les paramètres et identifiants ; `records.json` conserve les métadonnées capturées et l’index des sorties. Synchronisez les deux fichiers entre appareils et retirez les identifiants avant de partager une configuration. Les données exemples restent dans `Capture Sample`.
-- **Requêtes réseau :** la capture et la réparation des couvertures contactent les plateformes, catalogues publics et services d’images. Les recherches, synchronisations et sources activées contactent leurs fournisseurs. DeepSeek reçoit la consigne du modèle ; les requêtes Douban utilisent un cookie de connexion. **Le plugin ne comporte aucune télémétrie.** Le [Guide utilisateur](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-fr) détaille les services et le dépannage.
+- **Requêtes réseau :** la capture et la réparation des couvertures contactent les plateformes, catalogues publics et services d’images. Les recherches, synchronisations et sources activées contactent leurs fournisseurs. DeepSeek reçoit la consigne du modèle ; les requêtes Douban utilisent un cookie de connexion ; la synchronisation facultative des surlignages WeRead utilise sa clé API. **Le plugin ne comporte aucune télémétrie.** Le [Guide utilisateur](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-fr) détaille les services et le dépannage.
 - **Langues et plateformes :** l’interface suit la langue d’Obsidian (chinois simplifié, anglais, français, japonais et allemand — `zh`, `en`, `fr`, `ja`, `de`). Le plugin peut être activé sur ordinateur et mobile ; les interactions mobiles et la lecture restent à tester sur appareil.
 
 ## Développement

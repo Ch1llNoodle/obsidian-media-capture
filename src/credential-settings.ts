@@ -4,12 +4,14 @@ import type { SettingsAccess } from './types';
 import { requiredServices, serviceDefinitions } from './modules';
 import { errorMessage } from './validation';
 import { DoubanLoginModal } from './douban-login-modal';
+import { WereadLoginModal } from './weread-login-modal';
 
 export function renderCredentials(
     container: HTMLElement,
     app: App,
     service: SettingsAccess,
     validateDouban: (cookie?: string) => Promise<string>,
+    validateWeread: (apiKey?: string) => Promise<boolean>,
     refresh: () => void,
 ): void {
     const required = requiredServices(service.config);
@@ -58,6 +60,33 @@ export function renderCredentials(
                 }));
             }
             continue;
+        }
+        if (source.id === 'wereadApiKey') {
+            const hasKey = Boolean(service.config.credentials.find(entry => entry.name === 'wereadApiKey')?.value);
+            row.addButton(button => {
+                button.setButtonText(t(hasKey ? '重新扫码' : '扫码获取'));
+                if (!hasKey) button.setCta();
+                button.onClick(() => {
+                    new WereadLoginModal(app, {
+                        validate: apiKey => validateWeread(apiKey),
+                        save: async apiKey => {
+                            await queue;
+                            const credentials = service.config.credentials.filter(entry => entry.name !== 'wereadApiKey');
+                            credentials.push({ name: 'wereadApiKey', value: apiKey });
+                            await service.saveSettings({ ...service.config, credentials });
+                        },
+                        onSuccess: refresh,
+                    }).open();
+                });
+            });
+            if (hasKey) {
+                row.addButton(button => button.setButtonText(t('校验 Key')).onClick(async () => {
+                    button.setDisabled(true);
+                    try { await queue; await validateWeread(); new Notice(t('微信读书 API Key 有效。')); }
+                    catch (error) { new Notice(errorMessage(error)); }
+                    finally { button.setDisabled(false); }
+                }));
+            }
         }
         row.addText(component => {
             const current = (): string => service.config.credentials.find(entry => entry.name === source.id)?.value ?? '';

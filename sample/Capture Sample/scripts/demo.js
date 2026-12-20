@@ -134,6 +134,54 @@ await(async () => {
                 renderSavedBooks(await store.load());
                 status.textContent = t("已保存 {0} 页；重新打开本页后载入同一本书即可核对。", to - from);
             });
+            action(root, t("同步微信读书划线"), async () => {
+                const normalizeText = value => String(value ?? "").normalize("NFKC").replace(/^>\s?/gm, "").replace(/\s+/g, "").toLowerCase();
+                const safeTitle = value => String(value ?? "").replace(/[\\/:*?"<>|]/g, " ").replace(/\s+/g, " ").trim();
+                const notebooks = (await records.services.fetchWereadNotebooks())
+                    .filter(item => item && item.bookType !== 3 && ((item.noteCount ?? 0) > 0 || (item.reviewCount ?? 0) > 0));
+                await folder(`${base}/reading`);
+                let updated = 0, added = 0;
+                for (const item of notebooks) {
+                    const { highlights } = await records.services.fetchWereadHighlights(item.bookId);
+                    if (!highlights.length) continue;
+                    const name = safeTitle(item.title) || item.bookId;
+                    const notePath = `${base}/reading/${name}.md`;
+                    let file = app.vault.getAbstractFileByPath(notePath);
+                    if (!file) {
+                        file = await app.vault.create(notePath, `---\ntitle: ${JSON.stringify(item.title)}\n---\n\n### Notes\n\n### Quotes\n`);
+                    }
+                    let bookAdded = 0;
+                    await app.vault.process(file, latest => {
+                        const existing = normalizeText(latest);
+                        const seen = new Set();
+                        const blocks = [];
+                        for (const quote of highlights) {
+                            const body = String(quote.text ?? "").trim();
+                            const norm = normalizeText(body);
+                            if (!norm || seen.has(norm) || existing.includes(norm)) continue;
+                            seen.add(norm);
+                            const lines = body.split(/\r?\n/).map(line => `> ${line}`);
+                            if (quote.thought) {
+                                lines.push(">");
+                                lines.push(...String(quote.thought).trim().split(/\r?\n/).map((line, i) => i === 0 ? `> ${t("想法：{0}", line)}` : `> ${line}`));
+                            }
+                            const meta = [quote.date, "WeRead"].filter(Boolean).join(" · ");
+                            lines.push(`> —— ${meta}`);
+                            blocks.push(lines.join("\n"));
+                        }
+                        if (!blocks.length) return latest;
+                        bookAdded = blocks.length;
+                        const eol = latest.includes("\r\n") ? "\r\n" : "\n";
+                        const trimmed = latest.replace(/(?:\r?\n)+$/, "");
+                        const section = /^###\s+Quotes\s*$/m.test(trimmed) ? "" : `${eol}${eol}### Quotes`;
+                        return `${trimmed}${section}${eol}${eol}${blocks.join(`${eol}${eol}`)}${eol}`;
+                    });
+                    if (bookAdded > 0) { updated++; added += bookAdded; }
+                }
+                status.textContent = added > 0
+                    ? t("已同步微信读书划线：{0} 条（更新 {1} 本书）。", added, updated)
+                    : t("微信读书划线已是最新（共 {0} 本书，无新增）。", notebooks.length);
+            });
             await load();
         }
         else if (kind === 'series') {

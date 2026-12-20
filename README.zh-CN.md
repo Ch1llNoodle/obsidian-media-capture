@@ -40,12 +40,12 @@
 - 日记来源模板使用 **Templater**；任务记录使用核心**日记**。
 - 运动示例附带人体图，请将全部脚本与素材随文件夹一起复制。
 
-在 **服务连接** 中配置已启用功能需要的 [服务凭证](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-zh-CN)（各项 API Key / Token 手动填写；豆瓣在开启「豆瓣同步」后点击 **扫码登录** 使用豆瓣 App 扫码获取会话）。
+在 **服务连接** 中配置已启用功能需要的 [服务凭证](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-zh-CN)（各项 API Key / Token 手动填写；豆瓣和可选的微信读书均支持在 **服务连接** 中直接扫码获取凭证）。
 
 ## 数据与网络
 
 - **本地数据：** `data.json` 保存设置与凭证，`records.json` 保存采集元信息及输出索引。跨设备同步时请保留这两个文件，公开配置前务必移除凭证。示例追踪数据保存在 `Capture Sample` 内。
-- **网络请求：** 采集与补图会访问媒体平台、公开目录及图片服务；启用的搜索、同步和日记来源访问对应服务商。DeepSeek 接收模板提供的提示词，豆瓣收藏请求使用登录 Cookie。**插件不含遥测。** 服务说明和排查步骤详见 [用户手册](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-zh-CN)。
+- **网络请求：** 采集与补图会访问媒体平台、公开目录及图片服务；启用的搜索、同步和日记来源访问对应服务商。DeepSeek 接收模板提供的提示词，豆瓣收藏请求使用登录 Cookie，可选的微信读书划线同步使用 API Key。**插件不含遥测。** 服务说明和排查步骤详见 [用户手册](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-zh-CN)。
 - **语言与平台：** 界面跟随 Obsidian 语言，支持简体中文、英文、法文、日文和德文（`zh`、`en`、`fr`、`ja`、`de`）。插件允许在桌面及移动端启用；移动端交互和播放兼容性仍待实机验证。
 
 ## 开发

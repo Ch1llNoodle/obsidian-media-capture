@@ -4,9 +4,9 @@
 
 #### Preparation
 
-Enable Reading tracking. No credentials needed. Enter a book title and date, load its progress, enter start and current pages, then save. The same title identifies the same book; load again after changing it.
+Enable Reading tracking. No credentials needed for daily page logging. Enter a book title and date, load its progress, enter start and current pages, then save. The same title identifies the same book; load again after changing it. To also sync WeRead highlights, configure the optional WeRead API key under Services (supports QR sign-in).
 
-Output: data/reading.json and the sample Daily note for the selected date.
+Output: data/reading.json, the sample Daily note for the selected date, and reading/<Book>.md for WeRead highlights.
 
 Paths above are relative to Capture Sample.
 

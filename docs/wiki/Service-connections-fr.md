@@ -11,6 +11,7 @@ Après avoir activé un module ou sélectionné une source quotidienne, ouvrez *
 | --- | --- | --- |
 | **Séries** | TMDB | `API Read Access Token` (pas une clé API v3) |
 | **Listes de cours / vidéos** | YouTube | Clé Data API v3 (facultative ; laissez vide pour l’analyse sans clé ; Bilibili sans clé) |
+| **Surlignages de lecture** | WeRead | Clé API facultative (`wrk-...`, sous **Lecture**) : cliquez sur **Scanner QR** dans Services pour l’obtenir via WeChat (seule la clé API est conservée, les cookies temporaires sont supprimés) ou saisissez-la manuellement. |
 | **Études** | Maimemo | Jeton Open API |
 | **Lieux et météo** | Amap | Clé Web Service |
 | **Localisation** | Tencent Maps | Clé de localisation |
@@ -21,7 +22,7 @@ Après avoir activé un module ou sélectionné une source quotidienne, ouvrez *
 
 ### Fonctions sans clé de service
 
-- **Capture de médias**, **Lecture**, **Sport** et **Journal des tâches** ne nécessitent aucune de ces clés.
+- **Capture de médias**, **Sport**, **Journal des tâches** et le suivi des pages dans **Lecture** ne nécessitent aucune de ces clés.
 
 ## Sécurité et stockage
 

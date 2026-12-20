@@ -12,7 +12,7 @@ Aktiviere unter **Einstellungen → Media Capture → Funktionen** nur die Modul
 | **Medien erfassen** | Seitenleistensymbol oder Befehl **Medien erfassen** | Freigabelink (kein Dienstschlüssel) |
 | **Aufgabenprotokoll** | Eine normale Markdown-Aufgabe abhaken | Kern-Plugin **Tagesnotizen** + konfigurierte Protokoll-Überschrift |
 | **Serien-Tracking** | Begleitseite für Serien oder Kurse | TMDB API Read Access Token (TV-Serien); optional YouTube API Key (Playlists; Bilibili ohne Schlüssel) |
-| **Lese-Tracking** | Begleitseite fürs Lesen | Buchtitel und Seitenbereich (kein Dienstschlüssel) |
+| **Lese-Tracking** | Begleitseite fürs Lesen | Buchtitel und Seitenbereich (kein Schlüssel nötig); optional WeRead API-Key (`wereadApiKey`, per QR-Code abrufbar) für Buchmarkierungen |
 | **Orte-Tracking** | Begleitseite für Orte | Amap Web Service Key |
 | **Lern-Sync** | Schaltfläche auf der Lern-Begleitseite | Maimemo Open API Token |
 | **Trainings-Tracking** | Begleitseite fürs Training | Video-ID und Muskelgruppen-Auswahl (kein Dienstschlüssel) |
@@ -48,6 +48,16 @@ Die Suche liefert eine Liste von Treffern mit `{ title, url }`. Bei gesperrter S
 const { services } = plugin.records;
 const results = await services.searchDouban(keyword);
 const item = await services.fetchDoubanItem(url, { imageFolder });
+```
+
+### WeRead API
+
+Erfordert **Lese-Tracking** und einen optionalen WeRead API-Key (`wrk-...`, per **QR scannen** unter **Dienste** abrufbar oder manuell eingetragen). Liefert normalisierte Bücher (`bookId`, `title`, `author`, `cover`, `noteCount`, `reviewCount`, `sort`, `bookType`) sowie sortierte Markierungen (`id`, `text`, `thought`, `chapterTitle`, `range`, `date`).
+
+```js
+const { services } = plugin.records;
+const books = await services.fetchWereadNotebooks();
+const { highlights } = await services.fetchWereadHighlights(books[0].bookId);
 ```
 
 ---

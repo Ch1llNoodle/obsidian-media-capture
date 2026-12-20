@@ -121,7 +121,11 @@
     "{0} · 新学 {1} · 复习 {2}": "{0} · {1} new · {2} reviewed",
     "豆瓣条目链接": "Douban item link",
     "添加条目": "Add item",
-    "已添加：{0}": "Saved {0}"
+    "已添加：{0}": "Saved {0}",
+    "同步微信读书划线": "Sync WeRead highlights",
+    "想法：{0}": "Note: {0}",
+    "已同步微信读书划线：{0} 条（更新 {1} 本书）。": "Synced {0} WeRead highlights across {1} books.",
+    "微信读书划线已是最新（共 {0} 本书，无新增）。": "WeRead highlights are up to date ({0} books checked, no new highlights)."
   },
   "fr": {
     "先安装并启用 Media Capture，再重新打开本页。": "Installez et activez Media Capture, puis rouvrez cette page.",
@@ -245,7 +249,11 @@
     "{0} · 新学 {1} · 复习 {2}": "{0} · {1} nouveaux · {2} révisés",
     "豆瓣条目链接": "Lien Douban",
     "添加条目": "Ajouter une entrée",
-    "已添加：{0}": "Entrée enregistrée : {0}"
+    "已添加：{0}": "Entrée enregistrée : {0}",
+    "同步微信读书划线": "Synchroniser les surlignages WeRead",
+    "想法：{0}": "Note : {0}",
+    "已同步微信读书划线：{0} 条（更新 {1} 本书）。": "{0} surlignages WeRead synchronisés ({1} livres mis à jour).",
+    "微信读书划线已是最新（共 {0} 本书，无新增）。": "Les surlignages WeRead sont à jour ({0} livres vérifiés, aucun ajout)."
   },
   "ja": {
     "先安装并启用 Media Capture，再重新打开本页。": "Media Capture をインストールして有効化してから、このページを開き直してください。",
@@ -369,7 +377,11 @@
     "{0} · 新学 {1} · 复习 {2}": "{0} · 新規 {1} · 復習 {2}",
     "豆瓣条目链接": "豆瓣の項目リンク",
     "添加条目": "項目を追加",
-    "已添加：{0}": "保存しました：{0}"
+    "已添加：{0}": "保存しました：{0}",
+    "同步微信读书划线": "WeRead ハイライトを同期",
+    "想法：{0}": "メモ：{0}",
+    "已同步微信读书划线：{0} 条（更新 {1} 本书）。": "WeRead ハイライトを {0} 件同期しました（{1} 冊更新）。",
+    "微信读书划线已是最新（共 {0} 本书，无新增）。": "WeRead ハイライトは最新です（{0} 冊確認、新規なし）。"
   },
   "de": {
     "先安装并启用 Media Capture，再重新打开本页。": "Installiere und aktiviere Media Capture und öffne diese Seite dann erneut.",
@@ -493,6 +505,10 @@
     "{0} · 新学 {1} · 复习 {2}": "{0} · {1} neu · {2} wiederholt",
     "豆瓣条目链接": "Douban-Link",
     "添加条目": "Eintrag hinzufügen",
-    "已添加：{0}": "Gespeichert: {0}"
+    "已添加：{0}": "Gespeichert: {0}",
+    "同步微信读书划线": "WeRead-Markierungen synchronisieren",
+    "想法：{0}": "Notiz: {0}",
+    "已同步微信读书划线：{0} 条（更新 {1} 本书）。": "{0} WeRead-Markierungen synchronisiert ({1} Bücher aktualisiert).",
+    "微信读书划线已是最新（共 {0} 本书，无新增）。": "WeRead-Markierungen sind aktuell ({0} Bücher geprüft, keine neuen Einträge)."
   }
 }

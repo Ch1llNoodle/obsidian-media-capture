@@ -11,6 +11,7 @@ After enabling a module or selecting a Daily source, open **Settings → Media C
 | --- | --- | --- |
 | **Series metadata** | TMDB | `API Read Access Token` (not a v3 API key) |
 | **Course / video playlists** | YouTube | Data API v3 Key (optional; leave blank for keyless parsing; Bilibili needs no key) |
+| **Book highlights** | WeRead | Optional API key (`wrk-...`, under **Reading tracking**): select **Scan QR** in Services to fetch via WeChat QR sign-in (only the API key is saved; temporary login cookies are discarded) or paste manually. |
 | **Study sync** | Maimemo | Open API Token |
 | **Place search & weather** | Amap | Web Service Key |
 | **Location** | Tencent Maps | Location-service Key |
@@ -21,7 +22,7 @@ After enabling a module or selecting a Daily source, open **Settings → Media C
 
 ### Features that need no service keys
 
-- **Media capture**, **Reading tracking**, **Exercise tracking**, and **Task completion log** do not require any keys here.
+- **Media capture**, **Exercise tracking**, **Task completion log**, and page logging in **Reading tracking** do not require any keys here.
 
 ## Security & storage
 

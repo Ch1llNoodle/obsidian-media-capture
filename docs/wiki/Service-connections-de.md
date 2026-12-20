@@ -11,6 +11,7 @@
 | --- | --- | --- |
 | **Serien-Metadaten** | TMDB | `API Read Access Token` (kein v3 API Key) |
 | **Kurs- / Video-Playlists** | YouTube | Data API v3 Key (optional; leer lassen für Analyse ohne Schlüssel; Bilibili benötigt keinen Schlüssel) |
+| **Buchmarkierungen** | WeRead | Optionaler API-Key (`wrk-...`, unter **Lese-Tracking**): unter Dienste **QR scannen** wählen, um den Key per WeChat-QR-Code abzurufen (nur der API-Key wird gespeichert, temporäre Login-Cookies werden verworfen), oder manuell einfügen. |
 | **Lern-Sync** | Maimemo | Open API Token |
 | **Ortssuche & Wetter** | Amap | Web Service Key |
 | **Standort** | Tencent Maps | Location-service Key |
@@ -21,7 +22,7 @@
 
 ### Funktionen ohne Dienstschlüssel
 
-- **Medien erfassen**, **Lese-Tracking**, **Trainings-Tracking** und **Aufgabenprotokoll** benötigen hier keinen der genannten Schlüssel.
+- **Medien erfassen**, **Trainings-Tracking**, **Aufgabenprotokoll** sowie die Seitenerfassung im **Lese-Tracking** benötigen hier keinen der genannten Schlüssel.
 
 ## Sicherheit & Speicherung
 

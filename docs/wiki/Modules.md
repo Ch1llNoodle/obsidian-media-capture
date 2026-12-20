@@ -12,7 +12,7 @@ Enable only the modules you need under **Settings → Media Capture → Features
 | **Media capture** | Ribbon icon or **Capture media** command | Share link (no service key) |
 | **Task completion log** | Complete an ordinary Markdown task | Core **Daily notes** + configured log heading |
 | **Series tracking** | Companion series or course page | TMDB API Read Access Token (TV shows); optional YouTube API Key (playlists; Bilibili needs no key) |
-| **Reading tracking** | Companion reading page | Book title & page range (no service key) |
+| **Reading tracking** | Companion reading page | Book title & page range (no key needed); optional WeRead API key (`wereadApiKey`, supports QR sign-in) for syncing book highlights |
 | **Place tracking** | Companion places page | Amap Web Service Key |
 | **Study sync** | Companion study sync button | Maimemo Open API Token |
 | **Exercise tracking** | Companion exercise page | Video ID & muscle choices (no service key) |
@@ -48,6 +48,16 @@ Keyword search returns a list of `{ title, url }` results. If Douban blocks sear
 const { services } = plugin.records;
 const results = await services.searchDouban(keyword);
 const item = await services.fetchDoubanItem(url, { imageFolder });
+```
+
+### WeRead API
+
+Requires **Reading tracking** and an optional WeRead API key (`wrk-...`, obtained via **Scan QR** in **Services** or pasted manually). Returns normalized notebooks (`bookId`, `title`, `author`, `cover`, `noteCount`, `reviewCount`, `sort`, `bookType`) and sorted highlights (`id`, `text`, `thought`, `chapterTitle`, `range`, `date`).
+
+```js
+const { services } = plugin.records;
+const books = await services.fetchWereadNotebooks();
+const { highlights } = await services.fetchWereadHighlights(books[0].bookId);
 ```
 
 ---

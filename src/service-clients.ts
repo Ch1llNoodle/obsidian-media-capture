@@ -1,6 +1,7 @@
 import type { RequestUrlParam } from 'obsidian';
 import { isUnknownArray } from './validation';
 import { createPlaylistClient } from './playlist-client';
+import { createWereadClient } from './weread-client';
 export type ServiceRequest = (options: RequestUrlParam) => Promise<{ status: number; json: unknown; text?: string }>;
 export function createServiceClients(requestUrl: ServiceRequest) {
 const study = (() => {
@@ -188,8 +189,9 @@ const places = (() => {
 })();
 
 const playlist = createPlaylistClient(requestUrl);
+const weread = createWereadClient(requestUrl);
 
-return { study, tv, places, playlist };
+return { study, tv, places, playlist, weread };
 
 }
 export type ServiceClients = ReturnType<typeof createServiceClients>;
