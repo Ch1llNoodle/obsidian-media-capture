@@ -90,12 +90,12 @@ test('syncDouban supports theater collect and wish pages under location/people a
     let note = [
         '### Theater',
         '<!-- douban:start -->',
-        '- 2026-12-01 ![|24](<Tracking/image/边城.jpg>) [自定义边城](<https://www.douban.com/location/drama/10944704/>) <!-- douban-state: 想看 --> ^douban-10944704',
+        '- 2026-12-01 ![|24](<Tracking/image/sample-play.jpg>) [Custom Play Title](<https://www.douban.com/location/drama/10001/>) <!-- douban-state: 想看 --> ^douban-10001',
         '<!-- douban:end -->',
     ].join('\n');
     const seenUrls = [];
     const vault = {
-        getAbstractFileByPath: p => [notePath, 'Tracking/image', 'Tracking/image/边城.jpg'].includes(p) ? { path: p } : null,
+        getAbstractFileByPath: p => [notePath, 'Tracking/image', 'Tracking/image/sample-play.jpg'].includes(p) ? { path: p } : null,
         read: async () => note,
         process: async (_file, fn) => { note = fn(note); },
         createFolder: async () => {},
@@ -108,8 +108,8 @@ test('syncDouban supports theater collect and wish pages under location/people a
                 status: 200,
                 text: '<title>我看过的舞台剧</title><div class="nav-user-account"></div><h1>我看过的舞台剧(1)</h1>'
                     + '<span class="subject-num">1-1&nbsp;/&nbsp;1</span>'
-                    + '<div class="grid-view"><div class="item"><div class="pic"><a title="边城" href="https://www.douban.com/location/drama/10944704/"><img src="https://img3.doubanio.com/pview/drama_subject_poster/small/public/test.jpg"></a></div>'
-                    + '<div class="info"><ul><li class="title"><a href="https://www.douban.com/location/drama/10944704/"><em>边城</em> / The Border Town</a></li><li><span class="date">2026-12-19</span></li></ul></div></div></div>',
+                    + '<div class="grid-view"><div class="item"><div class="pic"><a title="Sample Play" href="https://www.douban.com/location/drama/10001/"><img src="https://img3.doubanio.com/pview/drama_subject_poster/small/public/sample.jpg"></a></div>'
+                    + '<div class="info"><ul><li class="title"><a href="https://www.douban.com/location/drama/10001/"><em>Sample Play</em> / Original Title</a></li><li><span class="date">2026-12-19</span></li></ul></div></div></div>',
             };
         }
         if (url.includes('/location/people/42/drama/wish?')) {
@@ -130,11 +130,11 @@ test('syncDouban supports theater collect and wish pages under location/people a
     assert(seenUrls.some(u => u.includes('/location/people/42/drama/wish?')));
     assert(!seenUrls.some(u => u.includes('/drama/do')));
     assert.equal(capturedResult.entries.length, 1);
-    assert.equal(capturedResult.entries[0].id, '10944704');
+    assert.equal(capturedResult.entries[0].id, '10001');
     assert.equal(capturedResult.entries[0].state, 'collect');
     assert.equal(capturedResult.entries[0].date, '2026-12-19');
-    assert.equal(capturedResult.entries[0].label, '自定义边城');
-    assert.equal(capturedResult.entries[0].cover, 'Tracking/image/边城.jpg');
+    assert.equal(capturedResult.entries[0].label, 'Custom Play Title');
+    assert.equal(capturedResult.entries[0].cover, 'Tracking/image/sample-play.jpg');
 });
 
 test('syncDouban theater falls back to mode=list when grid omits an item', async () => {
@@ -155,7 +155,7 @@ test('syncDouban theater falls back to mode=list when grid omits an item', async
             return {
                 status: 200,
                 text: '<title>我看过的舞台剧</title><div class="nav-user-account"></div><h1>我看过的舞台剧(1)</h1>'
-                    + '<ul class="list-view"><li class="item"><div class="item-show"><div class="title"><a href="https://www.douban.com/location/drama/10944704/">边城</a></div><div class="date">2026-12-19</div></div></li></ul>',
+                    + '<ul class="list-view"><li class="item"><div class="item-show"><div class="title"><a href="https://www.douban.com/location/drama/10001/">Sample Play</a></div><div class="date">2026-12-19</div></div></li></ul>',
             };
         }
         if (url.includes('/drama/wish?')) {
@@ -170,7 +170,7 @@ test('syncDouban theater falls back to mode=list when grid omits an item', async
         (latest, captured) => { capturedResult = captured; return latest; },
     );
     assert.equal(capturedResult.entries.length, 1);
-    assert.equal(capturedResult.entries[0].title, '边城');
+    assert.equal(capturedResult.entries[0].title, 'Sample Play');
     assert.equal(capturedResult.entries[0].date, '2026-12-19');
 });
 
@@ -179,12 +179,12 @@ test('syncDouban supports game collect/do/wish pages, ignores popup template scr
     let note = [
         '### Games',
         '<!-- douban:start -->',
-        '- 2026-10-01 ![|24](<Tracking/image/风之旅人.jpg>) [自定义风之旅人](<https://www.douban.com/game/11620741/>) <!-- douban-state: 想玩 --> ^douban-11620741',
+        '- 2026-10-01 ![|24](<Tracking/image/sample-game.jpg>) [Custom Game Title](<https://www.douban.com/game/20001/>) <!-- douban-state: 想玩 --> ^douban-20001',
         '<!-- douban:end -->',
     ].join('\n');
     const seenUrls = [];
     const vault = {
-        getAbstractFileByPath: p => [notePath, 'Tracking/image', 'Tracking/image/风之旅人.jpg'].includes(p) ? { path: p } : null,
+        getAbstractFileByPath: p => [notePath, 'Tracking/image', 'Tracking/image/sample-game.jpg'].includes(p) ? { path: p } : null,
         read: async () => note,
         process: async (_file, fn) => { note = fn(note); },
         createFolder: async () => {},
@@ -198,8 +198,8 @@ test('syncDouban supports game collect/do/wish pages, ignores popup template scr
                 status: 200,
                 text: '<title>用户玩过的游戏(1)</title><div class="nav-user-account"></div>'
                     + '<div class="game-list game-interest-list"><ul><li>'
-                    + '<a class="game-poster" href="https://www.douban.com/game/11620741/"><img src="https://img3.doubanio.com/lpic/s28395460.jpg" alt="风之旅人 Journey" /></a>'
-                    + '<div class="game-info"><div class="game-title"><a href="https://www.douban.com/game/11620741/">风之旅人 Journey</a></div>'
+                    + '<a class="game-poster" href="https://www.douban.com/game/20001/"><img src="https://img3.doubanio.com/lpic/sample1.jpg" alt="Sample Game" /></a>'
+                    + '<div class="game-info"><div class="game-title"><a href="https://www.douban.com/game/20001/">Sample Game</a></div>'
                     + '<div class="rating-info"><span class="date">2026-10-28</span></div></div></li></ul></div>'
                     + popupDecoy,
             };
@@ -209,8 +209,8 @@ test('syncDouban supports game collect/do/wish pages, ignores popup template scr
                 status: 200,
                 text: '<title>用户在玩的游戏(1)</title><div class="nav-user-account"></div>'
                     + '<div class="game-list game-interest-list"><ul><li>'
-                    + '<a class="game-poster" href="https://www.douban.com/game/26366277/"><img src="" alt="太空引擎" /></a>'
-                    + '<div class="game-info"><div class="game-title"><a href="https://www.douban.com/game/26366277/">太空引擎 SpaceEngine</a></div>'
+                    + '<a class="game-poster" href="https://www.douban.com/game/20002/"><img src="" alt="Second Game" /></a>'
+                    + '<div class="game-info"><div class="game-title"><a href="https://www.douban.com/game/20002/">Second Game</a></div>'
                     + '<div class="rating-info"><span class="date">2026-12-20</span></div></div></li></ul></div>'
                     + popupDecoy,
             };
@@ -233,11 +233,11 @@ test('syncDouban supports game collect/do/wish pages, ignores popup template scr
     assert(seenUrls.some(u => u.includes('/people/42/games?action=do&start=0')));
     assert(seenUrls.some(u => u.includes('/people/42/games?action=wish&start=0')));
     assert.equal(capturedResult.entries.length, 2);
-    const played = capturedResult.entries.find(e => e.id === '11620741');
-    const playing = capturedResult.entries.find(e => e.id === '26366277');
+    const played = capturedResult.entries.find(e => e.id === '20001');
+    const playing = capturedResult.entries.find(e => e.id === '20002');
     assert.equal(played.state, 'collect');
-    assert.equal(played.label, '自定义风之旅人');
-    assert.equal(played.cover, 'Tracking/image/风之旅人.jpg');
+    assert.equal(played.label, 'Custom Game Title');
+    assert.equal(played.cover, 'Tracking/image/sample-game.jpg');
     assert.equal(playing.state, 'do');
-    assert.equal(playing.title, '太空引擎 SpaceEngine');
+    assert.equal(playing.title, 'Second Game');
 });

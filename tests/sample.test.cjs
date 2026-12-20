@@ -138,6 +138,31 @@ test('sample Douban sync preserves text outside its managed region, same-day ord
     assert.deepEqual(seriesSaved.days[day]['26838164'].seasons['67070:1'].watched,[1,2]);
 });
 
+test('sample Douban sync supports games and theater collections with synthetic fixtures',async()=>{
+    const f=fixture(async options=>{
+        if(options.url==='https://book.douban.com/') return {status:200,text:'<div class="nav-user-account">'};
+        if(options.url.includes('/games?action=collect')) return {status:200,text:'<title>Games (1)</title><div class="nav-user-account"></div><div class="game-list game-interest-list"><ul><li><div class="game-title"><a href="https://www.douban.com/game/20001/">Sample Game</a></div><div class="rating-info"><span class="date">2026-12-20</span></div></li></ul></div>'};
+        if(options.url.includes('/games?action=')) return {status:200,text:'<title>Games (0)</title><div class="nav-user-account"></div><div class="game-list game-interest-list"><ul></ul></div>'};
+        if(options.url.includes('/drama/collect')) return {status:200,text:'<title>Theater</title><div class="nav-user-account"></div><h1>Theater(1)</h1><div class="grid-view"><div class="item"><a href="https://www.douban.com/location/drama/10001/"><em>Sample Play</em></a><span class="date">2026-12-19</span></div></div>'};
+        if(options.url.includes('/drama/wish')) return {status:200,text:'<title>Theater</title><div class="nav-user-account"></div><span class="subject-num">1-0&nbsp;/&nbsp;0</span><div class="grid-view"></div>'};
+        return {status:200,text:'<title>Empty (0)</title>'};
+    });
+    const p='Capture Sample/Douban.md',original=fs.readFileSync(path.join(sample,'Douban.md'),'utf8');f.files.set(p,original);
+    const root=await f.view('douban','en');
+    f.input(root,'Collection type').value='game';
+    await f.button(root,'Sync Douban collection').click();
+    const gameText=f.files.get(p);
+    assert(gameText.includes('### Played'));
+    assert(gameText.includes('[Sample Game](<https://www.douban.com/game/20001/>) <!-- douban-state: 玩过 --> <!-- douban-type: game --> ^douban-20001'));
+    f.input(root,'Collection type').value='theater';
+    await f.button(root,'Sync Douban collection').click();
+    const theaterText=f.files.get(p);
+    assert(theaterText.includes('### Watched'));
+    assert(!theaterText.includes('### Watching'));
+    assert(theaterText.includes('[Sample Play](<https://www.douban.com/location/drama/10001/>) <!-- douban-state: 看过 --> <!-- douban-type: theater --> ^douban-10001'));
+    assert.equal(theaterText.split('<!-- douban:end -->')[1],original.split('<!-- douban:end -->')[1]);
+});
+
 test('sample links, view paths and Daily template work without private configuration',async()=>{
     for(const name of markdownFiles(sample)) {
         const text=fs.readFileSync(path.join(sample,name),'utf8');

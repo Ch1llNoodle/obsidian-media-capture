@@ -586,7 +586,8 @@ await(async () => {
                                 : { do: '在看', collect: '看过', wish: '想看' };
                     // Stable date-desc sort preserves Douban's newest-first order within the same day.
                     const ordered = [...captured.entries].sort((a, b) => b.date.localeCompare(a.date));
-                    const sections = ['do', 'collect', 'wish'].map(state => {
+                    const stateOrder = syncKind === 'theater' ? ['collect', 'wish'] : ['do', 'collect', 'wish'];
+                    const sections = stateOrder.map(state => {
                         const rows = ordered.filter(entry => entry.state === state).map(entry => {
                             const sources = /<!-- media-sources:start -->.*?<!-- media-sources:end -->/.exec(previousLines.get(entry.id) ?? '')?.[0] ?? '';
                             const typeMarker = syncKind === 'book' ? '' : ` <!-- douban-type: ${syncKind} -->`;
