@@ -1,6 +1,6 @@
 > [English](Getting-started.md) · [简体中文](Getting-started-zh-CN.md) · **Français** · [日本語](Getting-started-ja.md) · [Deutsch](Getting-started-de.md)
 
-Nécessite **Obsidian 1.8.7** ou ultérieur.
+Nécessite **Obsidian 1.11.4** ou ultérieur.
 
 ## Installation
 

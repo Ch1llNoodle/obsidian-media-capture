@@ -3,7 +3,7 @@
 Ouvrez **Paramètres → Media Capture → Fonctions → Capture de médias → Réglages de la fonction**, choisissez un préréglage puis appliquez-le.
 
 > [!NOTE]
-> Appliquer un préréglage remplace uniquement la configuration des règles : vos notes existantes ne sont ni déplacées ni supprimées.
+> Un préréglage désactive les règles personnalisées et conserve leurs paramètres et fichiers. Réactivez ces règles pour les réutiliser.
 
 ## Préréglages intégrés
 
@@ -14,7 +14,7 @@ Ouvrez **Paramètres → Media Capture → Fonctions → Capture de médias → 
 | **Journal et note** | Les deux destinations ci-dessus | Une entrée de journal plus une note individuelle |
 | **Ajout par émission** | `Media/{{show}}.md` | Épisodes regroupés par émission ou chaîne |
 
-Le formulaire utilise vos règles activées par défaut. Choisir un autre préréglage dans le formulaire s’applique **uniquement à cette capture**. La prévisualisation en bas du formulaire fait foi pour la destination exacte.
+Le choix dans le formulaire ne vaut que pour cette capture. L’aperçu estime le nouveau chemin. Une note déplacée peut être réutilisée et un conflit de nom peut entraîner l’ajout de l’identifiant.
 
 ## Personnaliser les règles
 

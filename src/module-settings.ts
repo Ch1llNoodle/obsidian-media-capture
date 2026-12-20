@@ -18,7 +18,7 @@ export class ModuleSettingsView {
             new Setting(header).setName(t(module.name)).setDesc(t(module.description)).addToggle(component => {
                 component.setValue(this.service.config.modules[module.id]).onChange(async value => {
                     try {
-                        await this.service.saveSettings({ ...this.service.config, modules: { ...this.service.config.modules, [module.id]: value } });
+                        await this.service.updateSettings(current => ({ modules: { ...current.modules, [module.id]: value } }));
                         if (value) this.expanded.add(module.id); else this.expanded.delete(module.id);
                         this.refresh();
                     } catch (error) { component.setValue(this.service.config.modules[module.id]); new Notice(errorMessage(error)); }
@@ -45,7 +45,8 @@ export class ModuleSettingsView {
         new Setting(container).setName(t(name)).setDesc(t(description)).setDisabled(disabled).addText(component => {
             component.setValue(this.service.config[key]).setDisabled(disabled);
             component.inputEl.addEventListener('change', () => {
-                void this.service.saveSettings({ ...this.service.config, [key]: component.getValue() }).catch(error => {
+                const value = component.getValue();
+                void this.service.updateSettings(() => ({ [key]: value })).catch(error => {
                     component.setValue(this.service.config[key]); new Notice(errorMessage(error));
                 });
             });
@@ -54,7 +55,7 @@ export class ModuleSettingsView {
     private toggle(container: HTMLElement, key: ToggleSettingKey, name: string, description: string, refresh = false): void {
         new Setting(container).setName(t(name)).setDesc(t(description)).addToggle(component => {
             component.setValue(this.service.config[key]).onChange(async value => {
-                try { await this.service.saveSettings({ ...this.service.config, [key]: value }); if (refresh) this.refresh(); }
+                try { await this.service.updateSettings(() => ({ [key]: value })); if (refresh) this.refresh(); }
                 catch (error) { component.setValue(this.service.config[key]); new Notice(errorMessage(error)); }
             });
         });
@@ -69,7 +70,7 @@ export class ModuleSettingsView {
             const group = container.createDiv({ cls: 'media-settings-group' });
             for (const source of dailySourceDefinitions) new Setting(group).setName(t(source.name)).addDropdown(component => {
                 component.addOptions({ none: t('不使用'), [source.provider]: t(source.label) }).setValue(config.dailySources[source.id]).onChange(async value => {
-                    try { await this.service.saveSettings({ ...this.service.config, dailySources: { ...this.service.config.dailySources, [source.id]: value } }); }
+                    try { await this.service.updateSettings(current => ({ dailySources: { ...current.dailySources, [source.id]: value } })); }
                     catch (error) { component.setValue(this.service.config.dailySources[source.id]); new Notice(errorMessage(error)); }
                 });
             });
@@ -87,7 +88,8 @@ export class ModuleSettingsView {
         this.toggle(daily, 'dailyIntegration', '写入日记属性', '将听过或看过的记录链接写入对应日期的现有日记。', true);
         this.text(daily, 'dailyFolder', '日记目录', '此目录及子目录中的日记文件名使用 YYYY-MM-DD。', !config.dailyIntegration);
         this.text(daily, 'dailyProperty', '日记属性', '保存媒体记录链接的列表属性名称。', !config.dailyIntegration);
-        const associations = this.section(container, '作品关联');
+        const associations = container.createEl('details', { cls: 'media-rule-settings' });
+        associations.createEl('summary', { text: t('作品关联') });
         for (const kind of recommendationKinds) this.text(associations, `${kind}Path`, recommendationNames[kind], '用于从播客记录关联已有作品。');
     }
 }

@@ -1,13 +1,13 @@
-# Media Capture
+### Media Capture
 
 > [English](README.md) · **简体中文** · [Français](README.fr.md) · [日本語](README.ja.md) · [Deutsch](README.de.md)  
 > [用户手册 (Wiki)](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-zh-CN) · [示例笔记库](sample/README.md) · [发布页](https://github.com/Ch1llNoodle/obsidian-media-capture/releases)
 
 将**豆瓣**、**小宇宙**、**Apple Podcasts** 的播客及 **YouTube**、**Bilibili** 视频保存为 Obsidian 中的 Markdown 笔记，支持集中清单、独立笔记和按节目／频道归档。默认播客写入 `Podcasts.md`，视频写入 `Videos.md`。
 
-## 安装
+#### 安装
 
-要求 **Obsidian 1.8.7** 或更高版本。
+要求 **Obsidian 1.11.4** 或更高版本。
 
 - **BRAT（推荐）：** 安装并启用 [BRAT](https://github.com/TfTHacker/obsidian42-brat)，添加仓库 `Ch1llNoodle/obsidian-media-capture`，选择已发布版本，再启用 **Media Capture**。
 - **手动安装：** 从 [发布页](https://github.com/Ch1llNoodle/obsidian-media-capture/releases) 下载 `main.js`、`manifest.json`、`styles.css`，放入 `<笔记库>/.obsidian/plugins/media-capture/`，在 **设置 → 第三方插件** 中启用。
@@ -15,7 +15,7 @@
 > [!IMPORTANT]
 > 手动更新时只需替换这三个文件并重新加载插件，请保留 `data.json` 和 `records.json`。
 
-## 开始使用
+#### 开始使用
 
 1. 点击左侧栏采集图标，或运行 **Media Capture: 采集媒体**。
 2. 粘贴播客单集或完整视频链接，选择 **获取媒体信息**。
@@ -26,7 +26,7 @@
 
 在 **功能 → 媒体采集 → 功能设置** 中调整 [保存方式](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Save-layouts-zh-CN)。设置标题旁的帮助按钮可随时打开内置使用指南。
 
-## 功能与示例
+#### 功能与示例
 
 | 功能领域 | 说明 |
 | --- | --- |
@@ -42,13 +42,22 @@
 
 在 **服务连接** 中配置已启用功能需要的 [服务凭证](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-zh-CN)（各项 API Key / Token 手动填写；豆瓣和可选的微信读书均支持在 **服务连接** 中直接扫码获取凭证）。
 
-## 数据与网络
+#### 凭证跨设备同步
 
-- **本地数据：** `data.json` 保存设置与凭证，`records.json` 保存采集元信息及输出索引。跨设备同步时请保留这两个文件，公开配置前务必移除凭证。示例追踪数据保存在 `Capture Sample` 内。
+先将所有设备更新到 Media Capture 0.25.0 或更高版本。默认新凭证只保存在本机。
+
+1. 在凭证最完整的设备打开 **服务连接 → 启用加密同步**，设置并确认至少 12 个字符的独立口令。
+2. 让同步工具传输 `.obsidian/plugins/media-capture/data.json`。其他设备收到文件后，在 **服务连接 → 解锁凭证** 输入同一口令。
+
+插件用 AES-256-GCM 加密凭证。本机密钥存储会记住解锁密钥，口令不会写入同步文件。修改和清除凭证也会同步。请单独保管口令。
+
+#### 数据与网络
+
+- **本地数据：** `data.json` 保存设置，`records.json` 保存采集元信息及输出索引。跨设备同步时请保留这两个文件，公开配置前务必移除凭证。示例追踪数据保存在 `Capture Sample` 内。
 - **网络请求：** 采集与补图会访问媒体平台、公开目录及图片服务；启用的搜索、同步和日记来源访问对应服务商。DeepSeek 接收模板提供的提示词，豆瓣收藏请求使用登录 Cookie，可选的微信读书划线同步使用 API Key。**插件不含遥测。** 服务说明和排查步骤详见 [用户手册](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-zh-CN)。
 - **语言与平台：** 界面跟随 Obsidian 语言，支持简体中文、英文、法文、日文和德文（`zh`、`en`、`fr`、`ja`、`de`）。插件允许在桌面及移动端启用；移动端交互和播放兼容性仍待实机验证。
 
-## 开发
+#### 开发
 
 ```sh
 npm ci
@@ -59,6 +68,6 @@ npm run lint
 
 构建产物位于 `release/media-capture/`。本地部署时，将 `.deploy.example.json` 复制为 `.deploy.local.json`，填写笔记库绝对路径 `vaultPath`，再运行 `npm run deploy`。部署只更新运行文件，保留设置与记录。请将源码仓库与插件安装目录分开管理。
 
-## 许可证
+#### 许可证
 
 [Zero-Clause BSD](LICENSE)。示例人体素材的来源和 MIT 许可位于 [assets](sample/Capture%20Sample/assets/SOURCE.md)。

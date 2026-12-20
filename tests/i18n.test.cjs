@@ -6,12 +6,12 @@ const vm = require('node:vm');
 const ts = require('typescript');
 const {buildSync} = require('esbuild');
 const root = path.resolve(__dirname, '..');
-test('release metadata requires the Obsidian version that provides the language API',()=>{
+test('release metadata requires the Obsidian version that provides SecretStorage',()=>{
     const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8'));
     const minimum=manifest.minAppVersion.split('.').map(Number);
-    const required=[1,8,7];
+    const required=[1,11,4];
     const difference=minimum.map((value,index)=>value-required[index]).find(value=>value!==0)??0;
-    assert(difference>=0,'getLanguage requires Obsidian 1.8.7');
+    assert(difference>=0,'SecretStorage requires Obsidian 1.11.4');
     const versions=JSON.parse(fs.readFileSync(path.join(root,'versions.json'),'utf8'));
     assert.equal(versions[manifest.version],manifest.minAppVersion);
 });
@@ -82,5 +82,24 @@ test('substitution preserves user text and template variables without a second t
         assert(translate(locale,'集中清单需要含 {{link}} 的单行列表模板。').includes('{{link}}'),locale);
         assert.equal(translate(locale,'unknown message {0}',text),'unknown message '+text,locale);
         assert.equal(translate(locale,'toString'),'toString',locale);
+    }
+});
+
+test('credential sync guides use the actual controls in all five languages',()=>{
+    const starts={zh:'zh-CN/开始使用',en:'Start',fr:'fr/Demarrer',de:'de/Starten',ja:'ja/はじめに'};
+    for(const [language,start] of Object.entries(starts)){
+        const suffix=language==='en'?'':language==='zh'?'zh-CN':language;
+        const paths=[
+            'README'+(suffix?'.'+suffix:'')+'.md',
+            'docs/wiki/Service-connections'+(suffix?'-'+suffix:'')+'.md',
+            'sample/Capture Sample/'+start+'.md',
+        ];
+        for(const file of paths){
+            const text=fs.readFileSync(path.join(root,file),'utf8');
+            assert(text.includes('.obsidian/plugins/media-capture/data.json'),file);
+            const controls=['服务连接','启用加密同步','解锁凭证'];
+            if(file!==paths[0]) controls.push('校验登录状态','校验 Key');
+            for(const key of controls) assert(text.includes(translate(language,key)),file+' / '+key);
+        }
     }
 });

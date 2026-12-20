@@ -1,13 +1,13 @@
-# Media Capture
+### Media Capture
 
 > [English](README.md) · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · [日本語](README.ja.md) · **Deutsch**  
 > [Benutzerhandbuch (Wiki)](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-de) · [Beispiel-Vault](sample/README.md) · [Releases](https://github.com/Ch1llNoodle/obsidian-media-capture/releases)
 
 Speichern Sie Podcasts von **Douban**, **Xiaoyuzhou** und **Apple Podcasts** sowie Videos von **YouTube** und **Bilibili** direkt als Markdown in Obsidian. Wählen Sie zwischen einem gemeinsamen Protokoll, einzelnen Notizen oder einer Datei pro Show/Kanal. Standardmäßig werden Podcasts in `Podcasts.md` und Videos in `Videos.md` gespeichert.
 
-## Installation
+#### Installation
 
-Erfordert **Obsidian 1.8.7** oder neuer.
+Erfordert **Obsidian 1.11.4** oder neuer.
 
 - **BRAT (empfohlen):** Installieren und aktivieren Sie [BRAT](https://github.com/TfTHacker/obsidian42-brat), fügen Sie `Ch1llNoodle/obsidian-media-capture` hinzu, wählen Sie ein veröffentlichtes Release aus und aktivieren Sie anschließend **Media Capture**.
 - **Manuell:** Laden Sie `main.js`, `manifest.json` und `styles.css` von den [Releases](https://github.com/Ch1llNoodle/obsidian-media-capture/releases) herunter, legen Sie die Dateien in `<Vault>/.obsidian/plugins/media-capture/` ab und aktivieren Sie das Plugin unter **Einstellungen → Community-Plugins**.
@@ -15,7 +15,7 @@ Erfordert **Obsidian 1.8.7** oder neuer.
 > [!IMPORTANT]
 > Ersetzen Sie bei einem manuellen Update nur diese drei Dateien und laden Sie das Plugin neu. Behalten Sie `data.json` und `records.json`.
 
-## Erste Schritte
+#### Erste Schritte
 
 1. Wählen Sie das Capture-Symbol in der linken Seitenleiste oder führen Sie **Media Capture: Medien erfassen** aus.
 2. Fügen Sie einen Podcast-Episodenlink oder einen vollständigen Videolink ein und rufen Sie die Metadaten ab.
@@ -26,7 +26,7 @@ Erfordert **Obsidian 1.8.7** oder neuer.
 
 Konfigurieren Sie [Speicherlayouts](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Save-layouts-de) unter **Funktionen → Medienerfassung → Funktionseinstellungen**. Das Hilfesymbol neben dem Einstellungstitel öffnet jederzeit die integrierte Anleitung.
 
-## Funktionen und Beispiel-Vault
+#### Funktionen und Beispiel-Vault
 
 | Bereich | Überblick |
 | --- | --- |
@@ -42,13 +42,22 @@ Um interaktive Tracker ohne eigenen Code auszuprobieren, kopieren Sie den gesamt
 
 Richte die [Zugangsdaten](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-de) für aktivierte Funktionen unter **Dienste** ein (API-Schlüssel und Tokens werden manuell eingetragen; Douban und das optionale WeRead unterstützen QR-Anmeldung direkt unter **Dienste**).
 
-## Daten und Netzwerk
+#### Zugangsdaten auf mehreren Geräten
 
-- **Lokale Dateien:** `data.json` speichert Einstellungen und Zugangsdaten; `records.json` speichert erfasste Metadaten und Ausgabeindizes. Behalten Sie beide Dateien bei der Gerätesynchronisierung und entfernen Sie Zugangsdaten, bevor Sie Konfigurationen teilen. Beispiel-Trackingdaten bleiben in `Capture Sample`.
+Aktualisiere alle Geräte auf Media Capture 0.25.0 oder neuer. Neue Zugangsdaten bleiben standardmäßig auf diesem Gerät.
+
+1. Öffne auf dem Gerät mit den vollständigsten Zugangsdaten **Dienste → Verschlüsselte Synchronisierung aktivieren**. Wähle und bestätige eine eigene Passphrase mit mindestens 12 Zeichen.
+2. Synchronisiere `.obsidian/plugins/media-capture/data.json`. Wähle nach dem Empfang auf den anderen Geräten **Dienste → Zugangsdaten entsperren** und gib dieselbe Passphrase ein.
+
+Das Plugin verschlüsselt Zugangsdaten mit AES-256-GCM. Der Schlüssel bleibt im lokalen Schlüsselspeicher. Die Passphrase wird nicht in synchronisierte Dateien geschrieben. Änderungen und Löschungen werden übernommen. Bewahre die Passphrase separat auf.
+
+#### Daten und Netzwerk
+
+- **Lokale Dateien:** `data.json` speichert Einstellungen; `records.json` speichert erfasste Metadaten und Ausgabeindizes. Behalten Sie beide Dateien bei der Gerätesynchronisierung und entfernen Sie Zugangsdaten, bevor Sie Konfigurationen teilen. Beispiel-Trackingdaten bleiben in `Capture Sample`.
 - **Netzwerkanfragen:** Erfassung und Cover-Reparatur kontaktieren Medienplattformen, öffentliche Verzeichnisse und Bilddienste. Aktivierte Such-, Synchronisierungs- und Daily-Quellen kontaktieren ihre jeweiligen Anbieter. DeepSeek erhält den Prompt der Vorlage; Anfragen für Douban-Sammlungen nutzen ein Login-Cookie; die optionale WeRead-Markierungssynchronisierung nutzt einen API-Key. **Das Plugin enthält keine Telemetrie.** Anbieterdetails und Fehlerbehebung finden Sie im [Benutzerhandbuch](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-de).
 - **Sprachen und Plattformen:** Die Oberfläche folgt der Sprache von Obsidian und unterstützt 5 Sprachen (Vereinfachtes Chinesisch, Englisch, Französisch, Japanisch und Deutsch — `zh`, `en`, `fr`, `ja`, `de`). Das Plugin lässt sich auf Desktop und Mobilgeräten aktivieren; mobile Bedienung und Wiedergabekompatibilität müssen noch auf Geräten getestet werden.
 
-## Entwicklung
+#### Entwicklung
 
 ```sh
 npm ci
@@ -59,6 +68,6 @@ npm run lint
 
 Die Build-Ausgabe wird nach `release/media-capture/` geschrieben. Für lokales Deployment kopieren Sie `.deploy.example.json` nach `.deploy.local.json`, tragen den absoluten Pfad Ihres Vaults unter `vaultPath` ein und führen `npm run deploy` aus. Das Deployment aktualisiert die Laufzeitdateien und behält Einstellungen sowie Datensätze bei. Trennen Sie das Quell-Repository vom installierten Plugin-Verzeichnis.
 
-## Lizenz
+#### Lizenz
 
 [Zero-Clause BSD](LICENSE). Quelle und MIT-Lizenz der Beispiel-Körperkarten sind unter [assets](sample/Capture%20Sample/assets/SOURCE.md) dokumentiert.

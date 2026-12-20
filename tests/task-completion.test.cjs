@@ -85,6 +85,7 @@ test('remote sync updates the baseline; a failed diary write preserves the older
     session.snapshots.set(source.path, '- [ ] Read ^task-one');
     await session.changed(source, false);
     assert.equal(content.get(daily.path), '## Notes');
+    session.snapshot(prior.path, content.get(prior.path));
     fail(daily.path);
     await assert.rejects(session.record(source, { id: 'task-one', text: 'Read' }), /disk full/);
     assert.ok(content.get(prior.path).includes('10:00'));
@@ -96,4 +97,17 @@ test('remote sync updates the baseline; a failed diary write preserves the older
     content.set(source.path, '- [ ] Read ^task-one');
     await session.changed(source, true);
     assert.equal(content.get(daily.path).split('☑️').length - 1, 1);
+});
+
+test('identical block IDs in different files keep separate logs', async () => {
+    const { session, content, add } = fixture();
+    const source = add('Projects/A.md', '- [x] A ^done');
+    const yesterday = add('Journal/2026/11/2026-11-15.md', '☑️B ([[Projects/B#^done|B]]) - 10:01');
+    const today = add('Journal/2026/11/2026-11-16.md', '## Notes\n☑️C ([[Projects/C#^done|C]]) - 10:02');
+    session.snapshot(yesterday.path,content.get(yesterday.path));
+    session.plugin.app.vault.getMarkdownFiles=()=>{throw Error('unexpected full vault scan');};
+    await session.record(source, {id:'done',text:'A'});
+    assert.match(content.get(yesterday.path), /Projects\/B/);
+    assert.match(content.get(today.path), /Projects\/C/);
+    assert.match(content.get(today.path), /Projects\/A/);
 });

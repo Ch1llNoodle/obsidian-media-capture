@@ -1,3 +1,4 @@
+const { setTimeout: delay } = require('node:timers/promises');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -220,7 +221,7 @@ test('DoubanLoginModal validates before saving, preserves old cookie on verifica
         start: async () => ({ code: 'c2', qrImageSrc: 'data:image/png;base64,AA==', cookies: new Map() }),
         poll: async () => ({ state: 'confirmed', cookie: 'dbcl2="99:leaked-secret"' }),
         validate: async () => {
-            setTimeout(failDone, 10);
+            void delay(10).then(failDone);
             throw new Error('Verification failed for dbcl2="99:leaked-secret"');
         },
         save: async cookie => { saveCalled = true; retainedCookie = cookie; },
@@ -247,10 +248,10 @@ test('DoubanLoginModal validates before saving, preserves old cookie on verifica
         onSuccess: () => { staleSave = true; },
     });
     closingModal.open();
-    await new Promise(resolve => setTimeout(resolve, 15));
+    await delay(15);
     closingModal.close();
     releasePoll();
-    await new Promise(resolve => setTimeout(resolve, 15));
+    await delay(15);
     assert.equal(staleSave, false);
 
     // 4. Exceeding maxPolls marks QR expired and stops polling
@@ -265,7 +266,7 @@ test('DoubanLoginModal validates before saving, preserves old cookie on verifica
         onSuccess: () => {},
     });
     expiringModal.open();
-    await new Promise(resolve => setTimeout(resolve, 35));
+    await delay(35);
     assert.equal(pollCalls, 2);
     const expStatus = all(expiringModal.contentEl).find(n => n.role === 'status');
     assert.equal(expStatus.textContent, '二维码已过期，请刷新后重试。');

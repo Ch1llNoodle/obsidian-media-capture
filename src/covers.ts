@@ -34,10 +34,13 @@ export async function cacheCover(app: App, input: string, folder: string, stem: 
         const file = app.vault.getAbstractFileByPath(path);
         if (!isVaultFile(file)) return;
         const saved = await app.vault.readBinary(file);
+        if (images.size >= 4) images.clear();
         images.set(path, saved);
         return saved;
     };
     const sameBytes = async (path: string): Promise<boolean> => {
+        const file = app.vault.getAbstractFileByPath(path);
+        if (!isVaultFile(file) || (file.stat && file.stat.size !== bytes.length)) return false;
         const image = await readImage(path);
         if (!image) return false;
         const saved = new Uint8Array(image);

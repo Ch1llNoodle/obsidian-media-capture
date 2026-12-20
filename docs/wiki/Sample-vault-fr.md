@@ -9,6 +9,12 @@ Le coffre exemple fournit des pages interactives et modèles prêts à l’emplo
 3. Ouvrez `Capture Sample/Start.md` et choisissez **Français**, **English**, **简体中文**, **日本語** (`Capture Sample/ja/はじめに.md`) ou **Deutsch** (`Capture Sample/de/Starten.md`). Chaque langue inclut instructions, contrôles interactifs, messages d’état et modèles quotidiens.
 4. Activez les modules indiqués sur les pages que vous souhaitez essayer et renseignez uniquement leurs identifiants.
 
+## Vérification facultative sur deux appareils
+
+Gardez les clés et phrases secrètes hors des notes exemples. Configurez [la synchronisation](Service-connections-fr.md) dans Media Capture → **Services**.
+
+Sur le second appareil, choisissez **Vérifier la session** pour Douban ou **Vérifier la clé** pour WeRead si ce service est configuré. Cette requête en ligne vérifie l’accès sans importer de collections ni de passages. En cas de succès, aucun nouveau scan n’est nécessaire.
+
 ## Dépendances des plugins
 
 | Fonction | Plugins et réglages requis |
@@ -31,6 +37,7 @@ Le coffre exemple fournit des pages interactives et modèles prêts à l’emplo
 - **Séries :** recherche de séries, choix de saison et cases à cocher.
 - **Lieux :** recherche et écriture de liens de visite.
 - **Études :** enregistrement des mots du jour.
+- **Passages et réflexions WeRead** · Les notes vont dans `Capture Sample/reading/`, séparément des pages de `data/reading.json`. La synchronisation concerne les livres annotés admissibles du compte, quel que soit le titre saisi.
 - **Douban** · Les collections de livres, séries, films, albums, jeux et pièces de théâtre peuvent être synchronisées. Collez un lien pour ajouter un livre, un film, une série, un album, un jeu, une pièce ou un article.
 - **Sources quotidiennes :** guide d’insertion du modèle Templater dans une note datée vide.
 
@@ -44,6 +51,7 @@ Capture Sample/
 ├── ja/はじめに.md     # Guide en japonais
 ├── de/Starten.md      # Guide en allemand
 ├── data/              # Fichiers JSON des suivis
+├── reading/           # Passages et réflexions WeRead
 ├── daily/             # Notes quotidiennes générées
 ├── places/            # Notes de lieux
 ├── image/             # Couvertures téléchargées

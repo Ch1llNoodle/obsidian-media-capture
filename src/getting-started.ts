@@ -24,7 +24,7 @@ export function renderGettingStarted(container: HTMLElement, service: CaptureSer
     steps.createEl('li', { text: t('确认窗口下方的保存位置，选择“保存并打开”，查看生成的笔记。') });
     if (!service.config.modules.media) {
         new Setting(container).setName(t('先开启媒体采集')).setDesc(t('开启后即可使用采集入口，其他设置保留。')).addButton(button => button.setButtonText(t('开启媒体采集')).onClick(async () => {
-            try { await service.saveSettings({ ...service.config, modules: { ...service.config.modules, media: true } }); actions.refresh(); }
+            try { await service.updateSettings(current => ({ modules: { ...current.modules, media: true } })); actions.refresh(); }
             catch (error) { new Notice(errorMessage(error)); }
         }));
     }

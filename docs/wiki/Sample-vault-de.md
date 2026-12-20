@@ -9,6 +9,12 @@ Der Beispiel-Vault bietet einsatzbereite interaktive Seiten und Vorlagen, mit de
 3. Öffne `Capture Sample/Start.md` und wähle **Deutsch** (`Capture Sample/de/Starten.md`), **English**, **简体中文**, **Français** oder **日本語** (`Capture Sample/ja/はじめに.md`). Jede Sprache enthält Anleitungen, interaktive Bedienelemente, Statusmeldungen und Tagesnotiz-Vorlagen.
 4. Aktiviere die auf den gewünschten Beispielseiten genannten Module und trage nur deren erforderliche Zugangsdaten ein.
 
+## Optionaler Test mit zwei Geräten
+
+Trage keine Schlüssel oder Passphrasen in Beispielnotizen ein. Konfiguriere [die Synchronisierung](Service-connections-de.md) in Media Capture → **Dienste**.
+
+Ist Douban oder WeRead eingerichtet, wähle auf dem zweiten Gerät **Anmeldung prüfen** für Douban oder **Key prüfen** für WeRead. Die Onlineprüfung importiert keine Sammlungen oder Markierungen. Bei Erfolg ist kein neuer QR-Scan nötig.
+
 ## Plugin-Abhängigkeiten
 
 | Funktion | Erforderliche Plugins & Einstellungen |
@@ -31,6 +37,7 @@ Der Beispiel-Vault bietet einsatzbereite interaktive Seiten und Vorlagen, mit de
 - **Serien:** Serien suchen, Staffel auswählen und Episoden abhaken.
 - **Orte:** Orte suchen und Besuchslinks schreiben.
 - **Lernen:** Heutige Wortzahlen speichern.
+- **Markierungen und Gedanken aus WeRead** · Die Notizen landen in `Capture Sample/reading/`, die Seitenzahlen in `data/reading.json`. Die Synchronisierung erfasst alle unterstützten Bücher mit Anmerkungen im Konto, unabhängig vom eingegebenen Titel.
 - **Douban** · Buch-, Serien-, Film-, Musik-, Spiel- und Theater-Sammlungen lassen sich synchronisieren. Per Link lassen sich Bücher, Filme, Serien, Alben, Spiele, Theaterstücke und Artikel einzeln hinzufügen.
 - **Tagesnotiz-Quellen:** Führt durch das Einfügen der Templater-Vorlage in eine leere datierte Notiz.
 
@@ -44,6 +51,7 @@ Capture Sample/
 ├── ja/はじめに.md     # Japanischer Leitfaden
 ├── de/Starten.md      # Deutscher Leitfaden
 ├── data/              # JSON-Dateien der Tracker
+├── reading/           # Markierungen und Gedanken aus WeRead
 ├── daily/             # Erzeugte Tagesnotizen
 ├── places/            # Ortsnotizen
 ├── image/             # Heruntergeladene Cover

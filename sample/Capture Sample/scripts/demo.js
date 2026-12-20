@@ -102,7 +102,12 @@ await(async () => {
             const savedBooks = root.createDiv();
             const renderSavedBooks = (data) => {
                 savedBooks.empty();
-                const entries = Object.entries(data?.current ?? {});
+                const latest = new Map();
+                for (const path of Object.keys(data.days).sort()) {
+                    if (path > diaryPath(date.value)) continue;
+                    for (const [title, range] of Object.entries(data.days[path])) latest.set(title, range);
+                }
+                const entries = [...latest].sort(([a], [b]) => a.localeCompare(b));
                 if (!entries.length)
                     return;
                 savedBooks.createEl('p', { text: t("已保存的书籍：") });
@@ -135,8 +140,11 @@ await(async () => {
                 status.textContent = t("已保存 {0} 页；重新打开本页后载入同一本书即可核对。", to - from);
             });
             action(root, t("同步微信读书划线"), async () => {
-                const normalizeText = value => String(value ?? "").normalize("NFKC").replace(/^>\s?/gm, "").replace(/\s+/g, "").toLowerCase();
-                const safeTitle = value => String(value ?? "").replace(/[\\/:*?"<>|]/g, " ").replace(/\s+/g, " ").trim();
+                const safeTitle = value => String(value ?? "").normalize("NFKC")
+                    .replace(/[\\/:*?"<>|#[\]]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100)
+                    .replace(/[. ]+$/, "").replace(/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i, "_$&");
+                const key = value => encodeURIComponent(value).replaceAll("-", "%2D");
+                const quoteLine = line => "> " + line.replace(/[\\`[\]<>~]/g, "\\$&");
                 const notebooks = (await records.services.fetchWereadNotebooks())
                     .filter(item => item && item.bookType !== 3 && ((item.noteCount ?? 0) > 0 || (item.reviewCount ?? 0) > 0));
                 await folder(`${base}/reading`);
@@ -144,37 +152,83 @@ await(async () => {
                 for (const item of notebooks) {
                     const { highlights } = await records.services.fetchWereadHighlights(item.bookId);
                     if (!highlights.length) continue;
-                    const name = safeTitle(item.title) || item.bookId;
-                    const notePath = `${base}/reading/${name}.md`;
+                    const bookKey = key(item.bookId);
+                    const marker = "<!-- weread-book:" + bookKey + " -->";
+                    const stem = base + "/reading/" + (safeTitle(item.title) || "WeRead");
+                    let notePath = stem + ".md";
                     let file = app.vault.getAbstractFileByPath(notePath);
+                    if (file) {
+                        const existing = await app.vault.read(file);
+                        if (existing.includes("<!-- weread-book:") && !existing.includes(marker)) {
+                            notePath = stem + " (" + bookKey + ").md";
+                            file = app.vault.getAbstractFileByPath(notePath);
+                        }
+                    }
                     if (!file) {
                         file = await app.vault.create(notePath, `---\ntitle: ${JSON.stringify(item.title)}\n---\n\n### Notes\n\n### Quotes\n`);
                     }
                     let bookAdded = 0;
                     await app.vault.process(file, latest => {
-                        const existing = normalizeText(latest);
+                        if (latest.includes("<!-- weread-book:") && !latest.includes(marker))
+                            throw Error(t("同步区域标记缺失，记录未替换。"));
+                        const existing = latest.replace(/\r\n/g, "\n") + "\n";
+                        const positions = new Map();
+                        // Index whole legacy blockquotes only. A phrase inside a personal note is not a saved highlight.
+                        const legacy = new Map();
+                        if (!existing.includes(marker)) {
+                            for (const match of existing.matchAll(/^(?:>[^\n]*\n)+/gm)) {
+                                const block = match[0].trimEnd();
+                                if (block.endsWith("WeRead")) legacy.set(block, match.index);
+                            }
+                        }
+                        const tags = new Map();
+                        for (const match of existing.matchAll(/^<!-- weread-quote:[^\n]+ -->$/gm))
+                            positions.set(match[0], match.index);
                         const seen = new Set();
                         const blocks = [];
                         for (const quote of highlights) {
                             const body = String(quote.text ?? "").trim();
-                            const norm = normalizeText(body);
-                            if (!norm || seen.has(norm) || existing.includes(norm)) continue;
-                            seen.add(norm);
-                            const lines = body.split(/\r?\n/).map(line => `> ${line}`);
+                            if (!body || seen.has(quote.id)) continue;
+                            seen.add(quote.id);
+                            const identity = "<!-- weread-quote:" + key(quote.id) + " -->";
+                            const lines = body.split(/\r?\n/).map(quoteLine);
                             if (quote.thought) {
                                 lines.push(">");
-                                lines.push(...String(quote.thought).trim().split(/\r?\n/).map((line, i) => i === 0 ? `> ${t("想法：{0}", line)}` : `> ${line}`));
+                                lines.push(...String(quote.thought).trim().split(/\r?\n/).map((line, i) =>
+                                    quoteLine(i === 0 ? t("想法：{0}", line) : line)));
                             }
                             const meta = [quote.date, "WeRead"].filter(Boolean).join(" · ");
                             lines.push(`> —— ${meta}`);
-                            blocks.push(lines.join("\n"));
+                            const rendered = lines.join("\n");
+                            const previous = positions.get(identity);
+                            const offset = legacy.get(rendered);
+                            if (previous === undefined && offset !== undefined) {
+                                tags.set(offset, identity);
+                                legacy.delete(rendered);
+                                continue;
+                            }
+                            if (previous !== undefined && existing.startsWith(identity + "\n" + rendered + "\n", previous)) continue;
+                            // Append revisions so that annotations in older quotes survive a sync.
+                            blocks.push(identity + "\n" + rendered);
                         }
-                        if (!blocks.length) return latest;
+                        if (!blocks.length && !tags.size) return latest;
                         bookAdded = blocks.length;
                         const eol = latest.includes("\r\n") ? "\r\n" : "\n";
+                        if (tags.size) {
+                            let ownership = marker + "\n";
+                            const tagged = existing.replace(/^(?:>[^\n]*\n)+/gm, (block, offset) => {
+                                if (!tags.has(offset)) return block;
+                                const tag = ownership + tags.get(offset) + "\n";
+                                ownership = "";
+                                return tag + block;
+                            });
+                            latest = tagged.slice(0, -1).replaceAll("\n", eol);
+                            if (!blocks.length) return latest;
+                        }
                         const trimmed = latest.replace(/(?:\r?\n)+$/, "");
                         const section = /^###\s+Quotes\s*$/m.test(trimmed) ? "" : `${eol}${eol}### Quotes`;
-                        return `${trimmed}${section}${eol}${eol}${blocks.join(`${eol}${eol}`)}${eol}`;
+                        const ownership = latest.includes(marker) ? "" : marker + eol + eol;
+                        return trimmed + section + eol + eol + ownership + blocks.join("\n\n").replaceAll("\n", eol) + eol;
                     });
                     if (bookAdded > 0) { updated++; added += bookAdded; }
                 }
@@ -609,9 +663,24 @@ await(async () => {
                     syncedEntries = captured.entries;
                     const begin = '<!-- douban:start -->', end = '<!-- douban:end -->';
                     const first = latest.indexOf(begin), last = latest.indexOf(end);
-                    if (first < 0 || last <= first)
+                    if (first < 0 || last <= first || first !== latest.lastIndexOf(begin) || last !== latest.lastIndexOf(end))
                         throw Error(t("同步区域标记缺失，记录未替换。"));
-                    const oldRegion = latest.slice(first + begin.length, last);
+                    let region = latest.slice(first + begin.length, last);
+                    // Preserve the old collection even when the first sync after upgrading is for another type.
+                    if (!region.includes("<!-- douban:collection:")) {
+                        const legacyKind = /<!-- douban-type: (movie|teleplay|game|music|theater) -->/.exec(region)?.[1]
+                            ?? (region.includes("https://book.douban.com/subject/") ? "book" : "");
+                        if (legacyKind) region = "\n\n<!-- douban:collection:" + legacyKind + " -->" + region
+                            + "<!-- douban:/collection:" + legacyKind + " -->\n\n";
+                    }
+                    const startType = "<!-- douban:collection:" + syncKind + " -->";
+                    const endType = "<!-- douban:/collection:" + syncKind + " -->";
+                    const startIndex = region.indexOf(startType), endIndex = region.indexOf(endType);
+                    const hasSection = startIndex >= 0 && endIndex > startIndex;
+                    if ((startIndex >= 0 || endIndex >= 0) && (!hasSection || startIndex !== region.lastIndexOf(startType)
+                        || endIndex !== region.lastIndexOf(endType) || region.slice(startIndex + startType.length, endIndex).includes("<!-- douban:")))
+                        throw Error(t("同步区域标记缺失，记录未替换。"));
+                    const oldRegion = hasSection ? region.slice(startIndex + startType.length, endIndex) : "";
                     const previousLines = new Map();
                     for (const line of oldRegion.split(/\r?\n/)) {
                         const id = /\^douban-(\d+)\s*$/.exec(line)?.[1];
@@ -643,7 +712,12 @@ await(async () => {
                         });
                         return '### ' + headings[state] + '\n\n' + rows.join('\n');
                     }).join('\n\n');
-                    return latest.slice(0, first + begin.length) + '\n\n' + sections + '\n\n' + latest.slice(last);
+                    const label = Array.from(typeSelect.children).find(option => option.value === syncKind)?.textContent;
+                    const group = [startType, "## " + (label || syncKind), sections, endType].join("\n\n");
+                    const next = hasSection
+                        ? region.slice(0, startIndex) + group + region.slice(endIndex + endType.length)
+                        : region.trimEnd() + "\n\n" + group + "\n\n";
+                    return latest.slice(0, first + begin.length) + next + latest.slice(last);
                 });
                 if (syncKind === 'teleplay' && records.moduleEnabled('series')) {
                     const collected = syncedEntries.filter(entry => entry.state === 'collect');

@@ -3,7 +3,7 @@
 Öffne **Einstellungen → Media Capture → Funktionen → Medien erfassen → Funktionseinstellungen**, wähle eine Vorlage aus und klicke auf **Vorlage anwenden**.
 
 > [!NOTE]
-> Das Anwenden einer Vorlage ersetzt nur deine Regelkonfiguration — bestehende Notizen werden weder verschoben noch gelöscht.
+> Vorlagen deaktivieren eigene Regeln und behalten ihre Einstellungen und Dateien. Aktiviere die Regeln bei Bedarf erneut.
 
 ## Eingebaute Vorlagen
 
@@ -14,7 +14,7 @@
 | **Protokoll und Einzelnotiz** | Beide obigen Ziele | Ein Eintrag im Sammelprotokoll plus eine Einzelnotiz |
 | **Nach Sendung oder Kanal anhängen** | `Media/{{show}}.md` | Episoden gebündelt in einer Datei pro Sendung oder Kanal |
 
-Das Erfassungsformular verwendet standardmäßig deine aktivierten Regeln. Wenn du im Formular zu einer anderen Vorlage wechselst, gilt dies **nur für diese einzelne Erfassung**. Prüfe für den genauen Zielpfad stets die Zielvorschau am unteren Rand des Formulars.
+Die Auswahl im Formular gilt nur für diese Erfassung. Die Vorschau zeigt den geplanten Pfad. Verschobene Notizen können erneut verwendet werden. Bei Namenskonflikten kann die Medien-ID ergänzt werden.
 
 ## Schreibregeln anpassen
 

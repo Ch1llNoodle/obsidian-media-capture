@@ -11,7 +11,7 @@
 2. Open **Settings → Media Capture → Features** (click the help icon beside the title anytime for in-app guidance).
 3. Run **Capture media**, paste a podcast episode or full video link, fetch its metadata, and select **Save and open**.
 
-By default, podcasts are saved to `Podcasts.md` and videos to `Videos.md`. The capture form always previews your actual configured destinations before saving.
+Podcasts default to `Podcasts.md` and videos to `Videos.md`. The form previews new paths. Use **Save and open** to see the actual file.
 
 ## Documentation
 

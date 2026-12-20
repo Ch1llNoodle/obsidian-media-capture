@@ -3,7 +3,7 @@
 Open **Settings → Media Capture → Features → Media capture → Feature settings**, choose a preset, and select **Apply preset**.
 
 > [!NOTE]
-> Applying a preset replaces your rule configuration only — it never moves or deletes existing notes.
+> Applying a preset disables custom rules and retains their settings and files. Enable those rules again to resume custom output.
 
 ## Built-in presets
 
@@ -14,7 +14,7 @@ Open **Settings → Media Capture → Features → Media capture → Feature set
 | **Log and individual note** | Both destinations above | A shared log entry plus an individual note |
 | **Append by show or channel** | `Media/{{show}}.md` | Episodes grouped inside one file per show or channel |
 
-The capture form uses your enabled rules by default. Switching to another preset inside the capture form applies **only to that single capture**. Always check the destination preview at the bottom of the form for the exact output path.
+Changing the preset in the capture form affects only this save. The preview estimates the path for a new record. A repeat capture can reuse a moved note. A filename collision can add the media ID to the new name.
 
 ## Customizing write rules
 

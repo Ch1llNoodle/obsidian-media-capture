@@ -5,7 +5,7 @@ import type { CaptureItem } from './types';
 import { splitEpisodeTitle } from './note-format';
 import { cacheCover } from './covers';
 import { coverUrl } from './metadata-helpers';
-import { record, errorMessage } from './validation';
+import { errorMessage } from './validation';
 import { isMarkdownFile } from './storage';
 import { entryIdentity } from './core';
 
@@ -39,16 +39,11 @@ export async function captureCover(service: CaptureService, item: CaptureItem, i
                 } catch (cause) { throw new Error(t("获取单集页面失败：") + errorMessage(cause)); }
             }
             if (!source) throw new Error(t("页面未提供可识别的封面"));
-            const data = record(await service.loadData());
-            const candidates = new Set<string>();
+            const candidates = new Set(service.notes.coverPaths());
             const showCandidates = new Set<string>();
             const showKey = (name: string): string => name.normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();
             const show = showKey(item.show || splitEpisodeTitle(item.title).show);
             const podcast = item.provider !== 'youtube' && item.provider !== 'bilibili';
-            for (const values of Object.values(record(data.noteMetadata))) {
-                const saved = record(values).coverpath;
-                if (typeof saved === 'string') candidates.add(saved);
-            }
             for (const catalogPath of service.catalogPaths) {
                 const file = service.app.vault.getAbstractFileByPath(catalogPath) ?? null;
                 if (!isMarkdownFile(file)) continue;

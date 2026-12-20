@@ -103,6 +103,7 @@ function entryLine(item: CaptureItem, cover: string, settings: Readonly<CaptureS
     const start = item.state === "in-progress" && values.kind === "podcast" && validDate(createdDate) ? createdDate : '';
     // The catalog can display the start date in the same position as a completion date.
     const row = renderTemplateBody(rule.template, start ? { ...values, listened: start } : values).trimEnd();
+    if (/[\r\n]/.test(row)) throw new Error(t("集中清单需要含 {{link}} 的单行列表模板。"));
     const date = values.listened ? ` <!-- media-date: ${values.listened} -->` : "";
     return `${row} <!-- media-state: ${item.state} -->${date}${start ? ` <!-- media-start: ${start} -->` : ""} ^${blockId(item)}`;
 }

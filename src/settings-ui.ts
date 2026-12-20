@@ -68,7 +68,7 @@ export class CaptureSettings extends PluginSettingTab {
     private renderPage(container: HTMLElement): void {
         const config = this.service.config;
         if (this.page === 'modules') { this.modules.render(container); return; }
-        if (this.page === 'services') { renderCredentials(container, this.app, this.service, this.validateDouban, this.validateWeread, () => this.display()); return; }
+        if (this.page === 'services') { renderCredentials(container, this.service.app, this.service, this.validateDouban, this.validateWeread, () => this.display()); return; }
         if (!config.modules.media) {
             container.createEl('p', { cls: 'media-settings-note', text: t('已启用的功能没有维护操作。') });
             return;
@@ -76,7 +76,7 @@ export class CaptureSettings extends PluginSettingTab {
         this.heading(container, '封面维护');
         new Setting(container).setName(t('启动时补全封面')).setDesc(t('在打开笔记库后检查并补全缺失封面。')).setDisabled(!config.downloadCovers)
             .addToggle(component => component.setValue(config.repairOnStartup).setDisabled(!config.downloadCovers).onChange(async value => {
-                try { await this.service.saveSettings({ ...this.service.config, repairOnStartup: value }); }
+                try { await this.service.updateSettings(() => ({ repairOnStartup: value })); }
                 catch (error) { component.setValue(this.service.config.repairOnStartup); new Notice(errorMessage(error)); }
             }));
         new Setting(container).setName(t('补全缺失封面')).setDesc(t('检查播客与视频清单，下载缺失的封面。')).addButton(button => {

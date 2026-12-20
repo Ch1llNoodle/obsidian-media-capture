@@ -10,6 +10,15 @@ Kopiere den gesamten Ordner Capture Sample in das Stammverzeichnis deines Vaults
 2. Füge einen Podcast-Folgenlink oder einen vollständigen YouTube-/Bilibili-Videolink ein und rufe die Informationen ab.
 3. Prüfe das unten angezeigte Ziel und wähle Speichern und öffnen. Für die Medienaufnahme werden weder API-Schlüssel noch Dataview benötigt.
 
+#### Optionaler Test mit zwei Geräten
+
+1. Öffne auf dem Gerät mit den vollständigsten Zugangsdaten **Dienste → Verschlüsselte Synchronisierung aktivieren**. Wähle und bestätige eine eigene Passphrase mit mindestens 12 Zeichen.
+2. Synchronisiere `.obsidian/plugins/media-capture/data.json`. Wähle nach dem Empfang auf den anderen Geräten **Dienste → Zugangsdaten entsperren** und gib dieselbe Passphrase ein.
+3. Ist Douban oder WeRead eingerichtet, wähle auf dem zweiten Gerät **Anmeldung prüfen** für Douban oder **Key prüfen** für WeRead. Die Onlineprüfung importiert keine Sammlungen oder Markierungen. Bei Erfolg ist kein neuer QR-Scan nötig.
+
+> [!tip]
+> Siehst du noch **Verschlüsselte Synchronisierung aktivieren**, prüfe den Synchronisierungsumfang für den Plugin-Ordner. Lade das Plugin nach Empfang der Datei neu, ohne eine zweite Passphrase anzulegen.
+
 #### Beispiele
 
 Interaktive Beispiele erfordern Dataview. Installiere es unter Einstellungen → Community-Plugins → Durchsuchen, aktiviere es und schalte anschließend in seinen Einstellungen JavaScript-Abfragen ein. Öffne Beispielseiten in der Leseansicht. Jede Seite nennt das benötigte Capture-Modul. Trage nur Zugangsdaten für Funktionen ein, die du aktivierst. Daily-Quellen-Vorlagen nutzen stattdessen Templater.

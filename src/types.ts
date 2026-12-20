@@ -1,3 +1,4 @@
+import type { SealedCredentials } from './credential-sync';
 import type { ModuleSettings, DailySourceSettings } from './modules';
 export type Provider = 'douban' | 'xiaoyuzhou' | 'apple' | 'youtube' | 'bilibili';
 export type MediaState = "completed" | "in-progress" | "wishlist";
@@ -70,16 +71,17 @@ export interface CapturePreferences {
     theaterPath: string;
 }
 
-/** Local persistence includes secrets; do not distribute this object as a preset. */
+/** Persisted settings may include secrets; do not distribute this object as a preset. */
 export interface CaptureSettingsData extends CapturePreferences {
     credentials: Credential[];
+    credentialSync?: SealedCredentials;
     readonly catalogPath: string;
     readonly entryHeading: string;
 }
 
 export interface SettingsAccess {
     readonly config: Readonly<CaptureSettingsData>;
-    saveSettings(value: unknown): Promise<void>;
+    updateSettings(change: (current: Readonly<CaptureSettingsData>) => Partial<CaptureSettingsData>): Promise<void>;
 }
 
 export type TextSettingKey = { [K in keyof CaptureSettingsData]-?: CaptureSettingsData[K] extends string ? K : never }[keyof CaptureSettingsData];

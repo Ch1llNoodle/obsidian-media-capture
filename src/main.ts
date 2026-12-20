@@ -12,6 +12,7 @@ import { CaptureRecords } from './record-api';
 
 export default class MediaCapture extends Plugin {
     service!: CaptureService;
+    private captureSettings?: CaptureSettings;
     private taskLog: TaskCompletionLog | undefined;
     get supportsRecommendations(): boolean { return this.activeSettings.modules.media; }
     records!: CaptureRecords;
@@ -22,7 +23,8 @@ export default class MediaCapture extends Plugin {
     }
 
     getCredential(name: string): string {
-        return this.activeSettings.credentials.find(entry => entry.name === name)?.value ?? '';
+        void this.activeSettings;
+        return this.service.getCredential(name);
     }
 
     override async onload(): Promise<void> {
@@ -39,12 +41,13 @@ export default class MediaCapture extends Plugin {
         this.taskLog.configure();
         this.service.notes.register(this);
         this.service.appends.register(this);
-        this.addSettingTab(new CaptureSettings(
+        this.captureSettings = new CaptureSettings(
             this.app,
             this.service,
             this.records.services.validateDoubanLogin,
             this.records.services.validateWereadKey,
-        ));
+        );
+        this.addSettingTab(this.captureSettings);
         this.addCommand({ id: 'getting-started', name: t('打开使用指南'), callback: () => new CaptureGuideModal(this.service).open() });
         this.addRibbonIcon('plus', t('采集媒体'), () => {
             if (this.service.config.modules.media) new CaptureModal(this.service).open();
@@ -89,6 +92,21 @@ export default class MediaCapture extends Plugin {
             if (!checking) command.callback?.();
             return true;
         } });
+    }
+
+    override async onExternalSettingsChange(): Promise<void> {
+        if (!this.captureSettings || this.service.unloaded) return;
+        const previous = this.service.settings;
+        try {
+            await this.service.reloadSettings();
+            if (!this.service.unloaded && previous !== this.service.settings && this.captureSettings.containerEl.isConnected) {
+                this.captureSettings.display();
+            }
+        } catch (error) {
+            const missing = t('收到缺少加密凭证的设置，已跳过。请从已启用加密同步的设备恢复 data.json。');
+            if (!this.service.unloaded) new Notice(error instanceof Error && error.message === missing
+                ? missing : t("设置已被其他操作修改，请重新加载插件。"));
+        }
     }
 
     override onunload(): void {

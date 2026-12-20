@@ -10,6 +10,15 @@ Copy all of Capture Sample to your vault root, keep its name, and open this page
 2. Paste a podcast episode or full YouTube/Bilibili video link and fetch its information.
 3. Review the destination shown below the form and choose Save and open. No API key or Dataview is needed for media capture.
 
+#### Optional two-device check
+
+1. On the device with the most complete credentials, open **Services → Enable encrypted sync**. Set and confirm a unique passphrase of at least 12 characters.
+2. Sync `.obsidian/plugins/media-capture/data.json`. Once the file arrives, open **Services → Unlock credentials** on each other device and enter the same passphrase.
+3. If you use Douban or WeRead, select **Check login status** for Douban or **Verify key** for WeRead on the second device. This contacts the provider without importing collections or highlights. Success means no new QR sign-in is needed.
+
+> [!tip]
+> If you still see **Enable encrypted sync**, check that your sync tool includes the plugin settings folder. Reload the plugin after the file arrives. Avoid creating a second passphrase.
+
 #### Examples
 
 Interactive examples require Dataview. Install it through Settings → Community plugins → Browse, enable it, then enable JavaScript Queries in its settings. Open sample pages in Reading view. Each page names its required Capture module. Fill only the credentials for features you enable. Daily source templates use Templater instead.

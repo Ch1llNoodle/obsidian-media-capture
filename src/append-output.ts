@@ -64,8 +64,14 @@ export class AppendOutputs {
         }));
     }
     async remember(entry: StoredEntry): Promise<void> {
-        this.entries = this.entries.filter(value => value.id !== entry.id || value.ruleId !== entry.ruleId);
-        this.entries.push({ ...entry }); this.paths = new Set(this.entries.map(entry => entry.path)); await this.persist();
+        await this.rememberMany([entry]);
+    }
+    async rememberMany(updates: readonly StoredEntry[]): Promise<void> {
+        const keys = new Set(updates.map(entry => entry.ruleId + ':' + entry.id));
+        this.entries = this.entries.filter(entry => !keys.has(entry.ruleId + ':' + entry.id));
+        for (const update of updates) this.entries.push({ ...update });
+        this.paths = new Set(this.entries.map(entry => entry.path));
+        await this.persist();
     }
     private persist(): Promise<void> { return this.podcast.updateData({ outputEntries: this.entries.map(entry => ({ ...entry })) }); }
     async prepare(rule: WriteRule, item: CaptureItem, id: string): Promise<AppendPlan> {

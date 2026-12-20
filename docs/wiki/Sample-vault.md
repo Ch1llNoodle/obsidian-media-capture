@@ -9,6 +9,12 @@ The sample vault provides ready-to-use interactive pages and templates so you ca
 3. Open `Capture Sample/Start.md` and choose **English**, **简体中文**, **Français**, **日本語** (`Capture Sample/ja/はじめに.md`), or **Deutsch** (`Capture Sample/de/Starten.md`). Each language includes instructions, interactive controls, status messages, and Daily templates.
 4. Enable the modules listed on the pages you want to try and fill in only their required credentials.
 
+## Optional two-device check
+
+Keep keys and passphrases out of sample notes. Configure [credential sync](Service-connections.md) in Media Capture → **Services**.
+
+If you use Douban or WeRead, select **Check login status** for Douban or **Verify key** for WeRead on the second device. This contacts the provider without importing collections or highlights. Success means no new QR sign-in is needed.
+
 ## Plugin dependencies
 
 | Feature | Required plugins & settings |
@@ -31,6 +37,7 @@ The sample vault provides ready-to-use interactive pages and templates so you ca
 - **Series:** Search shows, pick a season, and check off episodes.
 - **Places:** Search places and write visit links.
 - **Study:** Save today’s word counts.
+- **WeRead highlights and thoughts** · Notes go to `Capture Sample/reading/`, separate from page counts in `data/reading.json`. Sync covers eligible annotated books across the account regardless of the title field.
 - **Douban** · Books, series, films, music, games, and theater support collection sync. Paste an item link to add a book, film, series, album, game, play or article.
 - **Daily sources:** Guides you through inserting the Templater template into an empty dated note.
 
@@ -44,6 +51,7 @@ Capture Sample/
 ├── ja/はじめに.md     # Japanese guide
 ├── de/Starten.md      # German guide
 ├── data/              # Tracker JSON files
+├── reading/           # WeRead highlights and thoughts
 ├── daily/             # Generated Daily notes
 ├── places/            # Place notes
 ├── image/             # Downloaded covers

@@ -61,9 +61,17 @@ export class EpisodeNotes {
         }
     }
 
+    *coverPaths(): Iterable<string> {
+        for (const values of this.metadata.values()) if (values.coverpath) yield values.coverpath;
+    }
+
     paths(): string[] { return [...this.index.values()]; }
     values(id: string): NoteValues | undefined { const value = this.metadata.get(id); return value ? { ...value } : undefined; }
-    remember(id: string, values: NoteValues): Promise<void> { this.metadata.set(id, { ...values }); return this.persist(); }
+    remember(id: string, values: NoteValues): Promise<void> { return this.rememberMany([{ id, values }]); }
+    rememberMany(records: readonly { id: string; values: NoteValues }[]): Promise<void> {
+        for (const { id, values } of records) this.metadata.set(id, { ...values });
+        return this.persist();
+    }
 
     register(plugin: Plugin): void {
         plugin.registerEvent(this.podcast.app.vault.on('rename', (file, oldPath) => {

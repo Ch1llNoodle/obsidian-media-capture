@@ -30,11 +30,23 @@ After enabling a module or selecting a Daily source, open **Settings → Media C
 > Create credentials in each provider’s own developer/API portal and paste them **only** into Media Capture settings. Never place keys in sample pages, Markdown notes, or public repositories.
 
 - Disabling a feature hides its credential fields without deleting your saved values.
-- Remove credentials from `data.json` before sharing plugin configuration.
+
+### Sync credentials across devices
+
+Update all devices to Media Capture 0.25.0 or later. New credentials stay on this device by default.
+
+1. On the device with the most complete credentials, open **Services → Enable encrypted sync**. Set and confirm a unique passphrase of at least 12 characters.
+2. Sync `.obsidian/plugins/media-capture/data.json`. Once the file arrives, open **Services → Unlock credentials** on each other device and enter the same passphrase.
+
+The plugin encrypts credentials with AES-256-GCM. Local secret storage remembers the unlock key. The passphrase stays out of synced files. Changes and removals sync too. Keep the passphrase separately. If the device cannot remember the key, unlock again after restarting the plugin.
+
+Enabling sync encrypts all saved credentials, including those for disabled features. Existing local entries take precedence during setup and remain on that device. Once enabled, only the encrypted copy is used. Older backups may contain plain text.
+
+If you use Douban or WeRead, select **Check login status** for Douban or **Verify key** for WeRead on the second device. This contacts the provider without importing collections or highlights. Success means no new QR sign-in is needed.
 
 ## Network requests & privacy
 
-Requests are sent only when you explicitly capture, search, sync, or insert a Daily source template:
+Capture, search, sync, QR login, verification and Daily templates can contact providers. Optional startup repair can fetch covers when opening a vault. If a Douban cover download fails, viewing its remote image may make a network request.
 
 - **DeepSeek** receives the prompt defined by your template.
 - **Tencent IP location**, **Amap weather**, and **`wttr.in`** receive the corresponding location query.

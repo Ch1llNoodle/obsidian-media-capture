@@ -42,7 +42,7 @@ export function safeWereadQrError(error: unknown): string {
                 ? (error as { message: string }).message
                 : '';
     return raw
-        .replace(/(\buid=)[^&\s]+/gi, '$1<redacted>')
+        .replace(/(\b(?:uid|otp)=)[^&\s]+/gi, '$1<redacted>')
         .replace(/(\b(?:wr_skey|wr_vid|wr_rt)=)[^;\s]+/gi, '$1<redacted>')
         .replace(/\bwrk-[A-Za-z0-9_-]+/g, 'wrk-<redacted>');
 }
@@ -50,9 +50,9 @@ export function safeWereadQrError(error: unknown): string {
 async function safeRequest(request: WereadQrRequest, param: RequestUrlParam): Promise<RequestUrlResponse> {
     try {
         return await request({ ...param, throw: false });
-    } catch (error) {
-        const detail = safeWereadQrError(error).trim();
-        throw new Error(detail ? `${t('无法连接微信读书，请稍后重试。')} (${detail})` : t('无法连接微信读书，请稍后重试。'));
+    } catch {
+        // The transport error may contain the full URL, OTP and session headers.
+        throw new Error(t('无法连接微信读书，请稍后重试。'));
     }
 }
 

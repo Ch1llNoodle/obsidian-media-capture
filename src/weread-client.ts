@@ -109,8 +109,7 @@ export function createWereadClient(requestUrl: ServiceRequest) {
             if (code === -2012 || code === -2010 || code === 401 || code === 403) {
                 throw new Error('微信读书 API Key 无效或已失效，请在 Media Capture 的服务连接中重新填写。');
             }
-            const msg = text(payload.errmsg).trim().slice(0, 80);
-            throw new Error(msg ? `微信读书接口错误（${code}）：${msg}` : `微信读书接口返回错误（${code}）。`);
+            throw new Error(`微信读书接口返回错误（${code}）。`);
         }
         return payload;
     }

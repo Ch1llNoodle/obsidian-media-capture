@@ -30,11 +30,23 @@ Après avoir activé un module ou sélectionné une source quotidienne, ouvrez *
 > Créez vos identifiants depuis l’espace API/développeur de votre propre compte et collez-les **uniquement** dans les paramètres du plugin — jamais dans une page exemple, une note Markdown ou un dépôt public.
 
 - Désactiver une fonction masque ses champs sans supprimer les valeurs enregistrées.
-- Retirez vos identifiants de `data.json` avant de partager une configuration.
+
+### Synchronisation des identifiants
+
+Installez Media Capture 0.25.0 ou une version ultérieure sur chaque appareil. Par défaut, les nouveaux identifiants restent sur cet appareil.
+
+1. Sur l’appareil où les identifiants sont les plus complets, ouvrez **Services → Activer la synchronisation chiffrée**. Créez et confirmez une phrase secrète unique de 12 caractères minimum.
+2. Synchronisez `.obsidian/plugins/media-capture/data.json`. Une fois le fichier reçu, choisissez **Services → Déverrouiller les identifiants** sur les autres appareils et saisissez la même phrase.
+
+Le plugin chiffre les identifiants avec AES-256-GCM. Le stockage local des secrets conserve la clé de déverrouillage. La phrase secrète reste hors des fichiers synchronisés. Les modifications et suppressions sont répercutées. Conservez la phrase séparément. Si l’appareil ne peut pas conserver la clé, déverrouillez à nouveau après le redémarrage du plugin.
+
+Tous les identifiants sont chiffrés, même ceux des fonctions désactivées. Les valeurs locales sont prioritaires à l’activation et restent sur l’appareil. Ensuite seule la copie chiffrée est utilisée. Les anciennes sauvegardes peuvent contenir du texte en clair.
+
+Sur le second appareil, choisissez **Vérifier la session** pour Douban ou **Vérifier la clé** pour WeRead si ce service est configuré. Cette requête en ligne vérifie l’accès sans importer de collections ni de passages. En cas de succès, aucun nouveau scan n’est nécessaire.
 
 ## Requêtes réseau et confidentialité
 
-Les requêtes ne sont envoyées que lorsque vous lancez explicitement une capture, recherche, synchronisation ou insertion de modèle :
+La capture, la recherche, la synchronisation, la connexion QR, la vérification et les modèles du jour peuvent contacter les services. La réparation facultative au démarrage peut télécharger des images. En cas d’échec, une couverture Douban distante peut être chargée à la lecture.
 
 - **DeepSeek** reçoit la consigne définie par votre modèle.
 - **Tencent IP**, la météo **Amap** et **`wttr.in`** reçoivent la requête de localisation correspondante.

@@ -110,7 +110,7 @@ test('cross-platform podcast cover uses same-show log references without a URL c
     const service = {
         requireMedia() {},
         config: { downloadCovers: true, imageFolder: 'image/media' }, catalogPaths: ['Podcasts.md'],
-        loadData: async () => ({}), updateData: async () => { throw new Error("Cover lookup must not persist a cache"); },
+        notes: { coverPaths: () => [] }, updateData: async () => { throw new Error("Cover lookup must not persist a cache"); },
         app: { vault: {
             getAbstractFileByPath: path => path === coverPath ? file : path === log.path ? log : path === 'image/media' ? { path } : null,
             readBinary: async () => { reads++; return savedBytes; },

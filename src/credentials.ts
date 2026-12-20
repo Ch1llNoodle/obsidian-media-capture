@@ -1,5 +1,7 @@
+import type { App } from 'obsidian';
 import { t } from './i18n';
-import type { Credential } from './types';
+import { serviceDefinitions } from './modules';
+import type { Credential, SettingsAccess } from './types';
 import { isRecord } from './validation';
 
 export function validateCredentials(value: unknown): Credential[] {
@@ -17,3 +19,33 @@ export function validateCredentials(value: unknown): Credential[] {
     });
 }
 
+function localId(name: string): string | undefined {
+    return serviceDefinitions.some(source => source.id === name) ? 'media-capture-' + name.toLowerCase() : undefined;
+}
+
+export function readCredential(app: App, settings: SettingsAccess['config'], name: string): string {
+    const id = localId(name);
+    const local = id && app.secretStorage.getSecret(id);
+    return local || settings.credentials.find(entry => entry.name === name)?.value || '';
+}
+
+/** Only an explicit credential edit migrates a legacy value. Never write a secret into synced settings on a local-store failure. */
+export async function saveCredential(app: App, service: SettingsAccess, name: string, value: string): Promise<void> {
+    validateCredentials([{ name, value }]);
+    const id = localId(name);
+    if (!id) throw new Error(t('本机凭证保存失败。'));
+    const storage = app.secretStorage;
+    const previous = storage.getSecret(id) ?? '';
+    storage.setSecret(id, value);
+    try {
+        if ((storage.getSecret(id) ?? '') !== value) throw new Error(t('本机凭证保存失败。'));
+        if (service.config.credentials.some(entry => entry.name === name)) {
+            await service.updateSettings(current => ({
+                credentials: current.credentials.filter(entry => entry.name !== name),
+            }));
+        }
+    } catch (error) {
+        if (storage.getSecret(id) === value) storage.setSecret(id, previous);
+        throw error;
+    }
+}

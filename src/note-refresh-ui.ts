@@ -40,8 +40,7 @@ export class NoteRefreshModal extends Modal {
                 const label = row.createEl('label', { cls: 'media-template-refresh-label' });
                 const checkbox = label.createEl('input', { type: 'checkbox' });
                 checkbox.disabled = !!entry.error;
-                checkbox.checked = !entry.error;
-                if (!entry.error) this.selected.add(entry);
+                checkbox.checked = false;
                 label.createSpan({ text: entry.path });
                 checkbox.addEventListener('change', () => {
                     if (this.busy) { checkbox.checked = this.selected.has(entry); return; }

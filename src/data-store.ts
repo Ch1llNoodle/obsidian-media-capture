@@ -1,6 +1,8 @@
 import { isMediaState } from './media-state';
 import { t } from './i18n';
 import { normalizePath, type Plugin } from 'obsidian';
+import { validateSettings } from './settings';
+import type { CaptureSettingsData } from './types';
 import { episodeUrl } from './core';
 import { noteValues } from './note-format';
 import { isRecord, parseJson, record } from './validation';
@@ -40,6 +42,8 @@ export function unpackMetadata(input: unknown, playback: boolean): Record<string
 
 /** Settings use Obsidian's data.json; durable capture records have their own file. */
 export class CaptureDataStore {
+    private baseline?: string;
+    private settingsBaseline?: string;
     constructor(private readonly plugin: Plugin) {}
 
     private get path(): string {
@@ -71,20 +75,52 @@ export class CaptureDataStore {
     async load(): Promise<Record<string, unknown>> {
         const settings = await this.settings();
         const records = await this.records();
+        this.baseline = JSON.stringify(records);
+        this.settingsBaseline = JSON.stringify(settings);
         return { ...settings, noteIndex: records.noteIndex, outputEntries: records.outputEntries,
             noteMetadata: unpackMetadata(records.noteMetadata, record(settings.settings).playbackIntegration === true) };
     }
 
-    async save(data: Record<string, unknown>): Promise<void> {
-        const previousSettings = await this.settings();
-        const previousRecords = await this.records();
+    // A settings notification must not acknowledge concurrent edits to records.json.
+    async reloadSettings(requireEncrypted: boolean): Promise<CaptureSettingsData | undefined> {
+        const raw = await this.settings();
+        const next = JSON.stringify(raw);
+        if (next === this.settingsBaseline) return;
+        if (!raw.settings) throw new Error(t("设置已被其他操作修改，请重新加载插件。"));
+        const settings = validateSettings(raw.settings);
+        if (requireEncrypted && !settings.credentialSync) {
+            throw new Error(t('收到缺少加密凭证的设置，已跳过。请从已启用加密同步的设备恢复 data.json。'));
+        }
+        this.settingsBaseline = next;
+        return settings;
+    }
+
+    async save(data: Record<string, unknown>, scope: 'settings' | 'records' | 'all' = 'all'): Promise<void> {
+        if (scope === 'records') return this.saveRecords(data);
+        const previous = JSON.stringify(await this.settings());
+        if (this.settingsBaseline !== undefined && previous !== this.settingsBaseline) {
+            throw new Error(t("设置已被其他操作修改，请重新加载插件。"));
+        }
+        if (scope === 'all') await this.saveRecords(data);
         const settings = { schemaVersion: 3, settings: data.settings };
+        const next = JSON.stringify(settings);
+        if (next !== previous) await this.plugin.saveData(settings);
+        this.settingsBaseline = next;
+    }
+
+    private async saveRecords(data: Record<string, unknown>): Promise<void> {
+        const previousRecords = await this.records();
+        const previous = JSON.stringify(previousRecords);
+        if (this.baseline !== undefined && previous !== this.baseline) {
+            throw new Error(t("Capture records verification failed; records.json was not replaced."));
+        }
         const metadata = packMetadata(data.noteMetadata);
         const records = { schemaVersion: 2,
             ...(Object.keys(record(data.noteIndex)).length ? { noteIndex: data.noteIndex } : {}),
             ...(Object.keys(metadata).length ? { noteMetadata: metadata } : {}),
             ...(Array.isArray(data.outputEntries) && data.outputEntries.length ? { outputEntries: data.outputEntries } : {}) };
-        if (JSON.stringify(records) !== JSON.stringify(Object.keys(previousRecords).length ? previousRecords : { schemaVersion: 2 })) {
+        const next = JSON.stringify(records);
+        if (next !== (Object.keys(previousRecords).length ? previous : JSON.stringify({ schemaVersion: 2 }))) {
             const adapter = this.plugin.app.vault.adapter;
             const temporary = this.path + '.tmp';
             const text = JSON.stringify(records, null, 2) + '\n';
@@ -93,7 +129,7 @@ export class CaptureDataStore {
                 if (await adapter.read(temporary) !== text) throw new Error(t("Capture records verification failed; records.json was not replaced."));
                 if (Object.keys(previousRecords).length) {
                     await adapter.process(this.path, current => {
-                        if (JSON.stringify(parseJson(current)) !== JSON.stringify(previousRecords)) {
+                        if (JSON.stringify(parseJson(current)) !== previous) {
                             throw new Error(t("Capture records verification failed; records.json was not replaced."));
                         }
                         return text;
@@ -106,7 +142,7 @@ export class CaptureDataStore {
                 try { if (await adapter.exists(temporary)) await adapter.remove(temporary); } catch { /* Keep the original storage error. */ }
                 throw error;
             }
+            this.baseline = next;
         }
-        if (JSON.stringify(settings) !== JSON.stringify(previousSettings)) await this.plugin.saveData(settings);
     }
 }

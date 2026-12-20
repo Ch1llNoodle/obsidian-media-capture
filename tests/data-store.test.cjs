@@ -6,7 +6,7 @@ const { buildSync } = require('esbuild');
 const yaml = require('js-yaml');
 const bundle = buildSync({ stdin: { contents: `export * from './src/data-store'; export {CaptureService} from './src/service'; export {noteValues} from './src/note-format'; export {episodeUrl} from './src/core';`,
     resolveDir: path.resolve(__dirname, '..'), loader: 'ts' }, bundle: true, platform: 'browser', format: 'cjs', external: ['obsidian'], write: false }).outputFiles[0].text;
-const sandbox = { module: { exports: {} }, URL, URLSearchParams, console, Uint8Array, require: () => ({getLanguage: () => 'zh', normalizePath: p => p.replace(/\\/g, '/'), parseYaml: yaml.load, stringifyYaml: yaml.dump}) };
+const sandbox = { crypto:require('node:crypto').webcrypto, TextEncoder, TextDecoder, atob, btoa, module: { exports: {} }, URL, URLSearchParams, console, Uint8Array, require: () => ({getLanguage: () => 'zh', normalizePath: p => p.replace(/\\/g, '/'), parseYaml: yaml.load, stringifyYaml: yaml.dump}) };
 vm.runInNewContext(bundle, sandbox);
 const {CaptureDataStore, CaptureService, noteValues, episodeUrl} = sandbox.module.exports;
 const recordPath = '.obsidian/plugins/media-capture/records.json';
@@ -101,4 +101,148 @@ test('failed record replacement preserves the prior record and settings files', 
     await assert.rejects(f.store.save(next), /disk failure/);
     assert.equal(f.files.get(recordPath), original); assert.equal(f.settingsWrites(), 1);
     assert(!f.files.has(recordPath+'.tmp'));
+});
+
+test('overlapping changes preserve both fields and do not access records.json', async () => {
+    const f=fixture(), service=new CaptureService(f.plugin);
+    await service.initialize();
+    await service.updateData({noteMetadata:{'douban-123':sample}});
+    const original=f.files.get(recordPath);
+    let reads=0;
+    const read=f.adapter.read;
+    f.adapter.read=async p=>{if(p===recordPath) reads++;return read(p);};
+    await Promise.all([
+        service.saveSettings({...service.config,downloadCovers:false}),
+        service.saveSettings({...service.config,dailyIntegration:true}),
+        service.updateSettings(current=>({modules:{...current.modules,reading:true}})),
+        service.updateSettings(current=>({modules:{...current.modules,tasks:true}})),
+    ]);
+    assert.equal(reads,0);
+    assert.equal(f.files.get(recordPath),original);
+    const settings=f.settings().settings;
+    assert.equal(settings.downloadCovers,false);
+    assert.equal(settings.dailyIntegration,true);
+    assert(settings.modules.reading && settings.modules.tasks);
+});
+
+test('a record received from sync survives a settings change and blocks a stale record write', async () => {
+    const f=fixture(), service=new CaptureService(f.plugin);
+    await service.initialize();
+    const external=JSON.stringify({schemaVersion:2,noteIndex:{'notes::douban-123':'Synced.md'}});
+    f.files.set(recordPath,external);
+    await service.saveSettings({...service.config,dailyProperty:'activity'});
+    assert.equal(f.files.get(recordPath),external);
+    await assert.rejects(service.updateData({noteIndex:{'notes::douban-123':'Old.md'}}),/records.json/);
+    assert.equal(f.files.get(recordPath),external);
+});
+
+test('external credential changes cannot be reverted by a local setting edit',async()=>{
+    const f=fixture(), service=new CaptureService(f.plugin);
+    await service.initialize();
+    const external={schemaVersion:3,settings:{credentials:[{name:'tmdbToken',value:'external'}]}};
+    await f.plugin.saveData(external);
+    await assert.rejects(service.updateSettings(()=>({downloadCovers:false})),/重新加载/);
+    assert.deepEqual(f.settings(),external);
+    assert.equal(service.config.downloadCovers,true);
+});
+
+test('synced settings reload without writing back or accepting external record edits',async()=>{
+    const f=fixture(), service=new CaptureService(f.plugin);
+    await service.initialize();
+    const external=JSON.stringify({schemaVersion:2,noteIndex:{'notes::douban-123':'Synced.md'}});
+    f.files.set(recordPath,external);
+    await f.plugin.saveData({schemaVersion:3,settings:{dailyProperty:'activity'}});
+    const before=f.settingsWrites();
+    await service.reloadSettings();
+    const config=service.config;
+    assert.equal(config.dailyProperty,'activity');
+    await service.reloadSettings();
+    assert.equal(service.config,config);
+    assert.equal(f.settingsWrites(),before);
+    await service.updateSettings(()=>({downloadCovers:false}));
+    assert.equal(f.settings().settings.dailyProperty,'activity');
+    await assert.rejects(service.updateData({noteIndex:{}}),/records.json/);
+    assert.equal(f.files.get(recordPath),external);
+});
+
+test('an invalid sync does not replace valid settings or permit overwriting the new file',async()=>{
+    const f=fixture(), service=new CaptureService(f.plugin);
+    await service.initialize();
+    const invalid={schemaVersion:3,settings:{credentials:'invalid'}};
+    await f.plugin.saveData(invalid);
+    const original=service.config;
+    await assert.rejects(service.reloadSettings());
+    assert.equal(service.config,original);
+    await assert.rejects(service.updateSettings(()=>({downloadCovers:false})),/重新加载/);
+    assert.deepEqual(f.settings(),invalid);
+});
+
+test('two devices sync encrypted credentials, including replacement and removal, without a local fallback',async()=>{
+    const first=fixture(), second=fixture();
+    const primary=new Map();
+    first.plugin.app.secretStorage={getSecret:k=>primary.get(k)??null,setSecret:(k,v)=>primary.set(k,v)};
+    const store=new Map([['media-capture-tmdbtoken','local-only']]);
+    second.plugin.app.secretStorage={getSecret:k=>store.get(k)??null,setSecret:(k,v)=>store.set(k,v)};
+    const a=new CaptureService(first.plugin), b=new CaptureService(second.plugin);
+    const pass='sample test passphrase';
+    const sync=async(from,to,target)=>{
+        await to.plugin.saveData(JSON.parse(JSON.stringify(from.settings())));
+        await target.reloadSettings();
+    };
+    await Promise.all([a.initialize(),b.initialize()]);
+    await a.setCredential('tmdbToken','synthetic-key');
+    await a.setCredential('doubanCookie','dbcl2=synthetic');
+    await a.setCredential('wereadApiKey','wrk-synthetic');
+    await assert.rejects(a.unlockCredentials('short'),/12/);
+    assert.equal(await a.unlockCredentials(pass),true);
+    const restarted=new CaptureService(first.plugin);
+    await restarted.initialize();
+    assert.equal(restarted.getCredential('tmdbToken'),'synthetic-key');
+    assert(!Array.from(primary.values()).includes(pass));
+    const raw=JSON.stringify(first.settings());
+    assert(!raw.includes('synthetic') && !raw.includes(pass));
+    assert.equal(first.settings().settings.credentials.length,0);
+    await sync(first,second,b);
+    assert(b.credentialsLocked);
+    assert.throws(()=>b.getCredential('tmdbToken'),/解锁/);
+    await assert.rejects(b.setCredential('tmdbToken','stale'),/解锁/);
+    await assert.rejects(b.unlockCredentials('another passphrase'),/口令/);
+    await b.updateSettings(()=>({downloadCovers:false}));
+    assert.deepEqual(JSON.parse(JSON.stringify(second.settings().settings.credentialSync)),JSON.parse(raw).settings.credentialSync);
+    assert.equal(await b.unlockCredentials(pass),true);
+    assert.equal(b.getCredential('tmdbToken'),'synthetic-key');
+    assert.equal(b.getCredential('wereadApiKey'),'wrk-synthetic');
+    const reloaded=new CaptureService(second.plugin);
+    await reloaded.initialize();
+    assert.equal(reloaded.getCredential('doubanCookie'),'dbcl2=synthetic');
+    await Promise.all([b.setCredential('tmdbToken','new-synthetic'),b.setCredential('doubanCookie','')]);
+    assert.notEqual(second.settings().settings.credentialSync.iv,first.settings().settings.credentialSync.iv);
+    assert(!JSON.stringify(second.settings()).includes('synthetic'));
+    await sync(second,first,a);
+    assert.equal(a.getCredential('tmdbToken'),'new-synthetic');
+    assert.equal(a.getCredential('doubanCookie'),'');
+    const saved=first.plugin.saveData;
+    first.plugin.saveData=async()=>{throw Error('disk full');};
+    await assert.rejects(a.setCredential('tmdbToken','not-persisted'),/disk full/);
+    assert.equal(a.getCredential('tmdbToken'),'new-synthetic');
+    first.plugin.saveData=saved;
+    await a.setCredential('tmdbToken','');
+    await sync(first,second,b);
+    assert.equal(b.getCredential('tmdbToken'),'');
+    const stale={schemaVersion:3,settings:{credentials:[{name:'tmdbToken',value:'stale-plaintext'}]}};
+    await second.plugin.saveData(stale);
+    await assert.rejects(b.reloadSettings(),/缺少加密凭证/);
+    assert.equal(b.getCredential('tmdbToken'),'');
+    await assert.rejects(b.updateSettings(()=>({downloadCovers:true})),/重新加载/);
+    assert.deepEqual(second.settings(),stale);
+    const damaged=JSON.parse(JSON.stringify(first.settings()));
+    const box=damaged.settings.credentialSync;
+    box.ciphertext=(box.ciphertext.startsWith('A')?'B':'A')+box.ciphertext.slice(1);
+    await second.plugin.saveData(damaged);
+    await b.reloadSettings();
+    assert(b.credentialsLocked);
+    await assert.rejects(b.unlockCredentials(pass),/密文/);
+    await assert.rejects(b.setCredential('tmdbToken','replacement'),/解锁/);
+    assert.deepEqual(second.settings(),damaged);
+    assert.equal(first.files.size+second.files.size,0);
 });

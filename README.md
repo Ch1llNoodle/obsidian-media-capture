@@ -1,13 +1,13 @@
-# Media Capture
+### Media Capture
 
 > **English** · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · [日本語](README.ja.md) · [Deutsch](README.de.md)  
 > [User Guide (Wiki)](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki) · [Sample Vault](sample/README.md) · [Releases](https://github.com/Ch1llNoodle/obsidian-media-capture/releases)
 
 Save podcasts from **Douban**, **Xiaoyuzhou**, and **Apple Podcasts**, and videos from **YouTube** and **Bilibili**, directly as Markdown in Obsidian. Choose between a shared log, individual notes, or a file per show/channel. Podcasts default to `Podcasts.md` and videos to `Videos.md`.
 
-## Installation
+#### Installation
 
-Requires **Obsidian 1.8.7** or later.
+Requires **Obsidian 1.11.4** or later.
 
 - **BRAT (recommended):** Install and enable [BRAT](https://github.com/TfTHacker/obsidian42-brat), add `Ch1llNoodle/obsidian-media-capture`, select a published release, then enable **Media Capture**.
 - **Manual:** Download `main.js`, `manifest.json`, and `styles.css` from [Releases](https://github.com/Ch1llNoodle/obsidian-media-capture/releases), place them in `<Vault>/.obsidian/plugins/media-capture/`, then enable the plugin in **Settings → Community plugins**.
@@ -15,7 +15,7 @@ Requires **Obsidian 1.8.7** or later.
 > [!IMPORTANT]
 > When updating manually, replace only those three files and reload the plugin. Keep `data.json` and `records.json`.
 
-## First use
+#### First use
 
 1. Select the ribbon capture icon or run **Media Capture: Capture media**.
 2. Paste a podcast episode or full video link and fetch its metadata.
@@ -26,7 +26,7 @@ Requires **Obsidian 1.8.7** or later.
 
 Configure [saving layouts](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Save-layouts) under **Features → Media capture → Feature settings**. Select the help icon beside the settings title anytime to open the in-app guide.
 
-## Features & sample vault
+#### Features & sample vault
 
 | Area | Overview |
 | --- | --- |
@@ -42,13 +42,22 @@ To try interactive trackers without writing code, copy the whole [Capture Sample
 
 Enter [service credentials](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections) for enabled features under **Services** (API keys and tokens are entered manually; Douban and optional WeRead support QR sign-in directly in **Services**).
 
-## Data & network
+#### Sync credentials across devices
 
-- **Local files:** `data.json` stores settings and credentials; `records.json` stores captured metadata and output indexes. Keep both when syncing devices, and remove credentials before sharing configuration. Sample tracking data stays inside `Capture Sample`.
+Update all devices to Media Capture 0.25.0 or later. New credentials stay on this device by default.
+
+1. On the device with the most complete credentials, open **Services → Enable encrypted sync**. Set and confirm a unique passphrase of at least 12 characters.
+2. Sync `.obsidian/plugins/media-capture/data.json`. Once the file arrives, open **Services → Unlock credentials** on each other device and enter the same passphrase.
+
+The plugin encrypts credentials with AES-256-GCM. Local secret storage remembers the unlock key. The passphrase stays out of synced files. Changes and removals sync too. Keep the passphrase separately.
+
+#### Data & network
+
+- **Local files:** `data.json` stores settings; `records.json` stores captured metadata and output indexes. Keep both when syncing devices, and remove credentials before sharing configuration. Sample tracking data stays inside `Capture Sample`.
 - **Network requests:** Capture and cover repair contact media platforms, public directories, and image services. Enabled search, sync, and Daily sources contact their respective providers. DeepSeek receives the template’s prompt; Douban collection requests use a login cookie; optional WeRead highlight sync uses its API key. **The plugin contains no telemetry.** See the [User Guide](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki) for provider details and troubleshooting.
 - **Languages & platforms:** The UI follows Obsidian’s language (Simplified Chinese, English, French, Japanese, and German — `zh`, `en`, `fr`, `ja`, `de`). The plugin can be enabled on desktop and mobile; mobile interaction and playback compatibility still need device testing.
 
-## Development
+#### Development
 
 ```sh
 npm ci
@@ -59,6 +68,6 @@ npm run lint
 
 Build output is written to `release/media-capture/`. For local deployment, copy `.deploy.example.json` to `.deploy.local.json`, set `vaultPath` to your vault’s absolute path, and run `npm run deploy`. Deployment updates runtime files while preserving settings and records. Keep the source repository separate from the installed plugin directory.
 
-## License
+#### License
 
 [Zero-Clause BSD](LICENSE). The sample body maps’ source and MIT license are documented in [assets](sample/Capture%20Sample/assets/SOURCE.md).

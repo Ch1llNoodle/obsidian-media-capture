@@ -231,6 +231,9 @@ test('WeRead QR auth starts session, handles OTP and login confirmation, exchang
     assert(!redacted.includes('secret1'));
     assert(!redacted.includes('secret2'));
     assert(!redacted.includes('secret3'));
+    assert(!safeWereadQrError('uid=demo&otp=5678').includes('5678'));
+    await assert.rejects(pollWereadQrLogin(session, '5678', async p => { throw Error(p.url); }),
+        error => !error.message.includes('5678') && !error.message.includes(session.uid));
 
     // Modal end-to-end flow: open -> NEED_OTP -> submit OTP -> exchange -> validate -> save -> close
     let savedKey = '';

@@ -4,6 +4,8 @@
 
 | Symptom | Was zu prüfen ist |
 | --- | --- |
+| **Keine Schaltfläche zum Entsperren** | Siehst du noch **Verschlüsselte Synchronisierung aktivieren**, prüfe den Synchronisierungsumfang für den Plugin-Ordner. Lade das Plugin nach Empfang der Datei neu, ohne eine zweite Passphrase anzulegen. |
+| **Falsche Passphrase oder beschädigte Daten** | Prüfe auch Leerzeichen am Anfang und Ende der Passphrase. Behalte die aktuelle Datei und vergleiche die Version von `data.json` vor der Wiederherstellung mit einem entsperrten Gerät. |
 | **Keine Schaltflächen auf Beispielseiten** | Installiere und aktiviere **Dataview**, schalte **Enable JavaScript Queries** ein, wechsle in die **Leseansicht** und belasse das vollständige Verzeichnis `Capture Sample/scripts` intakt. |
 | **Meldung zum Aktivieren eines Moduls erscheint** | Aktiviere das jeweilige Modul unter **Einstellungen → Media Capture → Funktionen** und öffne die Seite erneut. |
 | **Eingabefeld für Zugangsdaten fehlt** | Aktiviere zuerst die zugehörige Funktion oder wähle die entsprechende Tagesnotiz-Quelle aus. |

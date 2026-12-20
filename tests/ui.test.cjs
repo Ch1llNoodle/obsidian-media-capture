@@ -53,8 +53,9 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
     } };
     class Plugin {
         constructor() { this.app = app; this.manifest = {id: 'media-capture'}; }
-        async loadData() { return { schemaVersion: 3, settings: { downloadCovers: false } }; }
-        async saveData() {}
+        data = { schemaVersion: 3, settings: { downloadCovers: false } };
+        async loadData() { return this.data; }
+        async saveData(value) { this.data = value; }
         addRibbonIcon(icon,label,click) { this.ribbon={icon,label,click}; }
         addSettingTab(tab) { this.settingsTab = tab; }
         addCommand(command) { commands.push(command); }
@@ -106,7 +107,7 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
             callback(component); return this;
         }
     }
-    const sandbox = { module: { exports: {} }, URL, URLSearchParams, Uint8Array, Date, console,
+    const sandbox = { crypto:require('node:crypto').webcrypto, TextEncoder, TextDecoder, atob, btoa, module: { exports: {} }, URL, URLSearchParams, Uint8Array, Date, console,
         require: name => {
             if (name === '@codemirror/view') return {
                 WidgetType: class {}, ViewPlugin: { fromClass: cls => ({ cls }) },
@@ -122,6 +123,8 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
         } };
     vm.runInNewContext(bundle, sandbox);
     const label = key => sandbox.module.exports.translate(language, key);
+    const secrets=new Map();
+    app.secretStorage={getSecret:key=>secrets.get(key)??null,setSecret:(key,value)=>secrets.set(key,value)};
     const plugin = new sandbox.module.exports.default();
     assert.throws(() => plugin.getCredential('example'), /Media Capture/);
     await plugin.onload();
@@ -336,7 +339,7 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
     commands.find(command => command.id === 'apply-note-template').callback();
     await new Promise(resolve => setImmediate(resolve));
     const refresh = modals.at(-1);
-    assert.equal(refresh.selected.size, 1);
+    assert.equal(refresh.selected.size, 0, 'template replacement requires explicit selection');
     assert(refresh.entries.find(entry => entry.path === "Podcasts.md").error.includes(label("Missing captured metadata for {0}. Old notes are not reconstructed from body text or log headings.").split("{0}")[0]));
     const checkboxes = all(refresh.contentEl).filter(node => node.type === 'checkbox');
     for (const checkbox of checkboxes) { checkbox.checked = false; checkbox.change(); }
@@ -391,6 +394,37 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
     }
     await new Promise(resolve => setImmediate(resolve));
     for (const [, key] of manualServices) assert.equal(plugin.getCredential(key), 'test-' + key);
+    assert.equal(plugin.getCredential('tmdbToken'),'test-tmdbToken');
+    assert(!JSON.stringify(plugin.data).includes('test-tmdbToken'));
+    all(plugin.settingsTab.containerEl).find(node=>node.text===label('启用加密同步')).click();
+    const setup=modals.at(-1).contentEl;
+    const fields=all(setup).filter(node=>node.type==='password');
+    assert.equal(fields.length,2);
+    for(const field of fields) field.value='test-only passphrase';
+    await all(setup).find(node=>node.tag==='button' && node.text===label('启用加密同步')).click();
+    assert(plugin.data.settings.credentialSync);
+    assert.equal(plugin.getCredential('tmdbToken'),'test-tmdbToken');
+    assert(!JSON.stringify(plugin.data).includes('test-'));
+    plugin.settingsTab.containerEl.isConnected=true;
+    const previous=JSON.stringify(plugin.data);
+    await plugin.service.setCredential('tmdbToken','updated');
+    plugin.data=JSON.parse(previous);
+    await plugin.onExternalSettingsChange();
+    assert.equal(plugin.getCredential('tmdbToken'),'test-tmdbToken');
+    assert(all(plugin.settingsTab.containerEl).some(node=>node.value==='test-tmdbToken'));
+    tab('功能').click();
+    const log=all(plugin.settingsTab.containerEl).find(node=>node['data-rule-id']==='catalog');
+    assert(!all(log).some(node=>node.name===label('写入方式')));
+    const extra={...plugin.service.config.writeRules[1],id:'extra',folder:'Custom',enabled:true};
+    await plugin.service.updateSettings(current=>({writeRules:[...current.writeRules,extra]}));
+    plugin.settingsTab.display();
+    const preset=all(plugin.settingsTab.containerEl).find(node=>node.name===label('常用预设'));
+    preset.children.find(node=>node.tag==='select').change('both');
+    preset.children.find(node=>node.tag==='button').click();
+    await plugin.service.dataQueue;
+    const savedRule=plugin.service.config.writeRules.find(rule=>rule.id==='extra');
+    assert.equal(savedRule.folder,'Custom');
+    assert.equal(savedRule.enabled,false);
     plugin.onunload();
     assert.equal(plugin.service.unloaded, true);
     assert.throws(() => plugin.getCredential('example'), /Media Capture/);

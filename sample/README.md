@@ -4,6 +4,8 @@
 
 #### 简体中文
 
+示例页无需填写密钥或口令。跨设备使用时请在 Media Capture 的 **服务连接** 中配置凭证同步。
+
 下载仓库 ZIP 后，将 sample 中的整个 **Capture Sample** 文件夹复制到笔记库根目录，打开 **Start.md** 选择语言。保留目录名称、scripts 和 assets；运动示例的人体图已包含在内。
 
 追踪页面需要 Dataview 并开启 JavaScript Queries，日记来源模板使用 Templater，任务记录使用核心日记。各页面列明需要开启的 Capture 模块和服务凭证。
@@ -11,6 +13,8 @@
 示例数据保存在 Capture Sample 内，媒体采集和任务记录沿用已有设置。日期使用 Asia/Shanghai，切换语言共用追踪数据。
 
 #### English
+
+Keep keys and passphrases out of sample notes. Configure credential sync in Media Capture → **Services**.
 
 Download the repository ZIP, copy the entire **Capture Sample** folder from sample to your vault root, and open **Start.md** to choose a language. Keep the folder name, scripts and assets; the Exercise body maps are included.
 
@@ -20,6 +24,8 @@ Sample data stays under Capture Sample; media capture and task logging use your 
 
 #### Français
 
+Gardez les clés et phrases secrètes hors des notes exemples. Configurez la synchronisation dans Media Capture → **Services**.
+
 Téléchargez le ZIP du dépôt, copiez tout le dossier **Capture Sample** depuis sample à la racine du coffre et ouvrez **Start.md** pour choisir une langue. Conservez le nom du dossier, scripts et assets ; les schémas corporels de l’exemple Sport sont inclus.
 
 Les suivis interactifs nécessitent Dataview et ses requêtes JavaScript. Les modèles quotidiens utilisent Templater ; le journal des tâches utilise les notes quotidiennes principales. Chaque page précise le module Capture et les identifiants nécessaires.
@@ -28,6 +34,8 @@ Les données exemples restent dans Capture Sample ; médias et tâches suivent v
 
 #### 日本語
 
+サンプルノートに鍵やパスフレーズを書き込まず、Media Capture の **サービス接続** で認証情報の同期を設定してください。
+
 リポジトリの ZIP をダウンロードし、sample 内の **Capture Sample** フォルダごと保管庫のルートへコピーして **Start.md** を開き、言語を選択してください。フォルダ名と scripts・assets はそのまま保持します。運動サンプルの人体図も同梱されています。
 
 インタラクティブな記録ページには Dataview（JavaScript Queries を有効化）が必要です。デイリーソーステンプレートには Templater、タスク記録にはコアプラグインのデイリーノートを使用します。必要な Capture モジュールと認証情報は各ページに記載しています。
@@ -35,6 +43,8 @@ Les données exemples restent dans Capture Sample ; médias et tâches suivent v
 サンプルデータは Capture Sample 内に保存され、メディア取得とタスク記録は既存の設定を引き継ぎます。日付は Asia/Shanghai を使用し、言語を切り替えても記録データは共有されます。
 
 #### Deutsch
+
+Trage keine Schlüssel oder Passphrasen in Beispielnotizen ein. Konfiguriere die Synchronisierung in Media Capture → **Dienste**.
 
 Lade das Repository als ZIP herunter, kopiere den gesamten Ordner **Capture Sample** aus sample in das Stammverzeichnis deines Vaults und öffne **Start.md**, um eine Sprache zu wählen. Behalte den Ordnernamen sowie scripts und assets bei; die Körperkarten für das Trainingsbeispiel sind enthalten.
 

@@ -11,7 +11,7 @@
 2. Ouvrez **Paramètres → Media Capture → Fonctions** (l’icône d’aide près du titre reste accessible à tout moment).
 3. Lancez **Capturer un média**, collez un lien d’épisode ou de vidéo complète, récupérez les informations puis choisissez **Enregistrer et ouvrir**.
 
-Par défaut, les podcasts sont enregistrés dans `Podcasts.md` et les vidéos dans `Videos.md`. Le formulaire prévisualise toujours vos destinations réellement configurées avant l’enregistrement.
+Les podcasts vont par défaut dans `Podcasts.md` et les vidéos dans `Videos.md`. L’aperçu estime le chemin d’une nouvelle note. Ouvrez le fichier après enregistrement pour vérifier sa destination.
 
 ## Documentation
 

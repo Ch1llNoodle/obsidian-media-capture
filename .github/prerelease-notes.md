@@ -1,6 +1,8 @@
-### Media Capture 0.23.0
+### Media Capture 0.25.0
 
-- Expand Douban collection sync to support **theater** (`/location/people/<uid>/drama/{collect,wish}`) and **games** (`/people/<uid>/games?action={collect,do,wish}`), bringing full collection sync coverage to all 6 Douban media categories (books, films, series, music, games, and theater).
-- Update Capture Sample Douban sync and all 5 Wiki languages (`en`, `zh-CN`, `fr`, `ja`, `de`) to include games and theater collection sync.
+Requires Obsidian 1.11.4 or later. Update all devices before enabling encrypted credential sync.
 
-Requires Obsidian 1.8.7 or later.
+- Open **Services → Enable encrypted sync** on one device. Choose a unique passphrase of at least 12 characters and keep it safe.
+- Sync the plugin’s data.json. On each other device, select **Unlock credentials** and enter the same passphrase once. Changes and removals sync with plugin settings.
+- Previous backups may contain unencrypted credentials. Keep those files private.
+- Settings reload when Obsidian reports external changes. Conflicting capture record edits are protected from stale writes.

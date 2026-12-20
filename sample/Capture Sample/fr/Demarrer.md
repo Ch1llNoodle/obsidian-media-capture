@@ -10,6 +10,15 @@ Copiez tout le dossier Capture Sample à la racine du coffre, conservez son nom 
 2. Collez un lien d’épisode ou de vidéo YouTube/Bilibili complète et récupérez les informations.
 3. Vérifiez la destination sous le formulaire et choisissez Enregistrer et ouvrir. Aucune clé API ni Dataview nécessaire pour la capture.
 
+#### Vérification facultative sur deux appareils
+
+1. Sur l’appareil où les identifiants sont les plus complets, ouvrez **Services → Activer la synchronisation chiffrée**. Créez et confirmez une phrase secrète unique de 12 caractères minimum.
+2. Synchronisez `.obsidian/plugins/media-capture/data.json`. Une fois le fichier reçu, choisissez **Services → Déverrouiller les identifiants** sur les autres appareils et saisissez la même phrase.
+3. Sur le second appareil, choisissez **Vérifier la session** pour Douban ou **Vérifier la clé** pour WeRead si ce service est configuré. Cette requête en ligne vérifie l’accès sans importer de collections ni de passages. En cas de succès, aucun nouveau scan n’est nécessaire.
+
+> [!tip]
+> Si **Activer la synchronisation chiffrée** apparaît encore, vérifiez que votre outil synchronise le dossier des paramètres du plugin. Rechargez le plugin après réception du fichier. Évitez de créer une seconde phrase secrète.
+
 #### Exemples
 
 Les exemples interactifs nécessitent Dataview. Installez-le dans Paramètres → Plugins communautaires → Parcourir, activez-le puis autorisez les requêtes JavaScript dans ses réglages. Ouvrez les exemples en mode Lecture. Chaque page indique le module Capture requis. Ne renseignez que les identifiants des fonctions activées. Les modèles quotidiens utilisent Templater.

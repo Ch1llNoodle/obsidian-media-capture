@@ -1,13 +1,13 @@
-# Media Capture
+### Media Capture
 
 > [English](README.md) · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · **日本語** · [Deutsch](README.de.md)  
 > [ユーザーガイド (Wiki)](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-ja) · [サンプル保管庫](sample/README.md) · [リリース](https://github.com/Ch1llNoodle/obsidian-media-capture/releases)
 
 **Douban**、**Xiaoyuzhou**、**Apple Podcasts** のポッドキャストおよび **YouTube**、**Bilibili** の動画を、Obsidian 内に Markdown として直接保存します。共有ログ、個別ノート、番組／チャンネル別ファイルから保存先を選択できます。デフォルトではポッドキャストは `Podcasts.md`、動画は `Videos.md` に書き込まれます。
 
-## インストール
+#### インストール
 
-**Obsidian 1.8.7** 以降が必要です。
+**Obsidian 1.11.4** 以降が必要です。
 
 - **BRAT（推奨）：** [BRAT](https://github.com/TfTHacker/obsidian42-brat) をインストールして有効化し、`Ch1llNoodle/obsidian-media-capture` を追加して公開リリースを選択したあと、**Media Capture** を有効化してください。
 - **手動インストール：** [リリース](https://github.com/Ch1llNoodle/obsidian-media-capture/releases) から `main.js`、`manifest.json`、`styles.css` をダウンロードし、`<保管庫>/.obsidian/plugins/media-capture/` に配置して **設定 → コミュニティプラグイン** で有効化してください。
@@ -15,7 +15,7 @@
 > [!IMPORTANT]
 > 手動更新時はこの 3 ファイルのみを置き換えてプラグインを再読み込みしてください。`data.json` と `records.json` は保持してください。
 
-## はじめに
+#### はじめに
 
 1. リボンのキャプチャアイコンを選択するか、**Media Capture: メディアをキャプチャ** を実行します。
 2. ポッドキャストのエピソードリンクまたは動画の完全なリンクを貼り付け、メタデータを取得します。
@@ -26,7 +26,7 @@
 
 [保存レイアウト](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Save-layouts-ja) は **機能 → メディアキャプチャ → 機能設定** で設定します。設定タイトル横のヘルプアイコンからいつでもアプリ内ガイドを開けます。
 
-## 機能とサンプル保管庫
+#### 機能とサンプル保管庫
 
 | 領域 | 概要 |
 | --- | --- |
@@ -42,13 +42,22 @@
 
 有効化した機能に必要な [サービス認証情報](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-ja) は **サービス** で設定します（各 API キー／トークンは手動入力、Douban および任意の WeRead は **サービス** 画面から QR コードで取得できます）。
 
-## データとネットワーク
+#### 端末間での認証情報の同期
 
-- **ローカルファイル：** `data.json` には設定と認証情報、`records.json` には取得済みメタデータと出力インデックスが保存されます。端末間で同期する際は両方を保持し、設定を共有する前に認証情報を削除してください。サンプルのトラッキングデータは `Capture Sample` 内に保存されます。
+全端末を Media Capture 0.25.0 以降に更新します。初期設定では新しい認証情報を端末内に保存します。
+
+1. 認証情報が一番揃っている端末で **サービス接続 → 暗号化同期を有効にする** を開き、専用のパスフレーズを12文字以上で設定して確認します。
+2. `.obsidian/plugins/media-capture/data.json` を同期します。他の端末でファイルを受信したら **サービス接続 → 認証情報のロックを解除** を選び、同じパスフレーズを入力します。
+
+認証情報は AES-256-GCM で暗号化され、解除鍵は端末のシークレットストレージに保存されます。パスフレーズは同期ファイルに含まれません。変更と削除も同期されます。パスフレーズは別に保管してください。
+
+#### データとネットワーク
+
+- **ローカルファイル：** `data.json` には設定、`records.json` には取得済みメタデータと出力インデックスが保存されます。端末間で同期する際は両方を保持し、設定を共有する前に認証情報を削除してください。サンプルのトラッキングデータは `Capture Sample` 内に保存されます。
 - **ネットワークリクエスト：** キャプチャとカバー修復ではメディアプラットフォーム、公開ディレクトリ、画像サービスへ接続します。有効化した検索、同期、デイリーソースはそれぞれのプロバイダーへ接続します。DeepSeek にはテンプレートのプロンプトが送信され、Douban コレクションのリクエストにはログイン Cookie、任意の WeRead ハイライト同期には API Key が使用されます。**プラグインにテレメトリは含まれません。** プロバイダーの詳細とトラブルシューティングは [ユーザーガイド](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-ja) を参照してください。
 - **言語とプラットフォーム：** UI は Obsidian の言語設定に追従し、5 言語（簡体字中国語・英語・フランス語・日本語・ドイツ語：`zh`、`en`、`fr`、`ja`、`de`）に対応しています。デスクトップとモバイルの両方で有効化できますが、モバイルでの操作性と再生互換性は実機検証が未完了です。
 
-## 開発
+#### 開発
 
 ```sh
 npm ci
@@ -59,6 +68,6 @@ npm run lint
 
 ビルド出力は `release/media-capture/` に書き出されます。ローカルデプロイを行うには、`.deploy.example.json` を `.deploy.local.json` にコピーし、`vaultPath` に保管庫の絶対パスを設定して `npm run deploy` を実行してください。デプロイは設定と記録を保持したまま実行ファイルのみを更新します。ソースリポジトリはプラグインのインストール先ディレクトリと分けて管理してください。
 
-## ライセンス
+#### ライセンス
 
 [Zero-Clause BSD](LICENSE)。サンプル人体図の出典と MIT ライセンスは [assets](sample/Capture%20Sample/assets/SOURCE.md) に記載されています。

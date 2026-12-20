@@ -67,8 +67,8 @@ export function applyNoteRefresh(podcast: CaptureService, entries: readonly Note
                 result.status = 'updated';
                 stage = t("保存单集信息");
                 if (entry.id) await podcast.notes.remember(entry.id, entry.values);
-                for (const record of entry.records ?? []) await podcast.notes.remember(record.id, record.values);
-                for (const update of entry.updates ?? []) await podcast.appends.remember(update);
+                if (entry.records?.length) await podcast.notes.rememberMany(entry.records);
+                if (entry.updates?.length) await podcast.appends.rememberMany(entry.updates);
             } catch (error) { result.error = t("{0}失败：{1}", stage, errorMessage(error)); }
             results.push(result);
         }

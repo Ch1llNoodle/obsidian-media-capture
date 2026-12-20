@@ -53,9 +53,8 @@ export async function saveCapture(service: CaptureService, input: CaptureItem): 
             if (rule.id === 'catalog') {
                 service.notes.checkPath(catalogPath, true);
                 const template = await ruleTemplate(service, rule);
-                if (!template.startsWith('- ') || /[\r\n]/.test(template) || !template.includes('{{link}}')) throw new Error(t("集中清单需要含 {{link}} 的单行列表模板。"));
                 rule.template = template;
-                if (source) updateCatalog(source, recordItem, '', { ...settings, writeRules: [rule] }, createdDate);
+                updateCatalog(source || '#### ' + rule.heading, recordItem, '', { ...settings, writeRules: [rule] }, createdDate);
                 plan = { kind: 'catalog', rule, path: catalogPath };
             } else if (rule.mode === 'create') {
                 const prepared = await service.notes.prepare(recordItem, id, rule);
@@ -108,7 +107,7 @@ export async function saveCapture(service: CaptureService, input: CaptureItem): 
         }
         // One captured metadata record serves all output rules.
         const stored = service.notes.values(id);
-        if (!stored || rules.some(rule => rule.mode === 'append')) {
+        if (!stored || stored.state !== recordItem.state || rules.some(rule => rule.mode === 'append')) {
             stage = t("保存单集信息");
             const state = stored?.state === "completed" ? "completed" : item.state;
             const date = stored?.state === "completed" && stored.listened ? stored.listened : completed && oldDate ? oldDate : item.date;

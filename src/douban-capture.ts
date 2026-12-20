@@ -134,6 +134,7 @@ export async function collectDouban(app: App, options: DoubanSyncOptions, active
             if (!catalog) continue;
             const text = catalogPath === notePath ? before : await app.vault.read(catalog);
             for (const line of text.split(/\r?\n/)) {
+                if (oldUrlRe === SUBJECT_URL_RE && !line.includes(`https://${sourceDomain}.douban.com/subject/`)) continue;
                 const id = oldUrlRe.exec(line)?.[1];
                 const image = /!\[(?:cover)?\|24\]\(<([^>]+)>\)/.exec(line)?.[1];
                 const title = oldTitleRe.exec(line)?.[1];

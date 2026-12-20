@@ -35,9 +35,10 @@ export function parseTasks(source: string): TaskLine[] {
 
 export function completedTasks(before: string, after: string): TaskLine[] {
     const previous = parseTasks(before);
+    const byId = new Map(previous.filter(item => item.id).map(item => [item.id, item]));
+    const byKey = new Map(previous.map(item => [item.key, item]));
     return parseTasks(after).filter(task => {
-        const prior = task.id ? previous.find(item => item.id === task.id) || previous.find(item => item.key === task.key)
-            : previous.find(item => item.key === task.key);
+        const prior = (task.id ? byId.get(task.id) : undefined) ?? byKey.get(task.key);
         return prior && !/[xX]/.test(prior.state) && /[xX]/.test(task.state);
     });
 }
@@ -54,6 +55,10 @@ export function insertLog(source: string, heading: string, line: string): string
     return lines.join('\n');
 }
 
-export function withoutTaskLog(source: string, id: string): string {
-    return source.split('\n').filter(value => !(value.startsWith('☑️') && value.includes(`#^${id}|`))).join('\n');
+export function taskLogTarget(line: string): string | undefined {
+    return /^☑️.*\(\[\[([^|\n]+#\^[\w-]+)\|[^\]\n]+\]\]\) - \d{2}:\d{2}\s*$/.exec(line)?.[1];
+}
+
+export function withoutTaskLog(source: string, target: string): string {
+    return source.split('\n').filter(value => taskLogTarget(value) !== target).join('\n');
 }

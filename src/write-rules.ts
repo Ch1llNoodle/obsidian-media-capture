@@ -70,6 +70,12 @@ export async function ruleTemplate(podcast: CaptureService, rule: WriteRule): Pr
         template = await podcast.app.vault.read(file);
     }
     validateNoteTemplate(template);
+    if (rule.id === 'catalog') {
+        template = template.trimEnd();
+        if (!template.startsWith('- ') || /[\r\n]/.test(template) || !template.includes('{{link}}')) {
+            throw new Error(t("集中清单需要含 {{link}} 的单行列表模板。"));
+        }
+    }
     if (rule.mode === 'append') {
         if (/^(?:\uFEFF)?---\r?\n/.test(template)) throw new Error(t("规则 {0}：追加模板不能包含文件属性。", rule.name));
         renderTemplateBody(template, {});

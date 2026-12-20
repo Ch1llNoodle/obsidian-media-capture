@@ -637,3 +637,35 @@ test('unscoped note indexes are rejected rather than migrated', async () => {
     await assert.rejects(f.service.initialize(), /Invalid output index/);
     assert.equal(f.data().noteIndex['douban-123'], 'Old.md');
 });
+
+test('catalog refresh validates external templates and batches metadata per file', async () => {
+    const f=fixture();
+    await f.service.initialize();
+    await f.service.capture(item);
+    await f.service.capture({...item,id:'456',url:'https://www.douban.com/podcast_episode/456',title:'Other'});
+    const path='Templates/Log.md';
+    f.add(path,'### {{title}}');
+    await f.service.updateSettings(current=>({writeRules:current.writeRules.map(rule=>
+        rule.id==='catalog'?{...rule,templateFile:path}:rule)}));
+    await assert.rejects(prepareNoteRefresh(f.service),/link/);
+    f.contents.set(path,'- Updated {{link}}\n');
+    const plans=await prepareNoteRefresh(f.service);
+    assert.equal(plans[0].records.length,2);
+    let saves=0;
+    const save=f.service.saveData;
+    f.service.saveData=async (...args)=>{saves++;return save(...args);};
+    const [result]=await applyNoteRefresh(f.service,plans);
+    assert.equal(result.status,'updated');
+    assert.equal(saves,1);
+});
+
+test('note-only completion updates stored state without replacing handwritten text', async () => {
+    const f=fixture({preset:'note'});
+    await f.service.initialize();
+    const result=await f.service.capture({...item,state:'in-progress',date:''});
+    f.contents.set(result.notePath,f.contents.get(result.notePath)+'Handwritten');
+    await f.service.capture(item);
+    assert.equal(f.service.notes.values('douban-123').state,'completed');
+    assert.equal(f.service.notes.values('douban-123').listened,item.date);
+    assert(f.contents.get(result.notePath).includes('Handwritten'));
+});

@@ -30,11 +30,23 @@
 > Erstelle Zugangsdaten im Entwickler-/API-Portal des jeweiligen Anbieters und füge sie **ausschließlich** in den Einstellungen von Media Capture ein. Speichere Schlüssel niemals in Beispielseiten, Markdown-Notizen oder öffentlichen Repositories.
 
 - Das Deaktivieren einer Funktion blendet deren Eingabefelder aus, löscht jedoch keine gespeicherten Werte.
-- Entferne Zugangsdaten aus `data.json`, bevor du deine Plugin-Konfiguration teilst.
+
+### Zugangsdaten auf mehreren Geräten
+
+Aktualisiere alle Geräte auf Media Capture 0.25.0 oder neuer. Neue Zugangsdaten bleiben standardmäßig auf diesem Gerät.
+
+1. Öffne auf dem Gerät mit den vollständigsten Zugangsdaten **Dienste → Verschlüsselte Synchronisierung aktivieren**. Wähle und bestätige eine eigene Passphrase mit mindestens 12 Zeichen.
+2. Synchronisiere `.obsidian/plugins/media-capture/data.json`. Wähle nach dem Empfang auf den anderen Geräten **Dienste → Zugangsdaten entsperren** und gib dieselbe Passphrase ein.
+
+Das Plugin verschlüsselt Zugangsdaten mit AES-256-GCM. Der Schlüssel bleibt im lokalen Schlüsselspeicher. Die Passphrase wird nicht in synchronisierte Dateien geschrieben. Änderungen und Löschungen werden übernommen. Bewahre die Passphrase separat auf. Kann das Gerät den Schlüssel nicht speichern, entsperre das Plugin nach dem Neustart erneut.
+
+Alle Zugangsdaten werden verschlüsselt, auch für deaktivierte Funktionen. Lokale Werte haben bei der Aktivierung Vorrang und bleiben auf dem Gerät. Danach wird nur die verschlüsselte Kopie verwendet. Ältere Sicherungen können Klartext enthalten.
+
+Ist Douban oder WeRead eingerichtet, wähle auf dem zweiten Gerät **Anmeldung prüfen** für Douban oder **Key prüfen** für WeRead. Die Onlineprüfung importiert keine Sammlungen oder Markierungen. Bei Erfolg ist kein neuer QR-Scan nötig.
 
 ## Netzwerkanfragen & Datenschutz
 
-Anfragen werden nur gesendet, wenn du ausdrücklich eine Erfassung, Suche oder Synchronisierung startest oder eine Tagesnotiz-Quellenvorlage einfügst:
+Erfassung, Suche, Synchronisierung, QR-Anmeldung, Überprüfung und Tagesvorlagen können Anbieter kontaktieren. Die optionale Reparatur beim Start lädt Cover nach. Bei fehlgeschlagenem Download kann ein externes Douban-Cover beim Lesen geladen werden.
 
 - **DeepSeek** erhält den in deiner Vorlage definierten Prompt.
 - **Tencent IP-Standort**, **Amap-Wetter** und **`wttr.in`** erhalten die entsprechende Standortabfrage.

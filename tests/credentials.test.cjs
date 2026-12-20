@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const path = require('node:path');
 const {buildSync} = require('esbuild');
-const source = buildSync({stdin:{contents:"export {validateSettings} from './src/settings';",resolveDir:path.resolve(__dirname,'..'),loader:'ts'},bundle:true,format:'cjs',platform:'browser',external:['obsidian'],write:false}).outputFiles[0].text;
+const source = buildSync({stdin:{contents:"export {validateSettings} from './src/settings';export * from './src/credentials';",resolveDir:path.resolve(__dirname,'..'),loader:'ts'},bundle:true,format:'cjs',platform:'browser',external:['obsidian'],write:false}).outputFiles[0].text;
 const context = {module:{exports:{}},URL,URLSearchParams,require:()=>({getLanguage: () => 'zh', normalizePath:value=>value})};
 vm.runInNewContext(source,context);
 const {validateSettings} = context.module.exports;
@@ -42,4 +42,27 @@ test('Douban cookies round-trip without exposing the value in validation errors'
     assert.equal(validateSettings(JSON.parse(JSON.stringify(saved))).credentials[0].value, pair.value);
     assert.throws(() => validateSettings({credentials:[{...pair, value:pair.value + '\nX: y'}]}),
         error => !error.message.includes('synthetic-value'));
+});
+
+test('local credentials stay out of settings, migrate explicitly and roll back on failure',async()=>{
+    const {saveCredential,readCredential}=context.module.exports;
+    const vault=new Map();
+    const app={secretStorage:{getSecret:id=>vault.get(id)??null,setSecret:(id,value)=>vault.set(id,value)}};
+    const service={config:validateSettings({credentials:[{name:'tmdbToken',value:'old'}]}),
+        async updateSettings(fn){this.config=validateSettings({...this.config,...fn(this.config)});}};
+    const get=()=>readCredential(app,service.config,'tmdbToken');
+    assert.equal(get(),'old');
+    const save=service.updateSettings;
+    service.updateSettings=async()=>{throw Error('disk full');};
+    await assert.rejects(saveCredential(app,service,'tmdbToken','new'),/disk full/);
+    assert.equal(get(),'old');
+    service.updateSettings=save;
+    await saveCredential(app,service,'tmdbToken','new');
+    assert.equal(get(),'new');
+    assert.equal(service.config.credentials.length,0);
+    assert.equal(readCredential({secretStorage:{getSecret:()=>null}},service.config,'tmdbToken'),'');
+    await assert.rejects(saveCredential({},service,'tmdbToken','not-for-settings'));
+    assert.equal(service.config.credentials.length,0);
+    await saveCredential(app,service,'tmdbToken','');
+    assert.equal(get(),'');
 });

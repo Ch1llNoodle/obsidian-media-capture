@@ -1,6 +1,7 @@
 import { defaultModules, defaultDailySources, moduleDefinitions, dailySourceDefinitions } from './modules';
 import { t } from './i18n';
 import type { CaptureSettingsData } from './types';
+import { validateSealed } from './credential-sync';
 import { validateCredentials } from './credentials';
 import { record, isRecord } from './validation';
 import { defaultRules, validateRules } from './write-rules';
@@ -26,6 +27,7 @@ export const DEFAULT_SETTINGS: Readonly<CaptureSettingsData> = Object.freeze(rul
     dailyFolder: 'Daily',
     dailyProperty: 'media',
     credentials: [],
+    credentialSync: undefined,
     bookPath: 'Recommendations/Books.md',
     moviePath: 'Recommendations/Movies.md',
     teleplayPath: 'Recommendations/Series.md',
@@ -77,6 +79,10 @@ export function validateSettings(settings: unknown): CaptureSettingsData {
         }
     }
     if (supplied.credentials !== undefined) result.credentials = validateCredentials(supplied.credentials);
+    if (supplied.credentialSync !== undefined) {
+        if (result.credentials.length) throw new Error(t('凭证同步口令错误或密文损坏。'));
+        result.credentialSync = validateSealed(supplied.credentialSync);
+    }
     result.taskLogHeading = result.taskLogHeading.trim();
     if (!/^#{1,6}\s+\S[^\r\n]*$/.test(result.taskLogHeading)) throw new Error(t('请填写任务完成记录的 Markdown 标题。'));
     if (supplied.writeRules !== undefined) result.writeRules = validateRules(supplied.writeRules);

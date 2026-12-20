@@ -133,6 +133,8 @@ test('sample Douban sync preserves text outside its managed region, same-day ord
     await store.change({id:'26838164',path:null,syncCurrent:true},{type:'season',seriesId:67070,season:1,name:'S1',episodes:[{number:1,name:'E1'},{number:2,name:'E2'}]});
     f.input(root,'收藏类型').value='teleplay';
     await f.button(root,'同步豆瓣收藏').click();
+    assert(f.files.get(p).includes('^douban-25920195'), 'syncing TV preserves music');
+    assert(f.files.get(p).includes('^douban-26838164'));
     const seriesSaved=JSON.parse(f.files.get('Capture Sample/data/series.json'));
     assert.equal('26838164' in seriesSaved.current,false);
     assert.deepEqual(seriesSaved.days[day]['26838164'].seasons['67070:1'].watched,[1,2]);
@@ -464,4 +466,42 @@ test('sample reading syncs WeRead highlights non-destructively and deduplicates 
     assert(!f.files.has('Capture Sample/reading/Sample Feed.md'));
     await f.button(root, 'Sync WeRead highlights').click();
     assert.equal(f.files.get(notePath), afterFirst);
+    const legacy = afterFirst.replace(/^<!-- weread-(?:book|quote):.* -->\n+/gm,'');
+    f.files.set(notePath,legacy);
+    await f.button(root, 'Sync WeRead highlights').click();
+    assert.equal(f.files.get(notePath).split('A synthetic highlight line.').length,2);
+    assert(f.files.get(notePath).includes('<!-- weread-quote:'));
+    const adopted=f.files.get(notePath);
+    await f.button(root, 'Sync WeRead highlights').click();
+    assert.equal(f.files.get(notePath),adopted);
+});
+
+test('reading lists saved books and isolates same-title WeRead books and revised thoughts', async () => {
+    let thought='First thought';
+    const f=fixture(async options=>{
+        const request=JSON.parse(options.body);
+        const json=request.api_name==='/user/notebooks'
+            ? {books:['a','b'].map(bookId=>({book:{title:'Novel',bookId},noteCount:1}))}
+            : request.api_name==='/book/bookmarklist'
+                ? {updated:[{bookmarkId:'mark',range:'0-1',markText:'Text '+request.bookId}]}
+                : {reviews:[{review:{range:'0-1',content:thought}}]};
+        return {status:200,json};
+    });
+    const root=await f.view('reading');
+    f.input(root,'当前页').value='20';
+    await f.button(root,'保存阅读页码').click();
+    assert(all(root).some(node=>node.tag==='button' && node.text.includes('sample-book') && node.text.includes('20')));
+    const sync=()=>f.button(root,'同步微信读书划线').click();
+    await sync();
+    const first='Capture Sample/reading/Novel.md', second='Capture Sample/reading/Novel (b).md';
+    assert(f.files.get(first).includes('Text a'));
+    assert(!f.files.get(first).includes('Text b'));
+    assert(f.files.get(second).includes('Text b'));
+    f.files.set(first, f.files.get(first)+'\nHandwritten\n');
+    thought='Updated thought';
+    await sync();
+    const result=f.files.get(first);
+    assert(result.includes('Handwritten') && result.includes(thought));
+    await sync();
+    assert.equal(f.files.get(first),result);
 });
