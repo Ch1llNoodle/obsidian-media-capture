@@ -23,7 +23,7 @@ jobs:
 
             - name: Validate release metadata and build plugin
               run: |
-                  node scripts/verify-release.mjs --tag "$GITHUB_REF_NAME"
+                  node scripts/verify-release.mjs --tag "$GITHUB_REF_NAME" --notes-out "$RUNNER_TEMP/release-notes.md"
                   npm ci
                   npm run check
 
@@ -56,12 +56,12 @@ jobs:
                         --prerelease \
                         --latest=false \
                         --verify-tag \
-                        --generate-notes \
+                        --notes-file="$RUNNER_TEMP/release-notes.md" \
                         "${assets[@]}"
                   else
                       gh release create "$tag" \
                         --title="$tag" \
                         --verify-tag \
-                        --generate-notes \
+                        --notes-file="$RUNNER_TEMP/release-notes.md" \
                         "${assets[@]}"
                   fi

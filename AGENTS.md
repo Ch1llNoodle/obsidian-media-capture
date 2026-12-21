@@ -94,7 +94,9 @@ npm run build
 
 ## Versioning & releases
 
-- Bump `version` in `manifest.json` (SemVer) and update `versions.json` to map plugin version → minimum app version.
+- Keep functional changes in clear, descriptive commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`) before cutting a release — never lump unrelated code changes into a bare `Release x.y.z` commit.
+- Update `CHANGELOG.md` with a `## [x.y.z] - YYYY-MM-DD` section (`### Added` / `### Changed` / `### Fixed`) summarizing user-facing changes before bumping or tagging. `npm run check` verifies the matching changelog section exists, and the release workflow publishes it directly as the GitHub Release notes.
+- Bump `version` in `manifest.json`, `package.json`, and `package-lock.json` (SemVer), update `versions.json` to map plugin version → minimum app version, and write a release commit message that states the highlights (e.g. `release: 1.0.4 — <summary>`).
 - Create a GitHub release whose tag exactly matches `manifest.json`'s `version`. Do not use a leading `v`.
 - Attach `manifest.json`, `main.js`, and `styles.css` (if present) to the release as individual assets.
 - After the initial release, follow the process to add/update your plugin in the community catalog as required.

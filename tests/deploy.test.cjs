@@ -79,22 +79,28 @@ test('构建包仅暂存 manifest 与样式，不包含个人配置', async t =>
     await assert.rejects(readManifest(f.repo), /Invalid plugin manifest/);
 });
 
-test('发布元数据校验拦截版本不一致、缺失 versions 映射或带 v 前缀标签', async t => {
+test('发布元数据校验拦截版本不一致、缺失 versions 映射、缺少更新日志或带 v 前缀标签', async t => {
     const { verifyReleaseMetadata } = await import('../scripts/verify-release.mjs');
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'capture-release-check-'));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-    const write = (name, data) => fs.writeFileSync(path.join(root, name), JSON.stringify(data, null, 2));
-    write('manifest.json', { id: 'media-capture', name: 'Media Capture', version: '0.26.0', minAppVersion: '1.13.0', description: 'Capture media cleanly.', author: 'Ch1llNoodle', isDesktopOnly: false });
-    write('package.json', { name: 'media-capture', version: '0.26.0' });
-    write('versions.json', { '0.26.0': '1.13.0' });
+    const write = (name, data) => fs.writeFileSync(path.join(root, name), typeof data === 'string' ? data : JSON.stringify(data, null, 2));
+    write('manifest.json', { id: 'media-capture', name: 'Media Capture', version: '1.0.3', minAppVersion: '1.13.0', description: 'Capture media cleanly.', author: 'Ch1llNoodle', isDesktopOnly: false });
+    write('package.json', { name: 'media-capture', version: '1.0.3' });
+    write('versions.json', { '1.0.3': '1.13.0' });
+    write('CHANGELOG.md', '# Changelog\n\n## [1.0.3] - 2026-12-21\n\n### Fixed\n- Keep changelog notes synchronized.\n');
 
-    await verifyReleaseMetadata(root, { tag: '0.26.0' });
-    await assert.rejects(verifyReleaseMetadata(root, { tag: 'v0.26.0' }), /without a leading v/);
+    const verified = await verifyReleaseMetadata(root, { tag: '1.0.3' });
+    assert(verified.notes.includes('Keep changelog notes synchronized.'));
+    await assert.rejects(verifyReleaseMetadata(root, { tag: 'v1.0.3' }), /without a leading v/);
 
-    write('versions.json', { '0.25.0': '1.11.4' });
-    await assert.rejects(verifyReleaseMetadata(root), /versions\.json\[0\.26\.0\]/);
+    write('CHANGELOG.md', '# Changelog\n\n## [1.0.2] - 2026-12-21\n\n- Old entry.\n');
+    await assert.rejects(verifyReleaseMetadata(root), /CHANGELOG\.md is missing/);
 
-    write('versions.json', { '0.26.0': '1.13.0' });
-    write('package.json', { name: 'media-capture', version: '0.25.0' });
+    write('CHANGELOG.md', '# Changelog\n\n## [1.0.3] - 2026-12-21\n\n- Current entry.\n');
+    write('versions.json', { '1.0.2': '1.13.0' });
+    await assert.rejects(verifyReleaseMetadata(root), /versions\.json\[1\.0\.3\]/);
+
+    write('versions.json', { '1.0.3': '1.13.0' });
+    write('package.json', { name: 'media-capture', version: '1.0.2' });
     await assert.rejects(verifyReleaseMetadata(root), /package\.json version/);
 });
