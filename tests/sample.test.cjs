@@ -505,3 +505,19 @@ test('reading lists saved books and isolates same-title WeRead books and revised
     await sync();
     assert.equal(f.files.get(first),result);
 });
+
+test('daily templates keep network data on a single escaped line in every language',async()=>{
+    const f=fixture();
+    const value='Text\n### extra\n~~~sample\n`inline` [[link]] <tag>';
+    f.records.daily=()=>({
+        location:async()=>({city:value}),weather:async()=>({dayweather:value,nightweather:value}),
+        moon:async()=>null,greeting:async()=>value,poetry:async()=>({title:value,content:value}),
+    });
+    for(const lang of ['','zh-CN','fr','ja','de']){
+        const template=readDailyTemplate(lang,'templates/Daily.md');
+        const render=new AsyncFunction('app','tp','let tR="";'+template+';return tR;');
+        const text=await render(f.app,{file:{title:'2026-11-16'}});
+        assert(!text.includes('\n### extra') && !text.includes('~~~') && !text.includes('[[link]]') && !text.includes('`inline`'),lang);
+        assert(text.includes('&lt;tag&gt;') && text.includes('## Notes'),lang);
+    }
+});

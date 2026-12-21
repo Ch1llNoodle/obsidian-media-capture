@@ -1,17 +1,13 @@
-import { normalizePath, type App } from 'obsidian';
+import { vaultPath } from './vault-path';
+import { type App } from 'obsidian';
 import { ensureFolder } from './storage';
-
-export function recordPath(path: string): string {
-    if (!path || path.startsWith('/') || /[\\:]/.test(path) || [...path].some(char => char.charCodeAt(0) < 32) || path.split('/').some(part => !part || part === '.' || part === '..')) throw new Error('Invalid record path.');
-    return normalizePath(path);
-}
 
 /** Paths and schemas belong to the caller; serialization and conflict checks belong here. */
 export class RecordStore<T> {
     private static readonly queues = new WeakMap<App, Map<string, Promise<unknown>>>();
     readonly path: string;
     constructor(private readonly app: App, path: string, private readonly empty: () => T, private readonly validate: (value: unknown) => T, private readonly active: () => void = () => {}) {
-        this.path = recordPath(path);
+        this.path = vaultPath(path, '.json', app.vault.configDir);
     }
     private parse(text: string): T {
         try { const value: unknown = JSON.parse(text); return this.validate(value); }

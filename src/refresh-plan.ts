@@ -1,3 +1,4 @@
+import { isMediaId, mediaIdPattern } from './media-id';
 import { isMediaState } from './media-state';
 import { t } from './i18n';
 import type { CaptureService } from './service';
@@ -18,6 +19,7 @@ function capturedValues(podcast: CaptureService, id: string, source: string): No
     const episode = episodeUrl(saved.url);
     const show = text('show', saved.show);
     const title = text('title', saved.title);
+    if (!title.trim()) throw new Error(t("请填写标题。"));
     const state = text('state', saved.state);
     if (!isMediaState(state)) throw new Error(t("Invalid captured state for {0}.", id));
     const listened = text('listened', saved.listened);
@@ -82,7 +84,7 @@ export async function prepareNoteRefresh(podcast: CaptureService): Promise<NoteR
             const props = noteProperties(entry.original);
             if (typeof props.media_capture_id === 'string' && !podcast.isCatalog(path)) {
                 entry.id = props.media_capture_id;
-                if (!/^(douban-\d+|xiaoyuzhou-[a-f0-9]{24}|apple-\d+|youtube-[A-Za-z0-9_-]{11}|bilibili-(?:BV[A-Za-z0-9]{10}|av\d+)(?:-p\d+)?)$/.test(entry.id)) throw new Error(t("media_capture_id 缺失或无效，已跳过。"));
+                if (!isMediaId(entry.id)) throw new Error(t("media_capture_id 缺失或无效，已跳过。"));
                 if (typeof props.media_capture_rule !== 'string') throw new Error(t("Missing explicit media_capture_rule."));
                 const ruleId = props.media_capture_rule;
                 const rule = getRule(ruleId); entry.ruleId = ruleId;
@@ -113,7 +115,7 @@ export async function prepareNoteRefresh(podcast: CaptureService): Promise<NoteR
                 }
                 entry.replacement = lines.join('\n');
             } else {
-                for (const match of entry.original.matchAll(/<!-- media-entry:([a-z][a-z0-9-]*):(douban-\d+|xiaoyuzhou-[a-f0-9]{24}|apple-\d+|youtube-[A-Za-z0-9_-]{11}|bilibili-(?:BV[A-Za-z0-9]{10}|av\d+)(?:-p\d+)?):start -->/g)) {
+                for (const match of entry.original.matchAll(new RegExp('<!-- media-entry:([a-z][a-z0-9-]*):(' + mediaIdPattern + '):start -->', 'g'))) {
                     const ruleId = match[1] ?? '', id = match[2] ?? '';
                     const rule = getRule(ruleId), template = templates.get(ruleId) ?? '';
                     const block = entryBlock(entry.original, ruleId, id);

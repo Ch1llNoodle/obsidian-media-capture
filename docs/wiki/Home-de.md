@@ -1,6 +1,6 @@
 > [English](Home.md) · [简体中文](Home-zh-CN.md) · [Français](Home-fr.md) · [日本語](Home-ja.md) · **Deutsch**
 
-**Media Capture** speichert Freigabelinks von Podcasts und Videos als normale Markdown-Notizen in Obsidian.
+**Media Capture** erfasst Podcasts und Videos als normale Markdown-Notizen in Obsidian, mit optionalem Tracking für Lesen, Serien, Kurse, Orte, Lernen, erledigte Aufgaben und tägliche Notizen.
 
 > [!TIP]
 > Starte mit einem einzelnen Medieneintrag — für den grundlegenden Erfassungsablauf werden **weder API-Schlüssel noch KI-Dienste, Dataview oder Templater** benötigt.
@@ -8,7 +8,7 @@
 ## Schnellstart
 
 1. Installiere und aktiviere **Media Capture**.
-2. Öffne **Einstellungen → Media Capture → Funktionen** (über das Hilfe-Symbol neben dem Titel kannst du jederzeit die In-App-Hilfe öffnen).
+2. Öffne **Einstellungen → Media Capture** (über das Hilfe-Symbol neben dem Titel kannst du jederzeit die In-App-Hilfe öffnen).
 3. Führe **Medien erfassen** aus, füge einen Podcast-Episodenlink oder einen vollständigen Videolink ein, rufe die Metadaten ab und wähle **Speichern und öffnen**.
 
 Podcasts werden standardmäßig in `Podcasts.md` und Videos in `Videos.md` gespeichert. Die Vorschau zeigt den geplanten Pfad. Öffne die Datei nach dem Speichern, um das Ziel zu prüfen.

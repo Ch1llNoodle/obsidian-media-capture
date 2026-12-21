@@ -10,7 +10,7 @@ const guides: Record<ModuleId, { preparation: string; action: string; result: st
     study: { preparation: '需要配套的学习同步按钮。在服务连接中填写墨墨开放接口 Token。', action: '打开今天的日记，点击配套页面中的学习同步按钮。', result: '当天新学与复习词数写入页面指定的日记属性。' },
     exercise: { preparation: '需要配套的运动记录页面，由页面提供视频列表和肌群选项。', action: '在运动页面选择视频对应的肌群，再保存。', result: '选择保存到页面指定的数据文件，人体图和统计由笔记库展示。' },
     douban: { preparation: '在服务连接中使用二维码扫码登录豆瓣。', action: '在配套页面点击豆瓣同步按钮，等待收藏列表读取完成。', result: '粘贴豆瓣链接可单条导入作品或日记。' },
-    daily: { preparation: '需要调用 Capture 的日记模板。在功能设置中选择来源，再到服务连接填写对应凭证。', action: '使用配套模板创建一篇新日记。仅开启模块不会为已有日记补入信息。', result: '模板将定位、天气、月相、问候语和诗词写入日记；关闭或失败的来源使用模板默认内容。' },
+    daily: { preparation: '需要调用 Capture 的日记模板。在日记信息中选择来源，再到服务连接填写对应凭证。', action: '使用配套模板创建一篇新日记。仅开启模块不会为已有日记补入信息。', result: '模板将定位、天气、月相、问候语和诗词写入日记；关闭或失败的来源使用模板默认内容。' },
 };
 export function renderModuleHelp(container: HTMLElement, id: ModuleId, label = '怎么使用'): void {
     const details = container.createEl('details', { cls: 'media-module-help' });

@@ -3,7 +3,7 @@
 > **English** · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · [日本語](README.ja.md) · [Deutsch](README.de.md)  
 > [User Guide (Wiki)](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki) · [Sample Vault](sample/README.md) · [Releases](https://github.com/Ch1llNoodle/obsidian-media-capture/releases)
 
-Save podcasts from **Douban**, **Xiaoyuzhou**, and **Apple Podcasts**, and videos from **YouTube** and **Bilibili**, directly as Markdown in Obsidian. Choose between a shared log, individual notes, or a file per show/channel. Podcasts default to `Podcasts.md` and videos to `Videos.md`.
+Capture podcasts (**Douban**, **Xiaoyuzhou**, **Apple Podcasts**) and videos (**YouTube**, **Bilibili**) as Markdown notes in Obsidian, with optional tracking for reading, series, courses, places, study, completed tasks, and Daily notes. Choose between a shared log, individual notes, or a file per show/channel; podcasts default to `Podcasts.md` and videos to `Videos.md`.
 
 #### Installation
 
@@ -24,9 +24,9 @@ Media Capture 1.0.0 requires **Obsidian 1.13.0** or later.
 > [!TIP]
 > Core media capture needs **no service credentials**. Use an episode link for Apple Podcasts (with the `i` parameter) and expand Bilibili short links first. Enter a title manually if fetching fails; a missing cover does not prevent saving.
 
-Configure [saving layouts](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Save-layouts) under **Features → Feature settings**. Select the help icon beside the settings title anytime to open the in-app guide.
+Configure [saving layouts](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Save-layouts) under **Save destinations**. Select the help icon beside the settings title anytime to open the in-app guide.
 
-Search Obsidian settings for **Cover folder**, **Credential sync** or **Common presets** to open the corresponding page. If series tracking is off, searching for TMDB takes you to its feature toggle.
+Search Obsidian settings for **Cover folder**, **Credential sync** or **Common presets** to find the corresponding setting. If series tracking is off, searching for TMDB takes you to its feature toggle.
 
 #### Features & sample vault
 
@@ -51,12 +51,14 @@ Encrypted sync is available from 0.25.0. Use the same plugin version on all devi
 1. On the device with the most complete credentials, open **Services → Enable encrypted sync**. Set and confirm a unique passphrase of at least 12 characters.
 2. Sync `.obsidian/plugins/media-capture/data.json`. Once the file arrives, open **Services → Unlock credentials** on each other device and enter the same passphrase.
 
+After sync succeeds, separate local credentials are cleared. Back up any credentials unique to this device before unlocking. Sync includes disabled services. If the encrypted settings go missing, restore `data.json` from a synced device. Plaintext credentials in old settings are rejected.
+
 The plugin encrypts credentials with AES-256-GCM. Local secret storage remembers the unlock key. The passphrase stays out of synced files. Changes and removals sync too. Keep the passphrase separately.
 
 #### Data & network
 
 - **Local files & vault scope:** The plugin reads and writes only inside the current Obsidian vault and never accesses files outside the vault. `data.json` stores settings; `records.json` stores captured metadata and output indexes; API keys and tokens stay in Obsidian’s local secret storage by default (or AES-256-GCM encrypted in `data.json` if encrypted sync is enabled). Keep both files when syncing devices, and remove credentials before sharing configuration. Sample tracking data stays inside `Capture Sample`.
-- **Vault scanning & bulk edits:** Core media capture does not scan your vault. When optional **Task logging** is enabled, the plugin reads vault Markdown files via Obsidian’s cache to build a baseline of existing tasks. **Apply note template** scans matching captured notes before rewriting them; it previews changes first and saves a `.media-capture-backup` copy alongside rewritten files, and you should still back up your vault before bulk template updates.
+- **Vault scanning & bulk edits:** On a missing index, individual note capture checks the Markdown metadata cache for existing notes. Daily links only search the configured folder. When optional **Task logging** is enabled, the plugin reads vault Markdown files via Obsidian’s cache to build a baseline of existing tasks. **Apply note template** scans matching captured notes before rewriting them; it previews changes first and saves a `.media-capture-backup` copy alongside rewritten files, and you should still back up your vault before bulk template updates.
 - **Accounts & network requests:** Core media capture is free and requires no account or API key. Capture and cover repair contact media platforms, public directories, and image services. Optional search, sync, and Daily sources use your own third-party accounts or API keys and contact only their respective providers. DeepSeek receives the template’s prompt; Douban collection requests use a login cookie; optional WeRead highlight sync uses its API key. **The plugin contains no telemetry.** See the [User Guide](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki) for provider details and troubleshooting.
 - **Languages & platforms:** The UI follows Obsidian’s language (Simplified Chinese, English, French, Japanese, and German — `zh`, `en`, `fr`, `ja`, `de`). The plugin runs on desktop and mobile. Tests using Chromium and WebKit on Windows with a simulated Obsidian host covered capture and QR forms at widths from 320 to 1280 pixels and unlocking credentials across engines. Sign-in, file sync and playback still need device testing on Android, iOS and macOS.
 

@@ -1,8 +1,20 @@
 import { t } from './i18n';
-import { validateCredentials } from './credentials';
+import { serviceDefinitions } from './modules';
 import type { Credential } from './types';
 import { isRecord, parseJson } from './validation';
 import type { App } from 'obsidian';
+
+export function validateCredentials(value: unknown): Credential[] {
+    if (!Array.isArray(value) || value.length > serviceDefinitions.length) throw invalid();
+    const names = new Set<string>();
+    return value.map((entry: unknown) => {
+        if (!isRecord(entry) || typeof entry.name !== 'string' || typeof entry.value !== 'string'
+            || Object.keys(entry).length !== 2 || !serviceDefinitions.some(service => service.id === entry.name)
+            || names.has(entry.name) || /[\r\n]/.test(entry.value)) throw invalid();
+        names.add(entry.name);
+        return { name: entry.name, value: entry.value };
+    });
+}
 
 export interface SealedCredentials {
     version: 1;
@@ -11,7 +23,7 @@ export interface SealedCredentials {
     ciphertext: string;
 }
 
-const keyId = 'media-capture-sync-v1';
+export const keyId = 'media-capture-sync-v1';
 const invalid = () => new Error(t('凭证同步口令错误或密文损坏。'));
 
 function encode(bytes: Uint8Array): string {

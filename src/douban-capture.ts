@@ -1,3 +1,4 @@
+import { markdownText } from './markdown';
 import { requestUrl, type App, type TFile, type RequestUrlParam } from 'obsidian';
 import { checkPage, doubanCover, doubanRequest, loginError, screenType, validateDoubanLogin } from './douban-item';
 import { cacheCover } from './covers';
@@ -233,7 +234,7 @@ export async function collectDouban(app: App, options: DoubanSyncOptions, active
             options.onProgress?.(`整理封面 ${index + 1}/${entries.length}…`);
             const old = oldRows.get(row.id);
             if (old?.title) row.label = old.title;
-            else row.label = row.title.replace(/[\\[\]]/g, "\\$&");
+            else row.label = markdownText(row.title);
             if (old?.image && app.vault.getFileByPath(old.image)) { row.cover = old.image; continue; }
             row.cover = doubanCover(row.image);
             if (!row.cover) continue;

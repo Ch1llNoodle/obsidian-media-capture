@@ -1,12 +1,16 @@
+import { markdownText, wikiLabel } from './markdown';
+import { isMediaId, mediaIdPattern } from './media-id';
 import { t } from './i18n';
-import { vaultPath } from './settings';
+import { vaultPath } from './vault-path';
 import type { RecommendationItem, RecommendationKind, RecommendationSource, RecommendationWork } from './types';
-import { entryIdentity, markdownText } from './core';
+import { entryIdentity } from './core';
+
+const sourceAnchor = new RegExp('\\^(' + mediaIdPattern + ')\\s*$');
 
 export function episodeSource(line: string, path: string): RecommendationSource | null {
     if (!line.startsWith('- ')) return null;
     const item = entryIdentity(line);
-    const blockId = /\^((?:douban-\d+|xiaoyuzhou-[a-f0-9]{24}|apple-\d+|youtube-[A-Za-z0-9_-]{11}|bilibili-(?:BV[A-Za-z0-9]{10}|av\d+)(?:-p\d+)?))\s*$/.exec(line)?.[1];
+    const blockId = sourceAnchor.exec(line)?.[1];
     return item && blockId ? { path, blockId, title: item.title } : null;
 }
 
@@ -38,7 +42,7 @@ export function linkEpisodeWork(text: string, source: RecommendationSource, work
     const path = vaultPath(work.path, '.md').replace(/\.md$/i, '');
     if (['[', ']', '|', '#'].some(character => path.includes(character))) throw new Error(t("作品清单路径不支持块链接。"));
     const key = '[[' + path + '#^douban-' + recommendationUrl(work.url, work.kind).id + '|';
-    const link = key + work.title.replaceAll('[', ' ').replaceAll(']', ' ').replace(/[|\r\n]/g, ' ').replaceAll('<', '&lt;').replaceAll('>', '&gt;').trim() + ']]';
+    const link = key + wikiLabel(work.title) + ']]';
     return appendEpisodeAssociation(text, source, link, key, reason);
 }
 
@@ -106,10 +110,10 @@ export function recommendationUrl(input: string, preferred: RecommendationKind):
 
 function sourceLink(source: RecommendationSource): string {
     const path = vaultPath(source.path, '.md').replace(/\.md$/i, '');
-    if (['[', ']', '|', '#'].some(character => path.includes(character)) || !/^(?:douban-\d+|xiaoyuzhou-[a-f0-9]{24}|apple-\d+|youtube-[A-Za-z0-9_-]{11}|bilibili-(?:BV[A-Za-z0-9]{10}|av\d+)(?:-p\d+)?)$/.test(source.blockId)) {
+    if (['[', ']', '|', '#'].some(character => path.includes(character)) || !isMediaId(source.blockId)) {
         throw new Error(t("媒体来源路径或块标识无效。"));
     }
-    const label = source.title.replaceAll('[', ' ').replaceAll(']', ' ').replaceAll('|', ' ').replace(/[\r\n]/g, ' ').replaceAll('<', '&lt;').replaceAll('>', '&gt;').trim();
+    const label = wikiLabel(source.title);
     return `[[${path}#^${source.blockId}|${label}]]`;
 }
 
@@ -125,7 +129,7 @@ function attachSource(line: string, source: RecommendationSource, reason: string
     if (existing.includes(key)) return line;
     const note = reason.trim() ? `（${markdownText(reason)}）` : '';
     const markup = existing
-        ? existing.replace('<!-- media-sources:end -->', ` · ${link}${note} <!-- media-sources:end -->`)
+        ? existing.replace('<!-- media-sources:end -->', () => ` · ${link}${note} <!-- media-sources:end -->`)
         : `<!-- media-sources:start --> · 来自 ${link}${note} <!-- media-sources:end -->`;
     if (existing) return line.replace(existing, () => markup);
     const block = /\s+\^douban-\d+\s*$/.exec(line)?.[0] ?? '';

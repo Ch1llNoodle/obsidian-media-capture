@@ -1,9 +1,8 @@
-import { CredentialSession } from './credential-sync';
-import { readCredential, saveCredential } from './credentials';
-import { requireModule, serviceDefinitions } from './modules';
+import { CredentialStore } from './credentials';
+import { requireModule } from './modules';
 import { isMediaState } from './media-state';
 import { t } from './i18n';
-import { ruleTargets, validateSettings } from './settings';
+import { validateSettings } from './settings';
 import { Modal, Notice, type App, type Plugin, type TFile } from "obsidian";
 import { recordDate, entryIdentity, stateOf } from "./core";
 import { ensureFolder, isMarkdownFile } from "./storage";
@@ -20,7 +19,7 @@ import { CaptureDataStore } from './data-store';
 export class CaptureService {
     readonly notes = new EpisodeNotes(this);
     readonly appends = new AppendOutputs(this);
-    private session?: CredentialSession;
+    private readonly credentials: CredentialStore;
     private readonly store: CaptureDataStore;
     private snapshot?: Record<string, unknown>;
     readonly plugin: Plugin;
@@ -29,22 +28,33 @@ export class CaptureService {
     unloaded = false;
     queue: Promise<unknown> = Promise.resolve();
     dataQueue: Promise<void> = Promise.resolve();
-    constructor(plugin: Plugin, private readonly settingsChanged: () => void = () => {}) { this.plugin = plugin; this.app = plugin.app; this.store = new CaptureDataStore(plugin); }
-    get config(): Readonly<CaptureSettingsData> { return ruleTargets(this.settings); }
+    constructor(plugin: Plugin, private readonly settingsChanged: () => void = () => {}) {
+        this.plugin = plugin;
+        this.app = plugin.app;
+        this.store = new CaptureDataStore(plugin);
+        this.credentials = new CredentialStore(this.app, async credentialSync => {
+            const settings = validateSettings({ ...this.config, credentialSync });
+            if (this.unloaded) throw new Error(t("请重新启用 Media Capture。"));
+            await this.persist({ settings, schemaVersion: 3 });
+            this.settings = settings;
+        });
+    }
+    get config(): Readonly<CaptureSettingsData> { return this.settings; }
     async initialize(): Promise<void> {
         this.unloaded = false;
         this.queue = Promise.resolve();
         this.dataQueue = Promise.resolve();
         const data = record(await this.loadData());
         if (data.settings && data.schemaVersion !== 3) throw new Error(t("Unsupported saved data. Use schemaVersion 3 and records.json."));
-        this.settings = validateSettings(data.settings ?? {});
-        this.session = await CredentialSession.restore(this.app, this.settings.credentialSync);
+        this.settings = validateSettings(data.settings ?? {}, this.app.vault.configDir);
+        await this.credentials.restore(this.settings.credentialSync);
+        if (this.store.rejectedMetadata.size) new Notice(t("Invalid stored capture: {0}", [...this.store.rejectedMetadata.keys()].slice(0, 3).join(', ')));
         this.notes.initialize(data.noteIndex, data.noteMetadata);
         this.appends.initialize(data.outputEntries);
         this.snapshot = data;
-        if (!data.settings) await this.updateData({ settings: this.settings, schemaVersion: 3 });
+        if (!data.settings && !this.credentials.missing) await this.updateData({ settings: this.settings, schemaVersion: 3 });
     }
-    dispose(): void { this.unloaded = true; this.session = undefined; }
+    dispose(): void { this.unloaded = true; this.credentials.dispose(); }
     async loadData(): Promise<unknown> { return this.store.load(); }
     saveData(data: Record<string, unknown>, scope: 'settings' | 'records'): Promise<void> {
         return this.store.save(data, scope);
@@ -76,64 +86,36 @@ export class CaptureService {
     }
     reloadSettings(): Promise<void> {
         return this.enqueue(async () => {
-            const settings = await this.store.reloadSettings(Boolean(this.settings.credentialSync));
+            const settings = await this.store.reloadSettings(Boolean(this.settings.credentialSync) || this.credentialsMissing);
             if (!settings || this.unloaded) return;
-            const session = await CredentialSession.restore(this.app, settings.credentialSync, this.session);
+            await this.credentials.restore(settings.credentialSync);
             if (this.unloaded) return;
-            this.session = session;
             this.snapshot = { ...this.snapshot, settings, schemaVersion: 3 };
             this.settings = settings;
             this.settingsChanged();
         });
     }
-    get credentialsLocked(): boolean { return Boolean(this.settings.credentialSync && !this.session); }
+    get credentialsLocked(): boolean { return this.credentials.locked; }
+    get credentialsMissing(): boolean { return this.credentials.missing; }
     getCredential(name: string): string {
         if (this.unloaded) throw new Error(t("请重新启用 Media Capture。"));
-        if (!this.settings.credentialSync) return readCredential(this.app, this.settings, name);
-        if (!this.session) throw new Error(t('请在服务连接中解锁同步凭证。'));
-        return this.session.entries.find(entry => entry.name === name)?.value ?? '';
-    }
-    private async saveSession(session: CredentialSession, entries = session.entries): Promise<void> {
-        const next = await session.seal(entries);
-        const settings = validateSettings({ ...this.config, credentials: [], credentialSync: next.sealed });
-        if (this.unloaded) throw new Error(t("请重新启用 Media Capture。"));
-        await this.persist({ settings, schemaVersion: 3 });
-        this.settings = settings;
-        this.session = next.session;
+        return this.credentials.read(name);
     }
     async unlockCredentials(passphrase: string): Promise<boolean> {
         let remembered = false;
         const existing = this.settings.credentialSync;
         await this.enqueue(async () => {
             if (existing !== this.settings.credentialSync) throw new Error(t("设置已被其他操作修改，请重新加载插件。"));
-            const initial = new Map(this.settings.credentials.map(entry => [entry.name, entry.value]));
-            if (!existing) {
-                for (const { id } of serviceDefinitions) {
-                    const value = this.getCredential(id);
-                    if (value) initial.set(id, value);
-                }
-            }
-            const result = await CredentialSession.unlock(passphrase, existing, Array.from(initial, ([name, value]) => ({ name, value })));
-            if (this.unloaded) return;
-            if (!existing) await this.saveSession(result.session);
-            else this.session = result.session;
-            remembered = result.remember(this.app);
+            remembered = await this.credentials.unlock(passphrase, existing);
         });
         return remembered;
     }
     setCredential(name: string, value: string): Promise<void> {
-        if (this.unloaded) return Promise.reject(new Error(t('请重新启用 Media Capture。')));
-        if (!this.settings.credentialSync) return saveCredential(this.app, this, name, value);
-        return this.enqueue(async () => {
-            if (!this.session) throw new Error(t('请在服务连接中解锁同步凭证。'));
-            const entries = this.session.entries.filter(entry => entry.name !== name);
-            if (value) entries.push({ name, value });
-            await this.saveSession(this.session, entries);
-        });
+        return this.enqueue(() => this.credentials.set(name, value));
     }
     updateSettings(change: (current: Readonly<CaptureSettingsData>) => Partial<CaptureSettingsData>): Promise<void> {
         return this.enqueue(async () => {
-            const settings = validateSettings({ ...this.config, ...change(this.config) });
+            const settings = validateSettings({ ...this.config, ...change(this.config) }, this.app.vault.configDir);
             if (JSON.stringify(settings.credentialSync) !== JSON.stringify(this.settings.credentialSync)) {
                 throw new Error(t("设置已被其他操作修改，请重新加载插件。"));
             }

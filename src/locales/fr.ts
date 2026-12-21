@@ -1,6 +1,7 @@
 import type { en } from './en';
 
 export const fr: Record<keyof typeof en, string> = {
+    "同步成功后会清除本机单独保存的凭证。解锁前请备份此设备上的独有凭证。": "Après la synchronisation, les identifiants locaux sont effacés. Sauvegardez ceux propres à cet appareil avant le déverrouillage.",
     "同步豆瓣收藏，按链接导入单条作品或日记。": "Synchronisez vos collections Douban et importez une œuvre ou un article par lien.",
     "在服务连接中使用二维码扫码登录豆瓣。": "Connectez-vous à Douban par QR code dans Services.",
     "粘贴豆瓣链接可单条导入作品或日记。": "Collez un lien Douban pour importer une œuvre ou un article.",
@@ -48,7 +49,7 @@ export const fr: Record<keyof typeof en, string> = {
     "保存第一条记录": "Enregistrer un premier élément",
     "获取媒体信息需要联网；网页信息不完整时可手动填写标题。": "La récupération des informations nécessite une connexion. Saisissez le titre si la page est incomplète.",
     "记录会保存在哪里": "Où sont enregistrées les notes",
-    "还没有启用的保存方式。在“功能 → 功能设置”选择预设并应用。": "Aucune sortie active. Choisissez et appliquez un préréglage dans Fonctions → Réglages de la fonction.",
+    "还没有启用的保存方式。在“保存方式”选择预设并应用。": "Aucune sortie active. Choisissez et appliquez un préréglage dans Destinations.",
     "打开记录": "Ouvrir la note",
     "以上是当前设置。文件在首次保存时创建；含双花括号的路径会用节目名、标题等信息替换。": "Voici vos destinations actuelles. Les fichiers sont créés au premier enregistrement ; les variables entre doubles accolades sont remplacées par le nom de l’émission, le titre et les autres informations.",
     "日常怎么打开": "Comment ouvrir Capture",
@@ -57,7 +58,7 @@ export const fr: Record<keyof typeof en, string> = {
     "打开 sample 示例文件夹": "Ouvrir le dossier sample",
     "接下来可以做什么": "Que faire ensuite",
     "改变保存方式": "Changer le mode d’enregistrement",
-    "在“功能 → 功能设置”选择集中清单、每条一篇或按节目追加，再应用预设。": "Dans Fonctions → Réglages de la fonction, choisissez un journal, des notes individuelles ou un fichier par émission, puis appliquez le préréglage.",
+    "在“保存方式”选择集中清单、每条一篇或按节目追加，再应用预设。": "Dans Destinations, choisissez un journal, des notes individuelles ou un fichier par émission, puis appliquez le préréglage.",
     "先配置 Obsidian 的日记目录和模板，再开启“任务完成记录”。勾选普通 Markdown 任务后，在当天日记查看完成记录。": "Configurez les notes quotidiennes d’Obsidian, puis activez le journal des tâches terminées. Terminez une tâche Markdown et consultez la note du jour.",
     "使用阅读、剧集等追踪功能": "Utiliser les suivis de lecture et de séries",
     "这些模块需要笔记库提供配套的记录页面；开启开关或填写凭证不会自动生成页面。在本指南的“各功能用法”中查看操作入口和准备事项。": "Ces modules nécessitent des pages dans le coffre. Les activer ou saisir des identifiants ne crée pas de pages. Consultez le mode d’emploi des fonctions dans ce guide pour connaître les prérequis et les actions.",
@@ -86,7 +87,7 @@ export const fr: Record<keyof typeof en, string> = {
     "在运动页面选择视频对应的肌群，再保存。": "Choisissez les groupes musculaires d’une vidéo sur la page sportive, puis enregistrez.",
     "选择保存到页面指定的数据文件，人体图和统计由笔记库展示。": "Les choix sont enregistrés dans le fichier défini par la page. Le coffre fournit le schéma corporel et les statistiques.",
     "在配套页面点击豆瓣同步按钮，等待收藏列表读取完成。": "Utilisez le bouton Douban de la page associée et attendez le chargement de la collection.",
-    "需要调用 Capture 的日记模板。在功能设置中选择来源，再到服务连接填写对应凭证。": "Nécessite un modèle de note quotidienne qui utilise Capture. Choisissez les sources dans les réglages, puis saisissez leurs identifiants.",
+    "需要调用 Capture 的日记模板。在日记信息中选择来源，再到服务连接填写对应凭证。": "Nécessite un modèle de note quotidienne qui utilise Capture. Choisissez les sources dans les réglages, puis saisissez leurs identifiants.",
     "使用配套模板创建一篇新日记。仅开启模块不会为已有日记补入信息。": "Créez une nouvelle note quotidienne avec le modèle associé. Activer le module ne complète pas les notes existantes.",
     "模板将定位、天气、月相、问候语和诗词写入日记；关闭或失败的来源使用模板默认内容。": "Le modèle écrit localisation, météo, phase lunaire, message et poésie. Les sources désactivées ou en échec utilisent les valeurs du modèle.",
     "怎么使用": "Mode d’emploi",
@@ -326,7 +327,6 @@ export const fr: Record<keyof typeof en, string> = {
     "将凭证加密后随插件设置同步。每台设备使用同一口令解锁。": "Synchronisez les identifiants chiffrés avec les paramètres de l’extension. Utilisez la même phrase secrète sur chaque appareil.",
     "凭证已解锁。修改或清除凭证会随 data.json 同步到其他设备。": "Identifiants déverrouillés. Modifications et suppressions se synchronisent via data.json.",
     "未启用同步时，新凭证仅保存在本机。": "Sans synchronisation, les nouveaux identifiants restent sur cet appareil.",
-    "将此凭证移出 data.json": "Retirer ce secret de data.json",
     "应用预设会停用自定义规则，保留其配置和已有文件。": "Le préréglage désactive les règles personnalisées et conserve leurs paramètres et fichiers.",
     "应用预设": "Appliquer le préréglage",
     "将模板内容追加到目标文件": "Ajouter le contenu du modèle au fichier cible",

@@ -15,6 +15,7 @@ class SyncPassphraseModal extends Modal {
         this.contentEl.createEl('p', { text: setup
             ? t('加密所有已保存的凭证，包括已关闭功能的凭证。请保存好口令，其他设备首次解锁时需要它。')
             : t('请输入首次启用同步时设置的口令。') });
+        this.contentEl.createEl('p', { text: t('同步成功后会清除本机单独保存的凭证。解锁前请备份此设备上的独有凭证。') });
         const input = (label: string): HTMLInputElement => {
             let field!: HTMLInputElement;
             new Setting(this.contentEl).setName(label).addText(text => {
@@ -37,7 +38,8 @@ class SyncPassphraseModal extends Modal {
                 this.close();
                 this.refresh();
             } catch (error) {
-                button.setDisabled(false);
+                if (setup && this.service.config.credentialSync) { this.close(); this.refresh(); }
+                else button.setDisabled(false);
                 new Notice(errorMessage(error));
             }
         }));
@@ -53,6 +55,7 @@ export function credentialSettings(
     refresh: () => void,
 ): SettingDefinition[] {
     const { app } = service;
+    if (service.credentialsMissing) return [{ name: t('凭证同步'), desc: t('收到缺少加密凭证的设置，已跳过。请从已启用加密同步的设备恢复 data.json。') }];
     const synced = Boolean(service.config.credentialSync);
     const locked = service.credentialsLocked;
     const required = requiredServices(service.config);
@@ -73,12 +76,6 @@ export function credentialSettings(
     if (locked) return settings;
     if (!sources.length) return [...settings, { name: t('已启用的功能无需服务凭证。'), searchable: false }];
     if (!synced) settings.push({ name: t('未启用同步时，新凭证仅保存在本机。'), searchable: false });
-    let queue: Promise<void> = Promise.resolve();
-    const save = (name: string, value: string): Promise<void> => {
-        const work = queue.then(() => service.setCredential(name, value));
-        queue = work.catch(() => {});
-        return work;
-    };
     // Search registration must neither read secrets nor put their values in the index.
     for (const source of sources) {
         const aliases = source.id === 'doubanCookie' ? ['Douban', t('扫码登录'), t('校验登录状态'), t('退出登录')]
@@ -86,39 +83,27 @@ export function credentialSettings(
         settings.push({ name: t(source.name), desc: t(source.description), aliases, render: row => {
             row.settingEl.classList.add('media-settings-service');
             const current = (): string => service.getCredential(source.id);
-            const legacy = service.config.credentials.some(entry => entry.name === source.id && entry.value);
-            if (!synced && legacy) {
-                row.addButton(button => button.setButtonText(t('将此凭证移出 data.json')).onClick(async () => {
-                    button.setDisabled(true);
-                    try { await queue; await save(source.id, current()); refresh(); }
-                    catch (error) { button.setDisabled(false); new Notice(errorMessage(error)); }
-                }));
-            }
             if (source.id === 'doubanCookie') {
                 const loggedIn = Boolean(current());
                 row.setDesc(t(loggedIn ? '已登录豆瓣账号。用于同步收藏和导入链接。' : '使用豆瓣 App 扫码登录，用于同步收藏和导入链接。'));
                 row.addButton(button => button.setButtonText(t(loggedIn ? '重新登录' : '扫码登录')).setCta().onClick(() => {
                     new DoubanLoginModal(app, {
                         validate: cookie => validateDouban(cookie),
-                        save: async cookie => {
-                            await queue;
-                            await save('doubanCookie', cookie);
-                        },
+                        save: cookie => service.setCredential('doubanCookie', cookie),
                         onSuccess: refresh,
                     }).open();
                 }));
                 if (loggedIn) {
                     row.addButton(button => button.setButtonText(t('校验登录状态')).onClick(async () => {
                         button.setDisabled(true);
-                        try { await queue; await validateDouban(); new Notice(t('豆瓣登录有效。')); }
+                        try { await service.dataQueue; await validateDouban(); new Notice(t('豆瓣登录有效。')); }
                         catch (error) { new Notice(errorMessage(error)); }
                         finally { button.setDisabled(false); }
                     }));
                     row.addButton(button => button.setButtonText(t('退出登录')).onClick(async () => {
                         button.setDisabled(true);
                         try {
-                            await queue;
-                            await save('doubanCookie', '');
+                            await service.setCredential('doubanCookie', '');
                             new Notice(t('已退出豆瓣登录。'));
                             refresh();
                         } catch (error) {
@@ -137,10 +122,7 @@ export function credentialSettings(
                     button.onClick(() => {
                         new WereadLoginModal(app, {
                             validate: apiKey => validateWeread(apiKey),
-                            save: async apiKey => {
-                                await queue;
-                                await save('wereadApiKey', apiKey);
-                            },
+                            save: apiKey => service.setCredential('wereadApiKey', apiKey),
                             onSuccess: refresh,
                         }).open();
                     });
@@ -148,7 +130,7 @@ export function credentialSettings(
                 if (hasKey) {
                     row.addButton(button => button.setButtonText(t('校验 Key')).onClick(async () => {
                         button.setDisabled(true);
-                        try { await queue; await validateWeread(); new Notice(t('微信读书 API Key 有效。')); }
+                        try { await service.dataQueue; await validateWeread(); new Notice(t('微信读书 API Key 有效。')); }
                         catch (error) { new Notice(errorMessage(error)); }
                         finally { button.setDisabled(false); }
                     }));
@@ -161,8 +143,8 @@ export function credentialSettings(
                 component.inputEl.setAttribute('aria-label', t(source.name) + ' · ' + t('凭证值'));
                 component.inputEl.addEventListener('change', () => {
                     const value = component.getValue();
-                    void save(source.id, value).then(() => {
-                        if (source.id === 'wereadApiKey' || legacy) refresh();
+                    void service.setCredential(source.id, value).then(() => {
+                        if (source.id === 'wereadApiKey') refresh();
                     }).catch(error => { component.setValue(service.credentialsLocked ? '' : current()); new Notice(errorMessage(error)); });
                 });
                 row.addExtraButton(button => button.setIcon('eye').setTooltip(t('显示凭证')).onClick(() => {

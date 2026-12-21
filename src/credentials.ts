@@ -1,51 +1,86 @@
 import type { App } from 'obsidian';
-import { t } from './i18n';
+import { CredentialSession, keyId, validateCredentials, type SealedCredentials } from './credential-sync';
 import { serviceDefinitions } from './modules';
-import type { Credential, SettingsAccess } from './types';
-import { isRecord } from './validation';
+import { t } from './i18n';
 
-export function validateCredentials(value: unknown): Credential[] {
-    if (!Array.isArray(value) || value.length > 100) throw new Error(t("自定义凭证需要是最多 100 项的列表。"));
-    const names = new Set<string>();
-    return value.map((entry: unknown) => {
-        if (!isRecord(entry) || typeof entry.name !== 'string' || typeof entry.value !== 'string'
-            || Object.keys(entry).some(key => !['name', 'value'].includes(key))) throw new Error(t("凭证必须包含字段名和文本值。"));
-        const name = entry.name.trim();
-        if (!name || name.length > 80 || Array.from(name).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) throw new Error(t("字段名需要 1–80 个字符，不能包含控制字符。"));
-        if (names.has(name)) throw new Error(t("凭证字段名不能重复。"));
-        if (name === 'doubanCookie' && /[\r\n]/.test(entry.value)) throw new Error(t('豆瓣登录凭证格式无效，请重新扫码登录。'));
-        names.add(name);
-        return { name, value: entry.value };
-    });
-}
+const localId = (name: string) => 'media-capture-' + name.toLowerCase();
+const syncedId = 'media-capture-sync-enabled';
 
-function localId(name: string): string | undefined {
-    return serviceDefinitions.some(source => source.id === name) ? 'media-capture-' + name.toLowerCase() : undefined;
-}
+/** All changes run on the settings queue. Publish the session only after the encrypted write succeeds. */
+export class CredentialStore {
+    private session?: CredentialSession;
+    private encrypted = false;
+    private disposed = false;
+    missing = false;
 
-export function readCredential(app: App, settings: SettingsAccess['config'], name: string): string {
-    const id = localId(name);
-    const local = id && app.secretStorage.getSecret(id);
-    return local || settings.credentials.find(entry => entry.name === name)?.value || '';
-}
+    constructor(private readonly app: App, private readonly persist: (box: SealedCredentials) => Promise<void>) {}
 
-/** Only an explicit credential edit migrates a legacy value. Never write a secret into synced settings on a local-store failure. */
-export async function saveCredential(app: App, service: SettingsAccess, name: string, value: string): Promise<void> {
-    validateCredentials([{ name, value }]);
-    const id = localId(name);
-    if (!id) throw new Error(t('本机凭证保存失败。'));
-    const storage = app.secretStorage;
-    const previous = storage.getSecret(id) ?? '';
-    storage.setSecret(id, value);
-    try {
-        if ((storage.getSecret(id) ?? '') !== value) throw new Error(t('本机凭证保存失败。'));
-        if (service.config.credentials.some(entry => entry.name === name)) {
-            await service.updateSettings(current => ({
-                credentials: current.credentials.filter(entry => entry.name !== name),
-            }));
+    get locked(): boolean { return this.missing || (this.encrypted && !this.session); }
+    dispose(): void { this.disposed = true; this.session = undefined; }
+
+    async restore(box?: SealedCredentials): Promise<void> {
+        this.disposed = false;
+        const storage = this.app.secretStorage;
+        this.missing = !box && Boolean(storage?.getSecret(syncedId) || storage?.getSecret(keyId));
+        this.encrypted = !!box;
+        const restored = await CredentialSession.restore(this.app, box, this.session);
+        if (this.disposed) return;
+        this.session = restored;
+    }
+
+    private retireLocal(): void {
+        const storage = this.app.secretStorage;
+        if (!storage) return;
+        if (!storage.getSecret(syncedId)) {
+            storage.setSecret(syncedId, '1');
+            if (storage.getSecret(syncedId) !== '1') throw new Error(t('本机凭证保存失败。'));
         }
-    } catch (error) {
-        if (storage.getSecret(id) === value) storage.setSecret(id, previous);
-        throw error;
+        for (const { id } of serviceDefinitions) {
+            if (storage.getSecret(localId(id))) this.writeLocal(id, '');
+        }
+    }
+
+    private writeLocal(name: string, value: string): void {
+        const storage = this.app.secretStorage;
+        const id = localId(name);
+        storage.setSecret(id, value);
+        if ((storage.getSecret(id) ?? '') !== value) throw new Error(t('本机凭证保存失败。'));
+    }
+
+    private check(): void {
+        if (this.missing) throw new Error(t('收到缺少加密凭证的设置，已跳过。请从已启用加密同步的设备恢复 data.json。'));
+        if (this.locked) throw new Error(t('请在服务连接中解锁同步凭证。'));
+    }
+
+    read(name: string): string {
+        this.check();
+        if (!serviceDefinitions.some(service => service.id === name)) return '';
+        if (this.session) return this.session.entries.find(entry => entry.name === name)?.value ?? '';
+        return this.app.secretStorage.getSecret(localId(name)) ?? '';
+    }
+
+    async unlock(passphrase: string, box?: SealedCredentials): Promise<boolean> {
+        if (this.missing) this.check();
+        const initial = box ? [] : serviceDefinitions.map(({ id: name }) => ({ name, value: this.read(name) })).filter(entry => entry.value);
+        const result = await CredentialSession.unlock(passphrase, box, initial);
+        if (!box) await this.persist((await result.session.seal()).sealed);
+        if (this.disposed) throw new Error(t("请重新启用 Media Capture。"));
+        this.encrypted = true;
+        // A failed cleanup leaves the encrypted copy locked and allows a safe retry.
+        this.session = undefined;
+        this.retireLocal();
+        this.session = result.session;
+        return result.remember(this.app);
+    }
+
+    async set(name: string, value: string): Promise<void> {
+        this.check();
+        validateCredentials([{ name, value }]);
+        if (!this.session) return this.writeLocal(name, value);
+        const entries = this.session.entries.filter(entry => entry.name !== name);
+        if (value) entries.push({ name, value });
+        const next = await this.session.seal(entries);
+        await this.persist(next.sealed);
+        if (!this.disposed) this.session = next.session;
     }
 }

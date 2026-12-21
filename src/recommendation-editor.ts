@@ -1,3 +1,4 @@
+import { mediaIdPattern } from './media-id';
 import { t } from './i18n';
 import { editorInfoField, editorLivePreviewField, Notice } from 'obsidian';
 import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate, WidgetType } from '@codemirror/view';
@@ -10,6 +11,9 @@ import { openEpisodeNote } from './note-ui';
 import { mediaValues } from './media';
 import { entryIdentity } from './core';
 import { errorMessage } from './validation';
+
+const catalogMetadata = new RegExp(String.raw`\s*<!--\s*(?:(?:media-state|media-date):[^>]*|media-work|media-note)\s*-->|\s+\^${mediaIdPattern}\s*$`, 'g');
+const entryMetadata = new RegExp(String.raw`<!-- media-entry:[a-z][a-z0-9-]*:${mediaIdPattern}:(?:start|end) -->|^\^${mediaIdPattern}-[a-z][a-z0-9-]*\s*$`, 'g');
 
 class EpisodeAction extends WidgetType {
     private readonly label: string;
@@ -69,8 +73,7 @@ export function recommendationEditor(service: RecommendationService): ViewPlugin
                         }
                     }
                     if (livePreview && (!catalog || source || /^ {2}- .*<!-- media-work -->\s*$/.test(line.text))) {
-                        const metadata = catalog ? /\s*<!--\s*(?:(?:media-state|media-date):[^>]*|media-work|media-note)\s*-->|\s+\^(?:douban-\d+|xiaoyuzhou-[a-f0-9]{24}|apple-\d+|youtube-[A-Za-z0-9_-]{11}|bilibili-(?:BV[A-Za-z0-9]{10}|av\d+)(?:-p\d+)?)\s*$/g
-                            : /<!-- media-entry:[a-z][a-z0-9-]*:(?:douban-\d+|xiaoyuzhou-[a-f0-9]{24}|apple-\d+|youtube-[A-Za-z0-9_-]{11}|bilibili-(?:BV[A-Za-z0-9]{10}|av\d+)(?:-p\d+)?):(?:start|end) -->|^\^(?:douban-\d+|xiaoyuzhou-[a-f0-9]{24}|apple-\d+|youtube-[A-Za-z0-9_-]{11}|bilibili-(?:BV[A-Za-z0-9]{10}|av\d+)(?:-p\d+)?)-[a-z][a-z0-9-]*\s*$/g;
+                        const metadata = catalog ? catalogMetadata : entryMetadata;
                         for (const match of line.text.matchAll(metadata)) {
                             ranges.push(Decoration.replace({}).range(line.from + match.index, line.from + match.index + match[0].length));
                         }

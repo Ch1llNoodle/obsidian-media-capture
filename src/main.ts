@@ -22,17 +22,12 @@ export default class MediaCapture extends Plugin {
         return this.service.config;
     }
 
-    getCredential(name: string): string {
-        void this.activeSettings;
-        return this.service.getCredential(name);
-    }
-
     override async onload(): Promise<void> {
         this.service = new CaptureService(this, () => this.taskLog?.configure());
         await this.service.initialize();
         this.records = new CaptureRecords(
             this.app,
-            name => this.getCredential(name),
+            name => this.service.getCredential(name),
             () => { void this.activeSettings; },
             () => this.activeSettings,
             id => this.service.notes.values(id),

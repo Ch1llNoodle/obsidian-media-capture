@@ -1,6 +1,7 @@
+import { vaultPath } from './vault-path';
 import { t } from './i18n';
 import type { CapturePreset, CaptureSettingsData, WriteRule } from './types';
-import { episodeNotePath, noteValues, DEFAULT_NOTE_TEMPLATE, renderTemplateBody, relativeNotePath, validateNoteTemplate } from './note-format';
+import { episodeNotePath, noteValues, DEFAULT_NOTE_TEMPLATE, renderTemplateBody, validateNoteTemplate } from './note-format';
 import { isRecord } from './validation';
 import { isMarkdownFile } from './storage';
 import type { CaptureService } from './service';
@@ -41,13 +42,12 @@ export function validateRules(value: unknown): WriteRule[] {
         if (typeof input.coverWidth !== 'number' || !Number.isInteger(input.coverWidth) || input.coverWidth < 16 || input.coverWidth > 600) throw new Error(t("规则 {0} 的封面宽度须为 16～600 的整数。", id));
         const rule: WriteRule = { id, name, mode, enabled: input.enabled, coverWidth: input.coverWidth, folder: String(input.folder),
             pathTemplate: String(input.pathTemplate), heading: String(input.heading).trim(), templateFile: String(input.templateFile), template: String(input.template) };
-        rule.folder = relativeNotePath(rule.folder, true);
+        rule.folder = rule.folder ? vaultPath(rule.folder) : '';
         rule.pathTemplate = rule.pathTemplate.trim().replace(/\\/g, '/');
-        relativeNotePath(rule.pathTemplate.replace(/\{\{[^{}]+\}\}/g, 'variable'));
+        vaultPath(rule.pathTemplate.replace(/\{\{[^{}]+\}\}/g, 'variable'));
         validateNoteTemplate(rule.pathTemplate, true);
         if (!rule.pathTemplate.toLowerCase().endsWith('.md')) throw new Error(t("规则 {0} 的目标路径必须以 .md 结尾。", name));
-        rule.templateFile = relativeNotePath(rule.templateFile, true);
-        if (rule.templateFile && !rule.templateFile.toLowerCase().endsWith('.md')) throw new Error(t("规则 {0} 的模板必须为 Markdown 文件。", name));
+        rule.templateFile = rule.templateFile ? vaultPath(rule.templateFile, '.md') : '';
         if (!rule.template.trim() || /[\r\n#]/.test(rule.heading)) throw new Error(t("规则 {0} 的模板或目标标题无效。", name));
         validateNoteTemplate(rule.template);
         if (mode === 'append' && /^(?:\uFEFF)?---\r?\n/.test(rule.template)) throw new Error(t("追加规则 {0} 的模板应为正文，不能包含文件属性。", name));

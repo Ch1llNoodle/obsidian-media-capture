@@ -1,20 +1,21 @@
 import { t } from './i18n';
-import { Notice, type App, type SettingDefinition, type SettingDefinitionItem, type SettingGroupItem } from 'obsidian';
+import { Notice, type App, type SettingDefinition, type SettingGroupItem } from 'obsidian';
 import type { CapturePreset, SettingsAccess, WriteRule } from './types';
+import { vaultPath } from './vault-path';
 import { presetRules } from './write-rules';
 import { NoteTemplatePicker } from './note-ui';
 import { errorMessage } from './validation';
 
 const builtin = new Set(['catalog', 'notes', 'show']);
 
-export function ruleSettings(service: SettingsAccess & { readonly app: App }, refresh: () => void): SettingDefinitionItem[] {
+export function ruleSettings(service: SettingsAccess & { readonly app: App }, refresh: () => void) {
     const rules = service.config.writeRules;
     const mutate = (update: (current: WriteRule[]) => WriteRule[]): Promise<void> =>
         service.updateSettings(current => ({ writeRules: update(current.writeRules) }));
     const run = (work: Promise<void>, redraw = false): void => {
         void work.then(() => { if (redraw) refresh(); }).catch((error: unknown) => { new Notice(errorMessage(error)); refresh(); });
     };
-    const items: SettingGroupItem[] = [{
+    const quick: SettingGroupItem[] = [{
         name: t('常用预设'), desc: t('应用预设会停用自定义规则，保留其配置和已有文件。'),
         aliases: [t('应用预设'), t('保存方式'), t('集中清单'), t('每条一篇'), t('清单与独立笔记'), t('按节目／频道追加')],
         render: row => {
@@ -38,6 +39,24 @@ export function ruleSettings(service: SettingsAccess & { readonly app: App }, re
             }));
         },
     }];
+    if (rules.some(rule => rule.id === 'catalog')) quick.push({
+        name: t('播客清单'),
+        render: row => {
+            row.addText(component => {
+                component.setValue(service.config.catalogPath).setPlaceholder('Podcasts.md');
+                component.inputEl.addEventListener('change', () => {
+                    const path = component.getValue().trim().replace(/\\/g, '/');
+                    try { vaultPath(path, '.md', service.app.vault.configDir); }
+                    catch (error) { component.setValue(service.config.catalogPath); new Notice(errorMessage(error)); return; }
+                    const slash = path.lastIndexOf('/');
+                    const folder = slash > 0 ? path.slice(0, slash) : '';
+                    const pathTemplate = slash > 0 ? path.slice(slash + 1) : path;
+                    run(mutate(current => current.map(rule => rule.id === 'catalog' ? { ...rule, folder, pathTemplate } : rule)));
+                });
+            });
+        },
+    });
+    const items: SettingGroupItem[] = [];
     for (const [index, rule] of rules.entries()) {
         const change = (patch: Partial<WriteRule>): Promise<void> =>
             mutate(current => current.map(value => value.id === rule.id ? { ...value, ...patch } : value));
@@ -105,5 +124,5 @@ export function ruleSettings(service: SettingsAccess & { readonly app: App }, re
             }));
         },
     });
-    return [{ type: 'group', heading: t('保存方式'), items }];
+    return { quick, rules: items };
 }

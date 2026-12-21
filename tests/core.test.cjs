@@ -14,7 +14,7 @@ import * as settings from './src/settings';
 import * as artwork from "./src/artwork";
 import { captureCover } from "./src/capture-context";
 class TestService extends CaptureService {
-    constructor() { super({loadData: async () => null, saveData: async () => {}}); }
+    constructor() { super({app:{secretStorage:{getSecret:()=>null}}, loadData: async () => null, saveData: async () => {}}); }
     saved = null;
     async loadData() { return this.saved; }
     async saveData(value) { this.saved = value; }
@@ -51,7 +51,8 @@ function appFixture(source, dates = ["2026-11-03", "2026-11-04"]) {
     const app = {
         vault: {
             getAbstractFileByPath: path => files.get(path),
-            getMarkdownFiles: () => [...files.values()].filter(file => file.extension === "md"),
+            getFolderByPath: path => ({children:[...files.values()].filter(file=>file.path.startsWith(path+'/'))}),
+        getMarkdownFiles: () => [...files.values()].filter(file => file.extension === "md"),
             read: async file => contents.get(file.path),
             process: async (file, change) => contents.set(file.path, change(contents.get(file.path))),
             createFolder: async path => files.set(path, { path }),
@@ -162,7 +163,7 @@ test("插入与更新只影响对应作品行，保留摘抄及原记录日期",
 test("并发重复保存去重，封面失败仍保存，日记保留其他属性", async () => {
     const Plugin = load();
     const fixture = appFixture(base);
-    const plugin = new Plugin(); plugin.settings = { ...Plugin._internals.FIXTURE_SETTINGS }; plugin.app = fixture.app;
+    const plugin = new Plugin(); plugin.settings = Plugin._internals.validateSettings(Plugin._internals.FIXTURE_SETTINGS); plugin.app = fixture.app;
     plugin.queue = Promise.resolve();
     const results = await Promise.all([plugin.capture(item), plugin.capture(item)]);
     assert.equal((fixture.contents.get("追踪/播客.md").match(/\^douban-509937/g) || []).length, 1);
@@ -176,7 +177,7 @@ test("并发重复保存去重，封面失败仍保存，日记保留其他属�
 test("本地封面只保存经过校验的图片，既有封面复用", async () => {
     let requests = 0;
     const Plugin = load(async () => { requests++; return { status: 200, arrayBuffer: Uint8Array.from([255, 216, 255, 217]).buffer }; });
-    const fixture = appFixture(base); const plugin = new Plugin(); plugin.settings = { ...Plugin._internals.FIXTURE_SETTINGS }; plugin.app = fixture.app; plugin.queue = Promise.resolve();
+    const fixture = appFixture(base); const plugin = new Plugin(); plugin.settings = Plugin._internals.validateSettings(Plugin._internals.FIXTURE_SETTINGS); plugin.app = fixture.app; plugin.queue = Promise.resolve();
     await plugin.capture(item);
     assert(fixture.files.has("追踪/image/无人知晓.jpg"));
     await plugin.capture(item);
@@ -186,7 +187,7 @@ test("本地封面只保存经过校验的图片，既有封面复用", async ()
 test("重听写入新日期日记，保留首次收听日；没有目标日记时停止", async () => {
     const Plugin = load(); const row = Plugin._internals.entryLine(item, "追踪/image/cover.jpg");
     const fixture = appFixture(base.replace("#### Entries", "#### Entries\n\n" + row));
-    const plugin = new Plugin(); plugin.settings = { ...Plugin._internals.FIXTURE_SETTINGS }; plugin.app = fixture.app; plugin.queue = Promise.resolve();
+    const plugin = new Plugin(); plugin.settings = Plugin._internals.validateSettings(Plugin._internals.FIXTURE_SETTINGS); plugin.app = fixture.app; plugin.queue = Promise.resolve();
     await plugin.capture({ ...item, date: "2026-11-04" });
     assert(fixture.contents.get("追踪/播客.md").includes("- 2026-11-03"));
     assert.equal(fixture.frontmatter.get("daily/2026/2026-11/2026-11-04.md").播客.length, 1);
@@ -194,7 +195,7 @@ test("重听写入新日期日记，保留首次收听日；没有目标日记�
 });
 
 test("在听与想听记录不写入完成日期或日记属性", async () => {
-    const Plugin = load(); const fixture = appFixture(base); const plugin = new Plugin(); plugin.settings = { ...Plugin._internals.FIXTURE_SETTINGS }; plugin.app = fixture.app; plugin.queue = Promise.resolve();
+    const Plugin = load(); const fixture = appFixture(base); const plugin = new Plugin(); plugin.settings = Plugin._internals.validateSettings(Plugin._internals.FIXTURE_SETTINGS); plugin.app = fixture.app; plugin.queue = Promise.resolve();
     await plugin.capture({ ...item, state: "wishlist", cover: "" });
     assert(!fixture.contents.get("追踪/播客.md").includes("2026-11-03"));
     assert.equal(fixture.frontmatter.get("daily/2026/2026-11/2026-11-03.md").播客.length, 0);
@@ -245,7 +246,7 @@ test("Apple JSON-LD 和标题回退解析节目及单集，封面允许 Apple CD
 test("跨平台相同节目和单集复用旧行、旧封面与日记块链接", async () => {
     const Plugin = load(); const row = Plugin._internals.entryLine(item, "追踪/image/original.jpg");
     const fixture = appFixture(base.replace("#### Entries", "#### Entries\n\n" + row));
-    const plugin = new Plugin(); plugin.settings = { ...Plugin._internals.FIXTURE_SETTINGS }; plugin.app = fixture.app; plugin.queue = Promise.resolve();
+    const plugin = new Plugin(); plugin.settings = Plugin._internals.validateSettings(Plugin._internals.FIXTURE_SETTINGS); plugin.app = fixture.app; plugin.queue = Promise.resolve();
     await plugin.capture({ ...item, url: appleUrl });
     const text = fixture.contents.get("追踪/播客.md");
     assert.equal((text.match(/^- /gm) || []).length, 1);
@@ -268,7 +269,7 @@ test("跨平台在听转为听过仍保留原始标识，防止历史日记断�
 test("三平台自动获取使用公开网页或目录，无需账号信息", async () => {
     const calls = [];
     const Plugin = load(async options => { calls.push(options); return { status: 200, text: options.url.startsWith("https://itunes.apple.com/") ? JSON.stringify(appleLookup()) : '<meta property="og:title" content="单集名称">' }; });
-    const plugin = new Plugin(); plugin.settings = { ...Plugin._internals.FIXTURE_SETTINGS };
+    const plugin = new Plugin(); plugin.settings = Plugin._internals.validateSettings(Plugin._internals.FIXTURE_SETTINGS);
     for (const url of [item.url, xyzUrl, appleUrl]) await plugin.fetchMetadata(url);
     assert.equal(calls.length, 3);
     assert.equal(new URL(calls[2].url).searchParams.get("id"), "1000785771591");
@@ -319,7 +320,7 @@ test("已听过记录重新添加也能补全封面，失败后仍可再试", as
     });
     const row = Plugin._internals.entryLine(item, "");
     const fixture = appFixture(base.replace("#### Entries", "#### Entries\n\n" + row));
-    const plugin = new Plugin(); plugin.settings = { ...Plugin._internals.FIXTURE_SETTINGS }; plugin.app = fixture.app; plugin.queue = Promise.resolve();
+    const plugin = new Plugin(); plugin.settings = Plugin._internals.validateSettings(Plugin._internals.FIXTURE_SETTINGS); plugin.app = fixture.app; plugin.queue = Promise.resolve();
     assert.equal((await plugin.capture(item)).hasCover, false);
     offline = false;
     assert.equal((await plugin.capture(item)).hasCover, true);
@@ -333,7 +334,7 @@ test("补图报告保存真实失败阶段，不再只有零个封面的提示",
             : { status: imageStatus, arrayBuffer: Uint8Array.from([255, 216, 255, 217]).buffer });
         const row = Plugin._internals.entryLine(item, "");
         const fixture = appFixture(base.replace("#### Entries", "#### Entries\n\n" + row));
-        const plugin = new Plugin(); plugin.settings = { ...Plugin._internals.FIXTURE_SETTINGS }; plugin.app = fixture.app; plugin.queue = Promise.resolve();
+        const plugin = new Plugin(); plugin.settings = Plugin._internals.validateSettings(Plugin._internals.FIXTURE_SETTINGS); plugin.app = fixture.app; plugin.queue = Promise.resolve();
         let saved;
         plugin.loadData = async () => ({ retainedSetting: true });
         plugin.saveData = async value => { saved = value; };
@@ -354,14 +355,14 @@ test("小宇宙图片使用无自定义 Referer 的标准请求，已完成条�
     });
     const xyz = { ...item, ...Plugin._internals.episodeUrl(xyzUrl), cover: "" };
     const fixture = appFixture(base.replace("#### Entries", "#### Entries\n\n" + Plugin._internals.entryLine(xyz, "")));
-    const plugin = new Plugin(); plugin.settings = { ...Plugin._internals.FIXTURE_SETTINGS }; plugin.app = fixture.app; plugin.queue = Promise.resolve();
+    const plugin = new Plugin(); plugin.settings = Plugin._internals.validateSettings(Plugin._internals.FIXTURE_SETTINGS); plugin.app = fixture.app; plugin.queue = Promise.resolve();
     assert.equal((await plugin.capture(xyz)).hasCover, true);
     assert(fixture.contents.get("追踪/播客.md").includes("![|24]"));
 });
 
 test("全新配置只写普通 Markdown，不访问日记、不要求 Dataview", async () => {
     const Plugin = load(); const fixture = appFixture(base);
-    const plugin = new Plugin(); plugin.settings = { ...Plugin._internals.DEFAULT_SETTINGS, downloadCovers: false };
+    const plugin = new Plugin(); plugin.settings = Plugin._internals.validateSettings({ downloadCovers: false });
     plugin.app = fixture.app; plugin.queue = Promise.resolve();
     fixture.app.vault.getMarkdownFiles = () => { throw new Error("不应扫描日记"); };
     await plugin.capture(item);
@@ -451,7 +452,7 @@ test("异常的第三方 JSON 结构回退到公开元信息", () => {
 test("非 Error 异常保留原因，封面失败仍保存记录", async () => {
     const Plugin = load(async () => { throw "network unavailable"; });
     const fixture = appFixture(base);
-    const plugin = new Plugin(); plugin.settings = { ...Plugin._internals.FIXTURE_SETTINGS }; plugin.app = fixture.app;
+    const plugin = new Plugin(); plugin.settings = Plugin._internals.validateSettings(Plugin._internals.FIXTURE_SETTINGS); plugin.app = fixture.app;
     const result = await plugin.capture(item);
     assert(result.coverError.includes("network unavailable"));
     assert(fixture.contents.get("追踪/播客.md").includes(item.title));

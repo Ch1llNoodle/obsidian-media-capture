@@ -1,10 +1,12 @@
+import { markdownText } from './markdown';
+import { safeName, vaultPath } from './vault-path';
 import { requireModule, dailySourceDefinitions, type ModuleId } from './modules';
 import type { CaptureSettingsData } from './types';
 import { requestUrl, type App } from 'obsidian';
 import { createServiceClients, type Place } from './service-clients';
 import { createReadingStore } from './reading-records';
 import { createSeriesStore } from './series-records';
-import { RecordStore, recordPath } from './record-store';
+import { RecordStore } from './record-store';
 import { isRecord } from './validation';
 import { ensureFolder } from './storage';
 import { cacheCover } from './covers';
@@ -26,16 +28,17 @@ function stringMap(value: unknown): Record<string, string[]> {
     if (!isRecord(value) || Object.values(value).some(entry => !Array.isArray(entry) || entry.some((item: unknown) => typeof item !== 'string'))) throw new Error('Invalid selection records.');
     return value as Record<string, string[]>;
 }
-const safeName = (value: string): string => [...value.normalize('NFKC')].filter(char => char.charCodeAt(0) >= 32).join('').replace(/[\\/:*?"<>|#[\]]/g, '_').replace(/\s+/g, ' ').trim().replace(/[. ]+$/, '').slice(0, 100);
 
 /** Public record API. The vault supplies paths, field names and presentation rules. */
 export class CaptureRecords {
+    readonly markdownText = markdownText;
+    readonly safeName = safeName;
     private readonly clients = createServiceClients(requestUrl);
     readonly services = {
         validateDoubanLogin: (cookie?: string) => this.use('douban', () => validateDoubanLogin(cookie ?? this.credential('doubanCookie'))),
         fetchDoubanItem: (url: string, options: { imageFolder?: string } = {}) => this.use('douban', async () => {
             const folder = options.imageFolder;
-            if (folder !== undefined) recordPath(folder + '/cover.jpg');
+            if (folder !== undefined) vaultPath(folder, '', this.app.vault.configDir);
             const item = await fetchDoubanItem(url, this.credential('doubanCookie'));
             if (folder && item.cover) {
                 item.cover = await cacheCover(this.app, item.cover, folder, item.title, [], [], this.guard('douban'));
@@ -100,6 +103,7 @@ export class CaptureRecords {
     }
     async metadata(path: string, change: (metadata: Metadata) => void): Promise<void> {
         this.active();
+        vaultPath(path, '.md', this.app.vault.configDir);
         const file = this.app.vault.getFileByPath(path);
         if (!file || file.extension !== 'md') throw new Error(`找不到记录文件：${path}`);
         await this.app.fileManager.processFrontMatter(file, (metadata: Metadata) => { this.active(); change(metadata); });
@@ -109,9 +113,9 @@ export class CaptureRecords {
     private doubanPending = false;
     async syncDouban(options: DoubanSyncOptions, render: (latest: string, captured: Awaited<ReturnType<typeof collectDouban>>) => string): Promise<void> {
         const active = this.guard('douban'); active();
-        recordPath(options.path);
-        recordPath(`${options.imageFolder}/cover.jpg`);
-        for (const catalog of options.catalogs) recordPath(catalog.path);
+        vaultPath(options.path, '.md', this.app.vault.configDir);
+        vaultPath(options.imageFolder, '', this.app.vault.configDir);
+        for (const catalog of options.catalogs) vaultPath(catalog.path, '.md', this.app.vault.configDir);
         if (this.doubanPending) throw new Error('另一项同步正在进行。');
         this.doubanPending = true;
         try {
@@ -191,12 +195,11 @@ export class CaptureRecords {
     private async savePlace(folder: string, place: Place): Promise<string> {
         this.guard('places')();
         // Reuse the same path validation as other record destinations.
-        recordPath(`${folder}/place.json`);
+        vaultPath(folder, '', this.app.vault.configDir);
         if (!place.id || !place.name || place.coordinates.length !== 2 || !place.coordinates.every(Number.isFinite)) throw new Error('地点信息无效。');
         let file = this.app.vault.getMarkdownFiles().find(file => file.path.startsWith(folder + '/') && this.app.metadataCache.getFileCache(file)?.frontmatter?.amap_id === place.id);
         if (file) return file.path.replace(/\.md$/, '');
-        const title = safeName(place.name + (place.district ? `（${place.district}）` : '')) || '地点';
-        const base = /^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)/i.test(title) ? '_' + title : title;
+        const base = safeName(place.name + (place.district ? `（${place.district}）` : ''));
         let path = `${folder}/${base}.md`;
         const same = async (path: string): Promise<boolean> => {
             const existing = this.app.vault.getFileByPath(path);

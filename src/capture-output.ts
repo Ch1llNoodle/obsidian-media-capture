@@ -1,3 +1,4 @@
+import { isAppendAnchor } from './media-id';
 import { isMediaState, mediaStateLabel } from './media-state';
 import { t } from './i18n';
 import type { CaptureService } from './service';
@@ -28,6 +29,7 @@ export async function saveCapture(service: CaptureService, input: CaptureItem): 
     if (item.published && !validDate(item.published)) throw new Error(t("发布日期无效。"));
     const split = splitEpisodeTitle(item.title);
     item.show ??= split.show; item.episodeTitle ??= split.episodeTitle;
+    if (!item.episodeTitle.trim()) throw new Error(t("请填写标题。"));
     const catalog = service.app.vault.getAbstractFileByPath(catalogPath) ?? null;
     const source = isMarkdownFile(catalog) ? await service.app.vault.read(catalog) : '';
     const previous = findEntry(source, item);
@@ -45,6 +47,8 @@ export async function saveCapture(service: CaptureService, input: CaptureItem): 
 
     // Prepare every destination before writing any of them.
     const plans: Plan[] = [];
+    let candidates: ReturnType<typeof service.app.vault.getMarkdownFiles> | undefined;
+    const markdownFiles = () => candidates ??= service.app.vault.getMarkdownFiles();
     const destinations = new Set<string>();
     const templates = [...service.config.writeRules, ...rules].map(rule => rule.templateFile.toLowerCase()).filter(Boolean);
     for (const rule of rules) {
@@ -57,7 +61,7 @@ export async function saveCapture(service: CaptureService, input: CaptureItem): 
                 updateCatalog(source || '#### ' + rule.heading, recordItem, '', { ...settings, writeRules: [rule] }, createdDate);
                 plan = { kind: 'catalog', rule, path: catalogPath };
             } else if (rule.mode === 'create') {
-                const prepared = await service.notes.prepare(recordItem, id, rule);
+                const prepared = await service.notes.prepare(recordItem, id, rule, markdownFiles);
                 plan = { kind: 'create', rule, path: prepared.path, plan: prepared };
             } else {
                 const prepared = await service.appends.prepare(rule, recordItem, id);
@@ -76,6 +80,8 @@ export async function saveCapture(service: CaptureService, input: CaptureItem): 
         recordItem.title = item.title; recordItem.show = corrected.show; recordItem.episodeTitle = corrected.episodeTitle;
     }
     const saved: { path: string; anchor: string; kind: Plan['kind']; created: boolean; name: string }[] = [];
+    const commit = () => service.updateData({ ...service.notes.snapshot(), outputEntries: service.appends.all() });
+    let writing = true;
     let stage = t("写入目标");
     try {
         for (const plan of plans) {
@@ -93,6 +99,17 @@ export async function saveCapture(service: CaptureService, input: CaptureItem): 
                 saved.push({ ...result, kind: plan.kind, name: plan.rule.name });
             }
         }
+        writing = false;
+        stage = t("保存单集信息");
+        // One captured metadata record serves all output rules.
+        const stored = service.notes.values(id);
+        if (!stored || stored.state !== recordItem.state || rules.some(rule => rule.mode === 'append')) {
+            const state = stored?.state === "completed" ? "completed" : item.state;
+            const date = stored?.state === "completed" && stored.listened ? stored.listened : completed && oldDate ? oldDate : item.date;
+            const values = noteValues({ ...item, state, date }, id, cover.path, stored?.currentdate || localDate(), service.config.playbackIntegration);
+            service.notes.stage(id, { ...values, description: values.description || stored?.description || '', published: values.published || stored?.published || '' });
+        }
+        await commit();
         const logged = saved.find(result => result.kind === 'catalog');
         const note = saved.find(result => result.kind !== 'catalog');
         if (note && (logged || previous)) {
@@ -105,15 +122,6 @@ export async function saveCapture(service: CaptureService, input: CaptureItem): 
             stage = t("日记写入");
             await writeDailyLink(service, item, diaries, target.path, target.anchor);
         }
-        // One captured metadata record serves all output rules.
-        const stored = service.notes.values(id);
-        if (!stored || stored.state !== recordItem.state || rules.some(rule => rule.mode === 'append')) {
-            stage = t("保存单集信息");
-            const state = stored?.state === "completed" ? "completed" : item.state;
-            const date = stored?.state === "completed" && stored.listened ? stored.listened : completed && oldDate ? oldDate : item.date;
-            const values = noteValues({ ...item, state, date }, id, cover.path, stored?.currentdate || localDate(), service.config.playbackIntegration);
-            await service.notes.remember(id, { ...values, description: values.description || stored?.description || '', published: values.published || stored?.published || '' });
-        }
         const primary = logged ?? note;
         if (!primary) throw new Error(t("没有成功写入的目标。"));
         service.app.workspace.trigger('media-capture:updated', { path: primary.path, blockId: logged || previous ? id : '', state: item.state,
@@ -123,14 +131,20 @@ export async function saveCapture(service: CaptureService, input: CaptureItem): 
             message: (note ? saved.map(result => result.kind === 'catalog' ? t("清单已保存") : result.created ? t("已保存到{0}", result.name) : t("已找到已有{0}", result.name)).join(' · ')
                 : completed ? t("已保留原记录") : t("已添加到媒体记录")) + (item.state === "completed" ? ` · ${item.date}` : ` · ${mediaStateLabel(item.state, item.provider === "youtube" || item.provider === "bilibili")}`) + (cover.error ? t("（封面未获取到：{0}）", cover.error) : '') };
     } catch (error) {
+        let reason = errorMessage(error);
+        // Persist completed destinations even when a later rule failed.
+        if (writing && saved.length) {
+            try { await commit(); }
+            catch (cause) { reason += ' · ' + t("保存单集信息") + ' ' + errorMessage(cause); }
+        }
         const prefix = saved.some(result => result.kind !== 'catalog') ? t("单集笔记已保存，") : saved.some(result => result.kind === 'catalog') ? t("清单已保存，") : '';
         const detail = saved.length ? t("\n已保存：") + saved.map(result => result.name + ' → ' + result.path).join('；') + t("。再次保存可复用。") : '';
-        throw new Error(t("{0}{1}失败：{2}{3}", prefix, stage, errorMessage(error), detail));
+        throw new Error(t("{0}{1}失败：{2}{3}", prefix, stage, reason, detail));
     }
 }
 
 export function attachEpisodeNote(text: string, id: string, path: string, anchor = ''): string {
-    if (['[', ']', '|', '#', '\n', '\r'].some(character => path.includes(character)) || anchor && !/^[a-z0-9-]+$/.test(anchor)) throw new Error(t("笔记路径不支持内部链接。"));
+    if (['[', ']', '|', '#', '\n', '\r'].some(character => path.includes(character)) || anchor && !isAppendAnchor(anchor)) throw new Error(t("笔记路径不支持内部链接。"));
     const lines = text.split(/\r?\n/);
     const index = lines.findIndex(line => line.startsWith('- ') && line.trimEnd().endsWith('^' + id));
     if (index < 0) return text;

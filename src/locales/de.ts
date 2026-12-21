@@ -1,6 +1,7 @@
 import type { en } from './en';
 
 export const de: Record<keyof typeof en, string> = {
+    "同步成功后会清除本机单独保存的凭证。解锁前请备份此设备上的独有凭证。": "Nach der Synchronisierung werden separate lokale Zugangsdaten gelöscht. Sichere vor dem Entsperren die nur auf diesem Gerät vorhandenen Zugangsdaten.",
     "同步豆瓣收藏，按链接导入单条作品或日记。": "Douban-Sammlungen synchronisieren und Werke oder Artikel per Link importieren.",
     "在服务连接中使用二维码扫码登录豆瓣。": "Unter Dienste per QR-Code bei Douban anmelden.",
     "粘贴豆瓣链接可单条导入作品或日记。": "Einen Douban-Link einfügen, um ein Werk oder einen Artikel zu importieren.",
@@ -48,7 +49,7 @@ export const de: Record<keyof typeof en, string> = {
     "保存第一条记录": "Ersten Eintrag speichern",
     "获取媒体信息需要联网；网页信息不完整时可手动填写标题。": "Für den Abruf von Metadaten ist eine Internetverbindung erforderlich. Bei unvollständigen Seitenangaben können Sie den Titel manuell eingeben.",
     "记录会保存在哪里": "Wo Einträge gespeichert werden",
-    "还没有启用的保存方式。在“功能 → 功能设置”选择预设并应用。": "Kein Speicherziel aktiviert. Wählen Sie unter Funktionen → Funktionseinstellungen eine Voreinstellung und wenden Sie sie an.",
+    "还没有启用的保存方式。在“保存方式”选择预设并应用。": "Kein Speicherziel aktiviert. Wählen Sie unter Speicherziele eine Voreinstellung und wenden Sie sie an.",
     "打开记录": "Eintrag öffnen",
     "以上是当前设置。文件在首次保存时创建；含双花括号的路径会用节目名、标题等信息替换。": "Dies sind Ihre aktuellen Speicherziele. Dateien werden beim ersten Speichern erstellt; Platzhalter in doppelten geschweiften Klammern werden durch Sendungsname, Titel und weitere Metadaten ersetzt.",
     "日常怎么打开": "So öffnen Sie Capture",
@@ -57,7 +58,7 @@ export const de: Record<keyof typeof en, string> = {
     "打开 sample 示例文件夹": "Ordner sample öffnen",
     "接下来可以做什么": "Nächste Schritte",
     "改变保存方式": "Ausgabeformat ändern",
-    "在“功能 → 功能设置”选择集中清单、每条一篇或按节目追加，再应用预设。": "Wählen Sie unter Funktionen → Funktionseinstellungen zwischen Protokoll, einzelnen Notizen oder einer Datei pro Sendung und wenden Sie die Voreinstellung an.",
+    "在“保存方式”选择集中清单、每条一篇或按节目追加，再应用预设。": "Wählen Sie unter Speicherziele zwischen Protokoll, einzelnen Notizen oder einer Datei pro Sendung und wenden Sie die Voreinstellung an.",
     "先配置 Obsidian 的日记目录和模板，再开启“任务完成记录”。勾选普通 Markdown 任务后，在当天日记查看完成记录。": "Richten Sie zuerst Ordner und Vorlage der Obsidian-Tagesnotizen ein und aktivieren Sie anschließend das „Aufgabenabschluss-Protokoll“. Wenn Sie eine normale Markdown-Aufgabe abhaken, erscheint der Eintrag in der heutigen Tagesnotiz.",
     "使用阅读、剧集等追踪功能": "Lese- und Serienverfolgung nutzen",
     "这些模块需要笔记库提供配套的记录页面；开启开关或填写凭证不会自动生成页面。在本指南的“各功能用法”中查看操作入口和准备事项。": "Diese Module benötigen Begleitseiten im Vault. Das Aktivieren eines Schalters oder Eingeben von Zugangsdaten erstellt keine Seiten. Voraussetzungen und Einstiegspunkte finden Sie unter „Funktionsanleitungen“.",
@@ -86,7 +87,7 @@ export const de: Record<keyof typeof en, string> = {
     "在运动页面选择视频对应的肌群，再保存。": "Wählen Sie auf der Trainingsseite die Muskelgruppen eines Videos und speichern Sie.",
     "选择保存到页面指定的数据文件，人体图和统计由笔记库展示。": "Die Auswahl wird in der von der Seite festgelegten Datendatei gespeichert. Körperdiagramm und Statistiken werden vom Vault bereitgestellt.",
     "在配套页面点击豆瓣同步按钮，等待收藏列表读取完成。": "Klicken Sie auf der Begleitseite auf die Douban-Synchronisierung und warten Sie, bis die Sammlung geladen ist.",
-    "需要调用 Capture 的日记模板。在功能设置中选择来源，再到服务连接填写对应凭证。": "Erfordert eine Tagesnotiz-Vorlage, die Capture nutzt. Wählen Sie Quellen unter Funktionseinstellungen und tragen Sie deren Zugangsdaten unter Dienste ein.",
+    "需要调用 Capture 的日记模板。在日记信息中选择来源，再到服务连接填写对应凭证。": "Erfordert eine Tagesnotiz-Vorlage, die Capture nutzt. Wählen Sie Quellen unter Tagesnotiz-Quellen und tragen Sie deren Zugangsdaten unter Dienste ein.",
     "使用配套模板创建一篇新日记。仅开启模块不会为已有日记补入信息。": "Erstellen Sie eine neue Tagesnotiz mit der Begleitvorlage. Das Aktivieren des Moduls ergänzt keine bestehenden Notizen.",
     "模板将定位、天气、月相、问候语和诗词写入日记；关闭或失败的来源使用模板默认内容。": "Die Vorlage schreibt Standort, Wetter, Mondphase, Begrüßung und Gedicht in die Tagesnotiz. Deaktivierte oder fehlgeschlagene Quellen nutzen die Vorlagen-Standardwerte.",
     "怎么使用": "Verwendung",
@@ -326,7 +327,6 @@ export const de: Record<keyof typeof en, string> = {
     "将凭证加密后随插件设置同步。每台设备使用同一口令解锁。": "Verschlüsselte Zugangsdaten mit den Plugin-Einstellungen synchronisieren. Verwende dieselbe Passphrase auf allen Geräten.",
     "凭证已解锁。修改或清除凭证会随 data.json 同步到其他设备。": "Zugangsdaten entsperrt. Änderungen und Löschungen werden über data.json synchronisiert.",
     "未启用同步时，新凭证仅保存在本机。": "Ohne Synchronisierung bleiben neue Zugangsdaten auf diesem Gerät.",
-    "将此凭证移出 data.json": "Zugangsdaten aus data.json verschieben",
     "应用预设会停用自定义规则，保留其配置和已有文件。": "Eine Vorlage deaktiviert eigene Regeln und behält ihre Einstellungen und Dateien.",
     "应用预设": "Voreinstellung anwenden",
     "将模板内容追加到目标文件": "Vorlageninhalt an die Zieldatei anhängen",

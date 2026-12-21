@@ -1,6 +1,6 @@
 > **English** · [简体中文](Save-layouts-zh-CN.md) · [Français](Save-layouts-fr.md) · [日本語](Save-layouts-ja.md) · [Deutsch](Save-layouts-de.md)
 
-Open **Settings → Media Capture → Features → Feature settings**, choose a preset, and select **Apply preset**.
+Open **Settings → Media Capture → Save destinations**, choose a preset, and select **Apply preset**.
 
 > [!NOTE]
 > Applying a preset disables custom rules and retains their settings and files. Enable those rules again to resume custom output.

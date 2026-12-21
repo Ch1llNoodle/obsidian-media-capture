@@ -30,7 +30,7 @@ test('retired record schema and localized media states are rejected without migr
     const f=fixture();
     await f.store.save({settings:{},noteMetadata:{'douban-123':sample}});
     const original=f.files.get(recordPath);
-    for(const change of [data=>{data.schemaVersion=1;},data=>{data.noteMetadata['douban-123'].state='听过';},data=>{data.outputEntries=[{state:'在听'}];}]){
+    for(const change of [data=>{data.schemaVersion=1;},data=>{data.outputEntries=[{state:'在听'}];}]){
         const data=JSON.parse(original);change(data);
         const raw=JSON.stringify(data);f.files.set(recordPath,raw);
         await assert.rejects(f.store.load());
@@ -63,7 +63,8 @@ test('saving records leaves settings untouched and unchanged records are not rew
     assert.equal(f.writes.length, writes); assert.equal(f.settingsWrites(), 1);
     const next = await f.store.load(); next.noteMetadata['douban-123'].description = 'Updated';
     await f.store.save(next);
-    assert.equal(f.settingsWrites(), 1); assert.equal(f.writes.length, writes+1);
+    assert.equal(f.settingsWrites(), 1); assert.equal(f.writes.length, writes, 'existing records require no temporary write');
+    assert.equal(JSON.parse(f.files.get(recordPath)).noteMetadata['douban-123'].description,'Updated');
 });
 
 test('fresh settings need no records file or cache; sequential patches preserve records', async () => {
@@ -201,7 +202,8 @@ test('two devices sync encrypted credentials, including replacement and removal,
     assert(!Array.from(primary.values()).includes(pass));
     const raw=JSON.stringify(first.settings());
     assert(!raw.includes('synthetic') && !raw.includes(pass));
-    assert.equal(first.settings().settings.credentials.length,0);
+    assert(!('credentials' in first.settings().settings));
+    assert(!primary.get('media-capture-tmdbtoken'));
     await sync(first,second,b);
     assert(b.credentialsLocked);
     assert.throws(()=>b.getCredential('tmdbToken'),/解锁/);
@@ -211,6 +213,7 @@ test('two devices sync encrypted credentials, including replacement and removal,
     assert.deepEqual(JSON.parse(JSON.stringify(second.settings().settings.credentialSync)),JSON.parse(raw).settings.credentialSync);
     assert.equal(await b.unlockCredentials(pass),true);
     assert.equal(b.getCredential('tmdbToken'),'synthetic-key');
+    assert(!store.get('media-capture-tmdbtoken'));
     assert.equal(b.getCredential('wereadApiKey'),'wrk-synthetic');
     const reloaded=new CaptureService(second.plugin);
     await reloaded.initialize();
@@ -245,4 +248,88 @@ test('two devices sync encrypted credentials, including replacement and removal,
     await assert.rejects(b.setCredential('tmdbToken','replacement'),/解锁/);
     assert.deepEqual(second.settings(),damaged);
     assert.equal(first.files.size+second.files.size,0);
+});
+
+test('bad metadata is isolated and survives unrelated writes while invalid new rows are rejected', async () => {
+    const f=fixture();
+    await f.store.save({settings:{},noteMetadata:{'douban-123':sample}});
+    const raw=JSON.parse(f.files.get(recordPath));
+    const broken={state:'completed',url:sample.url};
+    raw.noteMetadata['douban-456']=broken;
+    f.files.set(recordPath,JSON.stringify(raw));
+    const data=await f.store.load();
+    assert.equal(data.noteMetadata['douban-123'].title,'Episode');
+    assert.equal(data.noteMetadata['douban-456'],undefined);
+    data.noteMetadata['douban-123'].description='Updated';
+    await f.store.save(data,'records');
+    assert.deepEqual(JSON.parse(f.files.get(recordPath)).noteMetadata['douban-456'],broken);
+    const original=f.files.get(recordPath);
+    for (const invalid of [{title:' '},{url:''},{state:'invalid'}]) {
+        await assert.rejects(f.store.save({noteMetadata:{'douban-123':{...sample,...invalid}}},'records'));
+        assert.equal(f.files.get(recordPath),original);
+    }
+});
+
+test('failed sync setup preserves local values and cold rollback cannot resurrect a cleared key',async()=>{
+    const f=fixture(), keys=new Map();
+    f.plugin.app.secretStorage={getSecret:id=>keys.get(id)??null,setSecret:(id,v)=>keys.set(id,v)};
+    const service=new CaptureService(f.plugin);
+    await service.initialize();
+    const plain=JSON.parse(JSON.stringify(f.settings()));
+    await service.setCredential('tmdbToken','dummy');
+    const save=f.plugin.saveData;
+    f.plugin.saveData=async()=>{throw Error('disk error');};
+    await assert.rejects(service.unlockCredentials('temporary sample'),/disk error/);
+    assert.equal(service.getCredential('tmdbToken'),'dummy');
+    f.plugin.saveData=save;
+    await service.unlockCredentials('temporary sample');
+    await service.setCredential('tmdbToken','');
+    const encrypted=f.settings();
+    keys.set('media-capture-tmdbtoken','stale');
+    for (const data of [plain,null]) {
+        await save(data);
+        const cold=new CaptureService(f.plugin);
+        await cold.initialize();
+        assert(cold.credentialsMissing);
+        assert.throws(()=>cold.getCredential('tmdbToken'),/缺少加密凭证/);
+        await assert.rejects(cold.setCredential('tmdbToken','replacement'));
+        assert.equal(f.settings(),data);
+        await save(encrypted);
+        await cold.reloadSettings();
+        assert.equal(cold.getCredential('tmdbToken'),'');
+    }
+});
+
+test('record replacement aborts an edit arriving between read and process',async()=>{
+    const f=fixture();
+    await f.store.save({settings:{},noteMetadata:{'douban-123':sample}});
+    const data=await f.store.load();
+    data.noteMetadata['douban-123'].title='Revised';
+    const process=f.adapter.process;
+    const external=JSON.stringify({schemaVersion:2,noteIndex:{'notes::douban-123':'Remote.md'}});
+    f.adapter.process=async(path,change)=>{f.files.set(path,external);await process(path,change);};
+    await assert.rejects(f.store.save(data,'records'),/records.json/);
+    assert.equal(f.files.get(recordPath),external);
+    assert(!f.files.has(recordPath+'.tmp'));
+});
+
+test('incomplete local cleanup locks the durable encrypted copy and can be retried',async()=>{
+    const f=fixture(), keys=new Map();
+    let blocked=true;
+    f.plugin.app.secretStorage={getSecret:id=>keys.get(id)??null,setSecret:(id,v)=>{
+        if (blocked && v==='') return;
+        keys.set(id,v);
+    }};
+    const service=new CaptureService(f.plugin);
+    await service.initialize();
+    await service.setCredential('tmdbToken','synthetic-secret');
+    await assert.rejects(service.unlockCredentials('temporary sample'),/保存失败/);
+    assert(service.credentialsLocked);
+    assert(f.settings().settings.credentialSync);
+    assert(!JSON.stringify(f.settings()).includes('synthetic-secret'));
+    assert.throws(()=>service.getCredential('tmdbToken'),/解锁/);
+    blocked=false;
+    await service.unlockCredentials('temporary sample');
+    assert.equal(service.getCredential('tmdbToken'),'synthetic-secret');
+    assert(!keys.get('media-capture-tmdbtoken'));
 });

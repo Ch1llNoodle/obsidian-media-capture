@@ -1,3 +1,5 @@
+import { markdownText } from './markdown';
+import { safeName, vaultPath } from './vault-path';
 import { t } from './i18n';
 import { parseYaml, stringifyYaml } from 'obsidian';
 import type { CaptureItem, CapturePreset } from './types';
@@ -7,16 +9,6 @@ import { isRecord } from './validation';
 export const DEFAULT_NOTE_TEMPLATE = '### {{title}}\n\n{{show}}\n\n{{cover}}\n\n[打开来源](<{{url}}>)\n\n{{mediaLink}}\n\n#### Notes\n\n\n#### Quotes\n';
 export const capturePresets: Record<CapturePreset, string> = { custom: '使用已启用规则', log: '预设：集中清单', note: '预设：每条一篇', both: '预设：清单与独立笔记', show: '预设：按节目／频道追加' };
 export function isCapturePreset(value: unknown): value is CapturePreset { return typeof value === 'string' && Object.keys(capturePresets).includes(value); }
-
-export function relativeNotePath(value: string, allowEmpty = false): string {
-    const path = value.trim().replace(/\\/g, '/');
-    if (!path && allowEmpty) return '';
-    const protectedFolders = ['.git', '.codex', '.agents', '.aws'];
-    if (!path || /[:<>\r\n"|?*#]/.test(path) || path.includes('[') || path.includes(']') || path.startsWith('/') || path.split('/').some(part => !part || /[. ]$/.test(part) || /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/i.test(part) || protectedFolders.includes(part.toLowerCase()))) {
-        throw new Error(t("笔记路径必须位于库内，不能包含 ..、空目录或配置目录。"));
-    }
-    return path;
-}
 
 const variables = new Set(['show', 'title', 'fulltitle', 'link', 'url', 'cover', 'coverpath', 'published', 'listened', 'currentdate', 'date', 'description', 'state', 'provider', 'id', 'mediaurl', 'medialink', 'consumed', 'kind']);
 const pathVariables = new Set(['show', 'title', 'published', 'listened', 'currentdate', 'date', 'provider', 'id', 'consumed', 'kind']);
@@ -37,20 +29,13 @@ export function splitEpisodeTitle(title: string): { show: string; episodeTitle: 
         : { show: '', episodeTitle: title.trim() };
 }
 
-function safeName(value: string): string {
-    const invalid = '<>:"/\\|?*#[]';
-    let name = Array.from(value.normalize('NFKC')).map(character => character.charCodeAt(0) < 32 || invalid.includes(character) ? ' ' : character)
-        .join('').replace(/\s+/g, ' ').trim().replace(/[. ]+$/, '');
-    if (/^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/i.test(name)) name = '_' + name;
-    return Array.from(name || 'Untitled').slice(0, 120).join('').replace(/[. ]+$/, '') || 'Untitled';
-}
-
 export type NoteValues = Record<string, string>;
 export function noteValues(item: CaptureItem, id: string, coverPath: string, currentDate: string, playback = false): NoteValues {
     if (!item.provider) throw new Error(t("Missing canonical provider."));
+    if (coverPath) vaultPath(coverPath);
     const split = splitEpisodeTitle(item.title);
     return { ...mediaValues(item, playback), show: (item.show ?? split.show).replace(/\s+/g, ' ').trim(), title: (item.episodeTitle ?? split.episodeTitle).replace(/\s+/g, ' ').trim(), fulltitle: item.title,
-        link: `[${markdown(item.title)}](<${item.url}>)`, url: item.url,
+        link: `[${markdownText(item.title)}](<${item.url}>)`, url: item.url,
         cover: coverPath ? `![|120](<${coverPath}>)` : '', coverpath: coverPath, published: item.published ?? '',
         listened: item.state === "completed" ? item.date : '', currentdate: currentDate, date: currentDate,
         description: item.description ?? '', state: item.state, provider: item.provider, id };
@@ -70,20 +55,16 @@ export function episodeNotePath(folder: string, pathTemplate: string, values: No
         const value = valueOf(token, values);
         return safeName(value || (token.trim().toLowerCase() === 'show' ? 'Unsorted' : 'Untitled'));
     });
-    const result = relativeNotePath([folder, rendered].filter(Boolean).join('/'));
+    const result = vaultPath([folder, rendered].filter(Boolean).join('/'));
     if (!result.toLowerCase().endsWith('.md')) throw new Error(t("生成的笔记路径不是 Markdown 文件。"));
     return result;
-}
-
-function markdown(value: string): string {
-    return Array.from(value).map(character => '\\[]*_`'.includes(character) ? '\\' + character : character).join('').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
 export function renderTemplateBody(template: string, values: NoteValues): string {
     validateNoteTemplate(template);
     return template.replace(/\{\{([^{}]+)\}\}/g, (_match: string, token: string) => {
         const value = valueOf(token, values);
-        return ['url', 'cover', 'link', 'mediaurl', 'medialink'].includes(token.trim().toLowerCase()) ? value : markdown(value);
+        return ['url', 'cover', 'link', 'mediaurl', 'medialink'].includes(token.trim().toLowerCase()) ? value : markdownText(value);
     });
 }
 

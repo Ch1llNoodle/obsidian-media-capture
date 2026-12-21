@@ -7,7 +7,7 @@ import { ruleSettings } from './rule-settings';
 import { recommendationKinds, recommendationNames } from './recommendations';
 import { errorMessage } from './validation';
 
-export function moduleSettings(service: CaptureService, refresh: () => void): SettingDefinitionItem[] {
+export function moduleSettings(service: CaptureService, refresh: () => void) {
     const config = service.config;
     // These edits use the same validated, serialized writes as the rest of the plugin.
     const text = (key: TextSettingKey, name: string, description: string, disabled = false): SettingDefinition => ({
@@ -34,11 +34,14 @@ export function moduleSettings(service: CaptureService, refresh: () => void): Se
         },
     });
     const groups: SettingDefinitionItem[] = [];
+    const optional: SettingDefinitionItem[] = [];
     const switches: SettingGroupItem[] = [];
+    let media!: SettingDefinition;
+    let rules: SettingGroupItem[] = [];
     for (const module of moduleDefinitions) {
         const { id, services } = module;
         const aliases = serviceDefinitions.filter(source => services.some(key => key === source.id)).map(source => t(source.name));
-        switches.push({
+        const feature: SettingDefinition = {
             name: t(module.name), desc: t(module.description), aliases: config.modules[id] ? [] : aliases,
             render: row => {
                 row.addToggle(component => component.setValue(config.modules[id]).onChange(async value => {
@@ -48,12 +51,16 @@ export function moduleSettings(service: CaptureService, refresh: () => void): Se
                     } catch (error) { component.setValue(service.config.modules[id]); new Notice(errorMessage(error)); }
                 }));
             },
-        });
+        };
+        if (id === 'media') media = feature;
+        else switches.push(feature);
         if (!config.modules[id]) continue;
         if (id === 'media') {
-            switches.push({ type: 'page', name: t('功能设置'), desc: t('媒体采集'), items: [
-                ...ruleSettings(service, refresh),
-                { type: 'group', heading: t('视频与播放'), items: [
+            const layout = ruleSettings(service, refresh);
+            rules = layout.rules;
+            groups.push(
+                { type: 'group', heading: t('保存方式'), items: [
+                    ...layout.quick,
                     text('videoCatalogPath', '视频清单', '视频的一行记录单独写入此文件，复用集中清单的标题与模板。'),
                     toggle('playbackIntegration', '在 Obsidian 中播放', '需要已配置的兼容播放器，平台链接始终保留。'),
                 ] },
@@ -68,12 +75,12 @@ export function moduleSettings(service: CaptureService, refresh: () => void): Se
                 ] },
                 { type: 'page', name: t('作品关联'), items: recommendationKinds.map(kind =>
                     text(`${kind}Path`, recommendationNames[kind], '用于从播客记录关联已有作品。')) },
-            ] });
+            );
         }
-        if (id === 'tasks') groups.push({ type: 'group', heading: t(module.name), items: [
+        if (id === 'tasks') optional.push({ type: 'group', heading: t(module.name), items: [
             text('taskLogHeading', '任务记录标题', '写入完成记录的 Markdown 标题，例如 ## 📝 Notes。'),
         ] });
-        if (id === 'daily') groups.push({
+        if (id === 'daily') optional.push({
             type: 'group', heading: t(module.name),
             items: dailySourceDefinitions.map((source): SettingDefinition => ({
                 name: t(source.name), aliases: [t(source.label)],
@@ -89,5 +96,7 @@ export function moduleSettings(service: CaptureService, refresh: () => void): Se
             })),
         });
     }
-    return [{ type: 'group', items: switches }, ...groups];
+    if (rules.length) groups.push({ type: 'group', heading: t('写入规则'), items: rules });
+    groups.push({ type: 'group', heading: t('功能'), items: switches }, ...optional);
+    return { media, groups };
 }

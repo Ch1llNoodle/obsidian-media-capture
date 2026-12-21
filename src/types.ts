@@ -73,7 +73,6 @@ export interface CapturePreferences {
 
 /** Persisted settings may include secrets; do not distribute this object as a preset. */
 export interface CaptureSettingsData extends CapturePreferences {
-    credentials: Credential[];
     credentialSync?: SealedCredentials;
     readonly catalogPath: string;
     readonly entryHeading: string;

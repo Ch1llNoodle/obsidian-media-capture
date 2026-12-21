@@ -1,5 +1,6 @@
+import { wikiLabel } from './markdown';
 import { t } from './i18n';
-import type { TFile } from 'obsidian';
+import type { TAbstractFile, TFolder, TFile } from 'obsidian';
 import type { CaptureService } from './service';
 import type { CaptureItem } from './types';
 import { splitEpisodeTitle } from './note-format';
@@ -9,14 +10,28 @@ import { errorMessage } from './validation';
 import { isMarkdownFile } from './storage';
 import { entryIdentity } from './core';
 
+function isFolder(file: TAbstractFile): file is TFolder { return 'children' in file; }
+
 export function dailyNotes(service: CaptureService, item: CaptureItem): TFile[] {
-    return service.config.dailyIntegration ? service.app.vault.getMarkdownFiles().filter(file => file.path.startsWith(service.config.dailyFolder + '/') && file.basename === item.date) : [];
+    if (!service.config.dailyIntegration || item.state !== 'completed' || item.repairOnly) return [];
+    const folder = service.app.vault.getFolderByPath(service.config.dailyFolder);
+    if (!folder) return [];
+    const pending: TFolder[] = [folder];
+    const matches: TFile[] = [];
+    while (pending.length && matches.length < 2) {
+        for (const file of pending.pop()!.children) {
+            if (isMarkdownFile(file) && file.basename === item.date) matches.push(file);
+            else if (isFolder(file)) pending.push(file);
+            if (matches.length === 2) break;
+        }
+    }
+    return matches;
 }
 
 export async function writeDailyLink(service: CaptureService, item: CaptureItem, files: TFile[], path: string, anchor = ''): Promise<void> {
     if (item.repairOnly || item.state !== "completed" || files.length !== 1 || !files[0]) return;
     const target = path.replace(/\.md$/i, '') + (anchor ? '#^' + anchor : '');
-    const label = Array.from(item.title).map(character => '\r\n|[]'.includes(character) ? ' ' : character).join('');
+    const label = wikiLabel(item.title);
     const link = `[[${target}|${label}]]`;
     service.requireMedia();
     await service.app.fileManager.processFrontMatter(files[0], (data: Record<string, unknown>) => {

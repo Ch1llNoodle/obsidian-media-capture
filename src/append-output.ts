@@ -1,10 +1,13 @@
+import { markdownText } from './markdown';
+import { vaultPath } from './vault-path';
+import { isMediaId } from './media-id';
 import { isMediaState } from './media-state';
 import { t } from './i18n';
 import type { Plugin } from 'obsidian';
 import type { CaptureService } from './service';
 import type { CaptureItem, StoredEntry, WriteRule } from './types';
 import { localDate } from './core';
-import { noteValues, relativeNotePath, renderTemplateBody, withCoverWidth } from './note-format';
+import { noteValues, renderTemplateBody, withCoverWidth } from './note-format';
 import { rulePath, ruleTemplate } from './write-rules';
 import { ensureFolder, isMarkdownFile } from './storage';
 import { isRecord } from './validation';
@@ -44,9 +47,9 @@ export class AppendOutputs {
         if (!Array.isArray(value)) return;
         for (const entry of value as unknown[]) {
             if (!isRecord(entry) || typeof entry.ruleId !== 'string' || !/^[a-z][a-z0-9-]{0,39}$/.test(entry.ruleId)
-                || typeof entry.id !== 'string' || !/^(douban-\d+|xiaoyuzhou-[a-f0-9]{24}|apple-\d+|youtube-[A-Za-z0-9_-]{11}|bilibili-(?:BV[A-Za-z0-9]{10}|av\d+)(?:-p\d+)?)$/.test(entry.id)
+                || typeof entry.id !== 'string' || !isMediaId(entry.id)
                 || typeof entry.path !== 'string' || typeof entry.content !== 'string' || typeof entry.date !== 'string' || !isMediaState(entry.state)) continue;
-            try { const path = relativeNotePath(entry.path); this.entries.push({ ruleId: entry.ruleId, id: entry.id, path, content: entry.content, state: entry.state, date: entry.date }); this.paths.add(path); }
+            try { const path = vaultPath(entry.path, '.md', this.podcast.app.vault.configDir); this.entries.push({ ruleId: entry.ruleId, id: entry.id, path, content: entry.content, state: entry.state, date: entry.date }); this.paths.add(path); }
             catch { /* Invalid persisted paths are never used for writes. */ }
         }
     }
@@ -63,14 +66,14 @@ export class AppendOutputs {
             if (changed && !this.podcast.unloaded) void this.persist().catch((error: unknown) => console.error('Media Capture: 追加记录索引保存失败', error));
         }));
     }
-    async remember(entry: StoredEntry): Promise<void> {
-        await this.rememberMany([entry]);
-    }
-    async rememberMany(updates: readonly StoredEntry[]): Promise<void> {
+    private stage(updates: readonly StoredEntry[]): void {
         const keys = new Set(updates.map(entry => entry.ruleId + ':' + entry.id));
         this.entries = this.entries.filter(entry => !keys.has(entry.ruleId + ':' + entry.id));
         for (const update of updates) this.entries.push({ ...update });
         this.paths = new Set(this.entries.map(entry => entry.path));
+    }
+    async rememberMany(updates: readonly StoredEntry[]): Promise<void> {
+        this.stage(updates);
         await this.persist();
     }
     private persist(): Promise<void> { return this.podcast.updateData({ outputEntries: this.entries.map(entry => ({ ...entry })) }); }
@@ -100,14 +103,18 @@ export class AppendOutputs {
         if (!file) {
             const folder = plan.path.includes('/') ? plan.path.slice(0, plan.path.lastIndexOf('/')) : '';
             if (folder) await ensureFolder(vault, folder);
-            file = await vault.create(plan.path, `### ${item.show || 'Podcasts'}\n\n${rule.heading ? '#### ' + rule.heading + '\n\n' : ''}`);
+            file = await vault.create(plan.path, `### ${markdownText(item.show || 'Podcasts')}\n\n${rule.heading ? '#### ' + rule.heading + '\n\n' : ''}`);
         }
         if (!isMarkdownFile(file)) throw new Error(t("目标不是 Markdown 文件：{0}", plan.path));
         let content = renderEntry(rule, plan.template, item, id, cover, this.podcast.notes.values(id)?.currentdate || localDate(), this.podcast.config.playbackIntegration);
         let created = false;
         await vault.process(file, source => {
             const current = entryBlock(source, rule.id, id);
-            if (current && (!plan.previous || plan.previous.state === "completed" || plan.previous.state === item.state)) { content = current; return source; }
+            if (current && (!plan.previous || plan.previous.state === "completed" || plan.previous.state === item.state)) {
+                // Only plugin-generated text can serve as the baseline for a later overwrite.
+                content = plan.previous?.content ?? '';
+                return source;
+            }
             if (current && current !== plan.previous?.content) throw new Error(t("单集区域在保存前已修改，原文保留，请重新预览。"));
             if (plan.previous && !current) throw new Error(t("单集区域在保存前已删除，原文保留。"));
             created = !current;
@@ -115,8 +122,7 @@ export class AppendOutputs {
         });
         const state = plan.previous?.state === "completed" ? "completed" : item.state;
         const date = plan.previous?.state === "completed" ? plan.previous.date : item.date;
-        try { await this.remember({ ruleId: rule.id, id, path: plan.path, content, state, date }); }
-        catch (error) { throw new Error(t("追加内容已保存，但索引保存失败：{0}；{1}", plan.path, error instanceof Error ? error.message : String(error))); }
+        this.stage([{ ruleId: rule.id, id, path: plan.path, content, state, date }]);
         return { path: plan.path, anchor: id + '-' + rule.id, created };
     }
 }

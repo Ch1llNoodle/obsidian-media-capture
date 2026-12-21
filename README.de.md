@@ -3,7 +3,7 @@
 > [English](README.md) · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · [日本語](README.ja.md) · **Deutsch**  
 > [Benutzerhandbuch (Wiki)](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-de) · [Beispiel-Vault](sample/README.md) · [Releases](https://github.com/Ch1llNoodle/obsidian-media-capture/releases)
 
-Speichern Sie Podcasts von **Douban**, **Xiaoyuzhou** und **Apple Podcasts** sowie Videos von **YouTube** und **Bilibili** direkt als Markdown in Obsidian. Wählen Sie zwischen einem gemeinsamen Protokoll, einzelnen Notizen oder einer Datei pro Show/Kanal. Standardmäßig werden Podcasts in `Podcasts.md` und Videos in `Videos.md` gespeichert.
+Erfassen Sie Podcasts (**Douban**, **Xiaoyuzhou**, **Apple Podcasts**) und Videos (**YouTube**, **Bilibili**) als Markdown-Notizen in Obsidian, mit optionalem Tracking für Lesen, Serien, Kurse, Orte, Lernen, erledigte Aufgaben und tägliche Notizen. Wählen Sie zwischen einem gemeinsamen Protokoll, einzelnen Notizen oder einer Datei pro Show/Kanal; standardmäßig landen Podcasts in `Podcasts.md` und Videos in `Videos.md`.
 
 #### Installation
 
@@ -24,7 +24,7 @@ Media Capture 1.0.0 erfordert **Obsidian 1.13.0** oder neuer.
 > [!TIP]
 > Die grundlegende Medienerfassung benötigt **keine Zugangsdaten**. Verwenden Sie für Apple Podcasts einen Episodenlink (mit dem Parameter `i`) und lösen Sie Bilibili-Kurzlinks vorher auf. Falls der Abruf fehlschlägt, können Sie den Titel manuell eingeben; ein fehlendes Cover verhindert das Speichern nicht.
 
-Konfigurieren Sie [Speicherlayouts](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Save-layouts-de) unter **Funktionen → Funktionseinstellungen**. Das Hilfesymbol neben dem Einstellungstitel öffnet jederzeit die integrierte Anleitung.
+Konfigurieren Sie [Speicherlayouts](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Save-layouts-de) unter **Speicherziele**. Das Hilfesymbol neben dem Einstellungstitel öffnet jederzeit die integrierte Anleitung.
 
 Suche in den Obsidian-Einstellungen nach **Cover-Ordner**, **Zugangsdaten synchronisieren** oder **Häufige Voreinstellungen**, um die passende Seite zu öffnen. Bei deaktivierter Serienverfolgung führt die Suche nach TMDB zuerst zum Schalter der Funktion.
 
@@ -51,12 +51,14 @@ Die verschlüsselte Synchronisierung ist ab 0.25.0 verfügbar. Verwende auf alle
 1. Öffne auf dem Gerät mit den vollständigsten Zugangsdaten **Dienste → Verschlüsselte Synchronisierung aktivieren**. Wähle und bestätige eine eigene Passphrase mit mindestens 12 Zeichen.
 2. Synchronisiere `.obsidian/plugins/media-capture/data.json`. Wähle nach dem Empfang auf den anderen Geräten **Dienste → Zugangsdaten entsperren** und gib dieselbe Passphrase ein.
 
+Nach der Synchronisierung werden separate lokale Zugangsdaten gelöscht. Sichere vor dem Entsperren die nur auf diesem Gerät vorhandenen Zugangsdaten. Auch deaktivierte Dienste werden synchronisiert. Fehlen verschlüsselte Einstellungen, stelle `data.json` von einem synchronisierten Gerät wieder her. Zugangsdaten im Klartext werden abgelehnt.
+
 Das Plugin verschlüsselt Zugangsdaten mit AES-256-GCM. Der Schlüssel bleibt im lokalen Schlüsselspeicher. Die Passphrase wird nicht in synchronisierte Dateien geschrieben. Änderungen und Löschungen werden übernommen. Bewahre die Passphrase separat auf.
 
 #### Daten und Netzwerk
 
 - **Lokale Dateien und Vault-Grenzen:** Das Plugin liest und schreibt ausschließlich innerhalb des aktuellen Obsidian-Vaults und greift nicht auf Dateien außerhalb des Vaults zu. `data.json` speichert Einstellungen; `records.json` speichert erfasste Metadaten und Ausgabeindizes; API-Keys und Tokens bleiben standardmäßig im lokalen Obsidian-Schlüsselspeicher (oder AES-256-GCM-verschlüsselt in `data.json`, wenn verschlüsselte Synchronisierung aktiviert ist). Behalten Sie beide Dateien bei der Gerätesynchronisierung und entfernen Sie Zugangsdaten, bevor Sie Konfigurationen teilen. Beispiel-Trackingdaten bleiben in `Capture Sample`.
-- **Vault-Scan und Sammeländerungen:** Die Basiserfassung durchsucht den Vault nicht. Wenn das optionale **Aufgabenprotokoll** aktiviert ist, liest das Plugin Markdown-Notizen über den Obsidian-Cache, um abgehakte Aufgaben zu erkennen. **Vorlage auf vorhandene Einträge anwenden** durchsucht passende Notizen vor dem Überschreiben, zeigt zuerst eine Vorschau und legt eine `.media-capture-backup`-Kopie an; erstellen Sie vor Sammelaktualisierungen dennoch ein Vault-Backup.
+- **Vault-Scan und Sammeländerungen:** Bei fehlendem Indexeintrag prüft die Einzelerfassung den Markdown-Metadaten-Cache des Vaults. Tagesnotizen werden nur im konfigurierten Ordner gesucht. Wenn das optionale **Aufgabenprotokoll** aktiviert ist, liest das Plugin Markdown-Notizen über den Obsidian-Cache, um abgehakte Aufgaben zu erkennen. **Vorlage auf vorhandene Einträge anwenden** durchsucht passende Notizen vor dem Überschreiben, zeigt zuerst eine Vorschau und legt eine `.media-capture-backup`-Kopie an; erstellen Sie vor Sammelaktualisierungen dennoch ein Vault-Backup.
 - **Konten und Netzwerkanfragen:** Die Basiserfassung ist kostenlos und erfordert weder Konto noch API-Key. Erfassung und Cover-Reparatur kontaktieren Medienplattformen, öffentliche Verzeichnisse und Bilddienste. Optionale Such-, Synchronisierungs- und Daily-Quellen nutzen Ihre eigenen Drittanbieterkonten oder API-Keys und kontaktieren nur den jeweiligen Anbieter. DeepSeek erhält den Prompt der Vorlage; Anfragen für Douban-Sammlungen nutzen ein Login-Cookie; die optionale WeRead-Markierungssynchronisierung nutzt einen API-Key. **Das Plugin enthält keine Telemetrie.** Anbieterdetails und Fehlerbehebung finden Sie im [Benutzerhandbuch](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-de).
 - **Sprachen und Plattformen:** Die Oberfläche folgt der Sprache von Obsidian und unterstützt 5 Sprachen (Vereinfachtes Chinesisch, Englisch, Französisch, Japanisch und Deutsch — `zh`, `en`, `fr`, `ja`, `de`). Das Plugin lässt sich auf Desktop und Mobilgeräten aktivieren. Tests mit Chromium und WebKit unter Windows und einer simulierten Obsidian-Umgebung decken die Erfassung und QR-Anmeldung bei Breiten von 320 bis 1280 Pixeln sowie das Entsperren zwischen den Browsern ab. Anmeldung, Dateisynchronisierung und Wiedergabe müssen auf Android, iOS und macOS noch auf echten Geräten geprüft werden.
 

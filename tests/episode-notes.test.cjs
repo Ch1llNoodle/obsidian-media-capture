@@ -40,6 +40,7 @@ function fixture(options = {}) {
     };
     const app = { vault: {
         configDir: 'Config',
+        getFolderByPath: path => ({children:[...files.values()].filter(file=>file.path.startsWith(path+'/'))}),
         getAbstractFileByPath: p => files.get(p) ?? null, getMarkdownFiles: () => [...files.values()].filter(f => f.extension === 'md'),
         read: async f => contents.get(f.path), createFolder: async p => { files.set(p, { path: p }); },
         create: async (p, text) => { if (files.has(p)) throw new Error('File exists'); writes++; return add(p, text); },
@@ -668,4 +669,74 @@ test('note-only completion updates stored state without replacing handwritten te
     assert.equal(f.service.notes.values('douban-123').state,'completed');
     assert.equal(f.service.notes.values('douban-123').listened,item.date);
     assert(f.contents.get(result.notePath).includes('Handwritten'));
+});
+
+test('a repeat save never adopts handwritten text as the generated baseline', async () => {
+    const f = fixture(); await configure(f, 'show');
+    const active = { ...item, state: 'in-progress' };
+    const { notePath } = await f.service.capture(active);
+    const edited = f.contents.get(notePath).replace('### 单集', '### 单集\n\nHandwritten');
+    f.contents.set(notePath, edited);
+    await f.service.capture(active);
+    assert(!f.data().outputEntries[0].content.includes('Handwritten'));
+    await f.service.initialize();
+    await assert.rejects(f.service.capture(item), /手工修改/);
+    assert.equal(f.contents.get(notePath), edited);
+});
+
+test('empty episode titles fail before capture or template replacement', async () => {
+    const f = fixture({preset:'note', notesTemplate:'---\ntitle: "{{title}}"\n---\n### {{title}}'});
+    await f.service.initialize();
+    await assert.rejects(f.service.capture({...item, episodeTitle:'  '}), /标题/);
+    assert.equal(f.writes(), 0);
+    const {notePath} = await f.service.capture(item);
+    const edited = f.contents.get(notePath).replace('title: 单集', 'title: ""');
+    f.contents.set(notePath, edited);
+    const plans = await prepareNoteRefresh(f.service);
+    assert.match(plans[0].error, /标题/);
+    assert.equal((await applyNoteRefresh(f.service, plans))[0].status, 'failed');
+    assert.equal(f.contents.get(notePath), edited);
+    await f.service.initialize();
+    assert.equal(f.service.notes.values('douban-123').title, '单集');
+});
+
+test('catalog links support mixed-case and underscore video IDs for appended notes', async () => {
+    const f=fixture();
+    await configure(f,'show',rule=>({...rule,enabled:rule.id!=='notes'}));
+    for (const url of ['https://www.youtube.com/watch?v=aBCd_fghijK','https://www.bilibili.com/video/BV1xx411c7mD?p=2']) {
+        const video=sandbox.module.exports.episodeUrl(url);
+        await f.service.capture({...item,...video,title:'Channel · Episode'});
+        assert(f.contents.get('Videos.md').includes('[[Media/Channel#^'+video.blockId+'-show|笔记]]'));
+        assert(f.contents.get('Media/Channel.md').includes('^'+video.blockId+'-show'));
+    }
+});
+
+test('show headings and template values render external markup as text', async () => {
+    const f=fixture(); await configure(f,'show');
+    const show='A **show** <tag> [[link]]';
+    const {notePath}=await f.service.capture({...item,show,description:'Text\n~~~sample\n`inline`'});
+    const text=f.contents.get(notePath);
+    assert(text.includes('A ') && text.includes('&lt;tag&gt;'));
+    for (const markup of ['**show**','[[link]]','~~~','`inline`']) assert(!text.includes(markup));
+});
+
+test('multi-rule capture enumerates metadata once, limits diary lookup and commits one index snapshot', async () => {
+    const f=fixture({dailyIntegration:true});
+    await configure(f,'both',rule=>({...rule,enabled:true}));
+    const diary = f.add('Daily/Nested/'+item.date+'.md','Diary');
+    f.plugin.app.vault.getFolderByPath=path=>{
+        assert.equal(path,'Daily');
+        return {children:[{children:[diary]}]};
+    };
+    let scans=0, saves=0;
+    const vault=f.plugin.app.vault, all=vault.getMarkdownFiles, save=f.service.saveData;
+    vault.getMarkdownFiles=()=>{scans++;return all();};
+    f.service.saveData=async (...args)=>{saves++;return save(...args);};
+    await f.service.capture(item);
+    assert.equal(scans,1);assert.equal(saves,1);
+    assert.equal(f.data().outputEntries.length,1);
+    assert.equal(f.data().noteIndex['notes::douban-123'],'Media/节目/单集.md');
+    assert.equal(f.properties.get('Daily/Nested/'+item.date+'.md').media.length,1);
+    await f.service.capture(item);
+    assert.equal(scans,1);
 });

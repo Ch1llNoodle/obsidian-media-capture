@@ -40,7 +40,7 @@ Encrypted sync is available from 0.25.0. Use the same plugin version on all devi
 
 The plugin encrypts credentials with AES-256-GCM. Local secret storage remembers the unlock key. The passphrase stays out of synced files. Changes and removals sync too. Keep the passphrase separately. If the device cannot remember the key, unlock again after restarting the plugin.
 
-Enabling sync encrypts all saved credentials, including those for disabled features. Existing local entries take precedence during setup and remain on that device. Once enabled, only the encrypted copy is used. Older backups may contain plain text.
+After sync succeeds, separate local credentials are cleared. Back up any credentials unique to this device before unlocking. Sync includes disabled services. If the encrypted settings go missing, restore `data.json` from a synced device. Plaintext credentials in old settings are rejected.
 
 If you use Douban or WeRead, select **Check login status** for Douban or **Verify key** for WeRead on the second device. This contacts the provider without importing collections or highlights. Success means no new QR sign-in is needed.
 

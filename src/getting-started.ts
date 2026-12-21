@@ -34,7 +34,7 @@ export function renderGettingStarted(container: HTMLElement, service: CaptureSer
     });
     new Setting(container).setName(t('记录会保存在哪里')).setHeading();
     const destinations = recordDestinations(service);
-    if (!destinations.length) container.createEl('p', { cls: 'media-settings-note', text: t('还没有启用的保存方式。在“功能 → 功能设置”选择预设并应用。') });
+    if (!destinations.length) container.createEl('p', { cls: 'media-settings-note', text: t('还没有启用的保存方式。在“保存方式”选择预设并应用。') });
     for (const destination of destinations) {
         const row = new Setting(container).setName(destination.name).setDesc(destination.path);
         // Only open an existing concrete destination; opening the guide never creates notes.
@@ -51,7 +51,7 @@ export function renderGettingStarted(container: HTMLElement, service: CaptureSer
     container.createEl('a', { text: t('打开 sample 示例文件夹'), href: 'https://github.com/Ch1llNoodle/obsidian-media-capture/tree/master/sample' });
     container.createEl('a', { text: t('打开完整使用手册'), href: manualUrl(getLanguage()) });
     details.createEl('summary', { text: t('接下来可以做什么') });
-    new Setting(details).setName(t('改变保存方式')).setDesc(t('在“功能 → 功能设置”选择集中清单、每条一篇或按节目追加，再应用预设。'));
+    new Setting(details).setName(t('改变保存方式')).setDesc(t('在“保存方式”选择集中清单、每条一篇或按节目追加，再应用预设。'));
     new Setting(details).setName(t('记录任务完成时间')).setDesc(t('先配置 Obsidian 的日记目录和模板，再开启“任务完成记录”。勾选普通 Markdown 任务后，在当天日记查看完成记录。'));
     new Setting(details).setName(t('使用阅读、剧集等追踪功能')).setDesc(t('这些模块需要笔记库提供配套的记录页面；开启开关或填写凭证不会自动生成页面。在本指南的“各功能用法”中查看操作入口和准备事项。'));
     if (actions.modules) new Setting(details).addButton(button => button.setButtonText(t('查看功能与用法')).onClick(() => actions.modules?.()));

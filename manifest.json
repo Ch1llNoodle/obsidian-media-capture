@@ -1,9 +1,9 @@
 {
 	"id": "media-capture",
 	"name": "Media Capture",
-	"version": "1.0.2",
+	"version": "1.0.3",
 	"minAppVersion": "1.13.0",
-	"description": "Capture podcasts and videos with Markdown templates and configurable write rules.",
+	"description": "Capture podcasts and videos as Markdown notes, with optional tracking for reading, series, courses, places, study, tasks, and Daily notes.",
 	"author": "Ch1llNoodle",
 	"authorUrl": "https://github.com/Ch1llNoodle",
 	"isDesktopOnly": false

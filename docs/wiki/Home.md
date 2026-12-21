@@ -1,6 +1,6 @@
 > **English** · [简体中文](Home-zh-CN.md) · [Français](Home-fr.md) · [日本語](Home-ja.md) · [Deutsch](Home-de.md)
 
-**Media Capture** saves podcast and video share links as ordinary Markdown notes in Obsidian.
+**Media Capture** captures podcasts and videos as ordinary Markdown notes in Obsidian, with optional tracking for reading, series, courses, places, study, completed tasks, and Daily notes.
 
 > [!TIP]
 > Start with a single media record — **no API key, AI service, Dataview, or Templater** is required for the core capture workflow.
@@ -8,7 +8,7 @@
 ## Quick start
 
 1. Install and enable **Media Capture**.
-2. Open **Settings → Media Capture → Features** (click the help icon beside the title anytime for in-app guidance).
+2. Open **Settings → Media Capture** (click the help icon beside the title anytime for in-app guidance).
 3. Run **Capture media**, paste a podcast episode or full video link, fetch its metadata, and select **Save and open**.
 
 Podcasts default to `Podcasts.md` and videos to `Videos.md`. The form previews new paths. Use **Save and open** to see the actual file.

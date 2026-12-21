@@ -3,7 +3,7 @@
 > [English](README.md) · **简体中文** · [Français](README.fr.md) · [日本語](README.ja.md) · [Deutsch](README.de.md)  
 > [用户手册 (Wiki)](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-zh-CN) · [示例笔记库](sample/README.md) · [发布页](https://github.com/Ch1llNoodle/obsidian-media-capture/releases)
 
-将**豆瓣**、**小宇宙**、**Apple Podcasts** 的播客及 **YouTube**、**Bilibili** 视频保存为 Obsidian 中的 Markdown 笔记，支持集中清单、独立笔记和按节目／频道归档。默认播客写入 `Podcasts.md`，视频写入 `Videos.md`。
+将**豆瓣**、**小宇宙**、**Apple Podcasts** 的播客及 **YouTube**、**Bilibili** 视频采集为 Obsidian 中的 Markdown 笔记，并可选扩展阅读、剧集、课程、地点、学习、任务记录与日记追踪。支持集中清单、独立笔记和按节目／频道归档；默认播客写入 `Podcasts.md`，视频写入 `Videos.md`。
 
 #### 安装
 
@@ -24,9 +24,9 @@ Media Capture 1.0.0 要求 **Obsidian 1.13.0** 或更高版本。
 > [!TIP]
 > 核心媒体采集**无需任何服务凭证**。Apple Podcasts 请使用带 `i` 参数的单集链接；Bilibili 短链请先展开后复制完整地址。信息获取失败时可手填标题，封面缺失不影响保存。
 
-在 **功能 → 功能设置** 中调整 [保存方式](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Save-layouts-zh-CN)。设置标题旁的帮助按钮可随时打开内置使用指南。
+在设置首页的 **保存方式** 分组中，选择[保存预设](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Save-layouts-zh-CN)，或直接修改播客和视频清单路径。设置标题旁的帮助按钮可随时打开内置使用指南。
 
-在 Obsidian 设置里搜索 **封面目录**、**凭证同步** 或 **常用预设**，点击结果即可进入对应子页。未启用剧集记录时，搜索 TMDB 会先找到模块开关。
+在 Obsidian 设置里搜索 **封面目录**、**凭证同步** 或 **常用预设**，点击结果即可定位到对应设置。未启用剧集记录时，搜索 TMDB 会先找到模块开关。
 
 #### 功能与示例
 
@@ -46,17 +46,19 @@ Media Capture 1.0.0 要求 **Obsidian 1.13.0** 或更高版本。
 
 #### 凭证跨设备同步
 
-加密同步从 0.25.0 起可用，建议所有设备使用相同的插件版本。默认新凭证只保存在本机。
+使用加密同步时，建议所有设备使用相同的插件版本。默认新凭证只保存在本机。
 
 1. 在凭证最完整的设备打开 **服务连接 → 启用加密同步**，设置并确认至少 12 个字符的独立口令。
 2. 让同步工具传输 `.obsidian/plugins/media-capture/data.json`。其他设备收到文件后，在 **服务连接 → 解锁凭证** 输入同一口令。
+
+同步成功后会清除本机单独保存的凭证。解锁前请备份此设备上的独有凭证。同步包含已关闭功能的凭证。若缺少加密配置，请从已同步的设备恢复 `data.json`。旧设置中非空的明文凭证列表会被拒绝。
 
 插件用 AES-256-GCM 加密凭证。本机密钥存储会记住解锁密钥，口令不会写入同步文件。修改和清除凭证也会同步。请单独保管口令。
 
 #### 数据与网络
 
 - **本地数据与库范围：** 插件仅读写当前 Obsidian 笔记库内的文件，不访问笔记库外的本地路径。`data.json` 保存设置，`records.json` 保存采集元信息及输出索引；API Key 与 Token 默认保存在 Obsidian 本机密钥存储中（开启加密同步后以 AES-256-GCM 密文存入 `data.json`）。跨设备同步时请保留这两个文件，公开配置前务必移除凭证。示例追踪数据保存在 `Capture Sample` 内。
-- **全库扫描与批量改写：** 核心媒体采集不扫描全库。开启可选的**任务记录**模块后，插件会通过 Obsidian 缓存读取库内 Markdown 文件以建立任务基线；执行**将模板应用到已有记录**时会扫描匹配的采集笔记并重写，操作前会先预览全文并在同目录保留 `.media-capture-backup` 备份，但仍建议批量改写前自行备份笔记库。
+- **全库扫描与批量改写：** 独立笔记索引未命中时，会枚举库内 Markdown 文件并检查元数据缓存。日记联动仅查找指定目录及子目录。开启可选的**任务记录**模块后，插件会通过 Obsidian 缓存读取库内 Markdown 文件以建立任务基线；执行**将模板应用到已有记录**时会扫描匹配的采集笔记并重写，操作前会先预览全文并在同目录保留 `.media-capture-backup` 备份，但仍建议批量改写前自行备份笔记库。
 - **账号与网络请求：** 核心媒体采集免费且无需账号或 API Key。采集与补图会访问媒体平台、公开目录及图片服务；可选的搜索、同步和日记来源使用用户自己的第三方账号或 API Key，并仅访问对应服务商。DeepSeek 接收模板提供的提示词，豆瓣收藏请求使用登录 Cookie，可选的微信读书划线同步使用 API Key。**插件不含遥测。** 服务说明和排查步骤详见 [用户手册](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-zh-CN)。
 - **语言与平台：** 界面跟随 Obsidian 语言，支持简体中文、英文、法文、日文和德文（`zh`、`en`、`fr`、`ja`、`de`）。插件可在桌面和移动端启用。Windows 上的 Chromium 与 WebKit 模拟测试覆盖了 320 至 1280 像素宽的采集和扫码界面，以及跨引擎凭证解锁。Android、iOS 和 macOS 的实际登录、文件同步和播放仍待真机验证。
 

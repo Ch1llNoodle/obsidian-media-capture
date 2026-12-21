@@ -1,7 +1,8 @@
-import { normalizePath, type Vault, type TAbstractFile, type TFile } from "obsidian";
+import { vaultPath } from './vault-path';
+import { type Vault, type TAbstractFile, type TFile } from "obsidian";
 
 async function ensureFolder(vault: Vault, path: string): Promise<void> {
-    const parts = normalizePath(path).split("/");
+    const parts = vaultPath(path, '', vault.configDir).split("/");
     for (let i = 1; i <= parts.length; i++) {
         const part = parts.slice(0, i).join("/");
         if (vault.getAbstractFileByPath(part)) continue;

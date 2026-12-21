@@ -1,6 +1,6 @@
 > [English](Home.md) · **简体中文** · [Français](Home-fr.md) · [日本語](Home-ja.md) · [Deutsch](Home-de.md)
 
-**Media Capture** 可将播客与视频分享链接保存为 Obsidian 中的普通 Markdown 笔记。
+**Media Capture** 可将播客与视频采集为 Obsidian 中的普通 Markdown 笔记，并可选扩展阅读、剧集、课程、地点、学习、任务记录与日记追踪。
 
 > [!TIP]
 > 建议先完成第一条采集——核心采集流程**无需 API Key、AI 服务、Dataview 或 Templater**。
@@ -8,7 +8,7 @@
 ## 快速开始
 
 1. 安装并启用 **Media Capture**。
-2. 打开 **设置 → Media Capture → 功能**（需要指引时随时点击标题旁的帮助图标）。
+2. 打开 **设置 → Media Capture**（需要指引时随时点击标题旁的帮助图标）。
 3. 运行 **采集媒体**，粘贴播客单集或完整视频链接，获取信息后选择 **保存并打开**。
 
 默认播客写入 `Podcasts.md`，视频写入 `Videos.md`。窗口显示新记录的预计路径，保存后可用 **保存并打开** 确认实际文件。

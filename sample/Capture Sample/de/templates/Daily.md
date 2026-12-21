@@ -1,5 +1,6 @@
 <%*
-const fresh = () => app.plugins.plugins['media-capture'].records.daily();
+const records = app.plugins.plugins['media-capture'].records;
+const fresh = () => records.daily();
 const sources = fresh();
 const retry = async (run) => (await run(sources)) ?? (await run(fresh()));
 const fallbackMoon = (title) => {
@@ -17,10 +18,10 @@ const [weather, moonValue] = await Promise.all([retry(s => s.weather(location?.a
 const moon = moonValue ?? fallbackMoon(tp.file.title);
 const [greeting, poetry] = await Promise.all([retry(s => s.greeting("Schreibe eine kurze, freundliche tägliche Begrüßung auf Deutsch. Antworte nur mit der Begrüßung, unter 25 Wörtern.")), poetryPromise]);
 const weatherLine = weather ? `${weather.dayweather} / ${weather.nightweather}${weather.daytemp != null && weather.nighttemp != null ? ` (${weather.daytemp} °C ~ ${weather.nighttemp} °C)` : ''}` : "Wetter nicht verfügbar";
-const lines = ['### ' + tp.file.title, '', "Ort: " + (location?.city ?? "Ort nicht verfügbar"), '', "Wetter: " + weatherLine, '', "Mondphase: " + moon, '', greeting ?? "Hab einen ruhigen Tag.", ''];
+const lines = ['### ' + tp.file.title, '', "Ort: " + (location?.city ?? "Ort nicht verfügbar"), '', "Wetter: " + weatherLine, '', "Mondphase: " + moon, '', greeting ?? "Hab einen ruhigen Tag.", ''].map(records.markdownText);
 if (poetry?.content) {
     const attribution = [poetry.author, poetry.title].filter(Boolean).join(' · ');
-    lines.push('> ' + poetry.content + (attribution ? ' — ' + attribution : ''), '');
+    lines.push('> ' + records.markdownText(poetry.content + (attribution ? ' — ' + attribution : '')), '');
 }
 lines.push('## Notes', '');
 tR += lines.join(String.fromCharCode(10));

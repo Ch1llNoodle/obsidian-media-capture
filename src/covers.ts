@@ -1,7 +1,7 @@
 import { t } from './i18n';
 import { requestUrl, type App, type RequestUrlParam } from 'obsidian';
 import { safeCover } from './metadata-helpers';
-import { relativeNotePath } from './note-format';
+import { safeName, vaultPath } from './vault-path';
 import { ensureFolder, isVaultFile } from './storage';
 import { errorMessage } from './validation';
 import { readArtwork, sameArtwork } from './artwork';
@@ -10,8 +10,8 @@ export async function cacheCover(app: App, input: string, folder: string, stem: 
     active();
     const url = safeCover(input);
     if (!url) throw new Error(t("封面地址无效。"));
-    const name = Array.from(stem.normalize('NFKC')).filter(character => character.charCodeAt(0) >= 32).join('').replace(/[\\/:*?"<>|#[\]]/g, '_').replace(/\s+/g, ' ').trim().replace(/[. ]+$/, '').slice(0, 120) || '封面';
-    const safeName = /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/i.test(name) ? '_' + name : name;
+    vaultPath(folder, '', app.vault.configDir);
+    const name = safeName(stem);
     const options: RequestUrlParam = { url, throw: false };
     if (new URL(url).hostname.endsWith('.doubanio.com')) options.headers = { Referer: 'https://www.douban.com/' };
     let response;
@@ -48,13 +48,13 @@ export async function cacheCover(app: App, input: string, folder: string, stem: 
     };
     // Only images referenced by this plugin's configured logs or metadata are candidates.
     for (const candidate of new Set(candidates)) {
-        try { relativeNotePath(candidate); } catch { continue; }
+        try { vaultPath(candidate, '', app.vault.configDir); } catch { continue; }
         if (candidate.startsWith(folder + '/') && await sameBytes(candidate)) return candidate;
     }
     if (showCandidates.length) {
         const incoming = await readArtwork(response.arrayBuffer);
         if (incoming) for (const candidate of new Set(showCandidates)) {
-            try { relativeNotePath(candidate); } catch { continue; }
+            try { vaultPath(candidate, '', app.vault.configDir); } catch { continue; }
             if (!candidate.startsWith(folder + '/')) continue;
             const image = await readImage(candidate);
             if (!image) continue;
@@ -62,7 +62,7 @@ export async function cacheCover(app: App, input: string, folder: string, stem: 
             if (saved && sameArtwork(incoming, saved)) return candidate;
         }
     }
-    const base = `${folder}/${safeName}`;
+    const base = `${folder}/${name}`;
     let path = `${base}.${extension}`;
     let digest: string | undefined;
     for (let suffix = 1; app.vault.getAbstractFileByPath(path); suffix++) {

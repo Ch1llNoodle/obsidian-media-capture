@@ -140,11 +140,8 @@ await(async () => {
                 status.textContent = t("已保存 {0} 页；重新打开本页后载入同一本书即可核对。", to - from);
             });
             action(root, t("同步微信读书划线"), async () => {
-                const safeTitle = value => String(value ?? "").normalize("NFKC")
-                    .replace(/[\\/:*?"<>|#[\]]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100)
-                    .replace(/[. ]+$/, "").replace(/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i, "_$&");
                 const key = value => encodeURIComponent(value).replaceAll("-", "%2D");
-                const quoteLine = line => "> " + line.replace(/[\\`[\]<>~]/g, "\\$&");
+                const quoteLine = line => "> " + records.markdownText(line);
                 const notebooks = (await records.services.fetchWereadNotebooks())
                     .filter(item => item && item.bookType !== 3 && ((item.noteCount ?? 0) > 0 || (item.reviewCount ?? 0) > 0));
                 await folder(`${base}/reading`);
@@ -154,7 +151,7 @@ await(async () => {
                     if (!highlights.length) continue;
                     const bookKey = key(item.bookId);
                     const marker = "<!-- weread-book:" + bookKey + " -->";
-                    const stem = base + "/reading/" + (safeTitle(item.title) || "WeRead");
+                    const stem = base + "/reading/" + records.safeName(item.title || "WeRead");
                     let notePath = stem + ".md";
                     let file = app.vault.getAbstractFileByPath(notePath);
                     if (file) {
@@ -633,7 +630,7 @@ await(async () => {
                     if (first < 0 || last <= first || first !== latest.lastIndexOf(start) || last !== latest.lastIndexOf(end))
                         throw Error(t("同步区域标记缺失，记录未替换。"));
                     const block = '^item-' + item.kind + '-' + item.id;
-                    const title = item.title.replace(/[\\[\]<>|]/g, '\\$&');
+                    const title = records.markdownText(item.title);
                     const row = '- ' + (item.date ? item.date + ' ' : '') + (item.cover ? '![|24](<' + item.cover + '>) ' : '') + '[' + title + '](<' + item.url + '>) ' + block;
                     const newline = latest.includes('\r\n') ? '\r\n' : '\n';
                     const rows = latest.slice(first + start.length, last).split(newline);

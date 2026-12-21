@@ -4,7 +4,7 @@
 
 #### 简体中文
 
-Media Capture 1.0.0 要求 **Obsidian 1.13.0** 或更高版本。 可先在起始页练习设置搜索，无需账号或 Dataview。
+Capture Sample 演示 Media Capture 的播客与视频采集，以及可选的阅读、剧集、课程、地点、学习、运动、任务记录与日记追踪示例。Media Capture 1.0.0 要求 **Obsidian 1.13.0** 或更高版本；可先在起始页练习设置搜索，无需账号或 Dataview。
 
 示例页无需填写密钥或口令。跨设备使用时请在 Media Capture 的 **服务连接** 中配置凭证同步。
 
@@ -16,7 +16,7 @@ Media Capture 1.0.0 要求 **Obsidian 1.13.0** 或更高版本。 可先在起�
 
 #### English
 
-Media Capture 1.0.0 requires **Obsidian 1.13.0** or later. Try settings search on the start page without an account or Dataview.
+Capture Sample demonstrates podcast and video capture alongside optional trackers for reading, series, courses, places, study, exercise, completed tasks, and Daily notes. Media Capture 1.0.0 requires **Obsidian 1.13.0** or later; try settings search on the start page without an account or Dataview.
 
 Keep keys and passphrases out of sample notes. Configure credential sync in Media Capture → **Services**.
 
@@ -28,7 +28,7 @@ Sample data stays under Capture Sample; media capture and task logging use your 
 
 #### Français
 
-Media Capture 1.0.0 nécessite **Obsidian 1.13.0** ou une version ultérieure. La page de démarrage propose un exercice de recherche sans compte ni Dataview.
+Capture Sample présente la capture de podcasts et vidéos ainsi que les suivis facultatifs de lecture, séries, cours, lieux, études, sport, tâches terminées et notes quotidiennes. Media Capture 1.0.0 nécessite **Obsidian 1.13.0** ou une version ultérieure ; la page de démarrage propose un exercice de recherche sans compte ni Dataview.
 
 Gardez les clés et phrases secrètes hors des notes exemples. Configurez la synchronisation dans Media Capture → **Services**.
 
@@ -40,7 +40,7 @@ Les données exemples restent dans Capture Sample ; médias et tâches suivent v
 
 #### 日本語
 
-Media Capture 1.0.0 には **Obsidian 1.13.0** 以降が必要です。 開始ページでアカウントや Dataview を使わずに設定の検索を試せます。
+Capture Sample では、ポッドキャストや動画の取り込みに加え、読書・シリーズ・コース・場所・学習・運動・完了タスク・デイリーノートの各トラッカーを試せます。Media Capture 1.0.0 には **Obsidian 1.13.0** 以降が必要です。開始ページでアカウントや Dataview を使わずに設定の検索を試せます。
 
 サンプルノートに鍵やパスフレーズを書き込まず、Media Capture の **サービス接続** で認証情報の同期を設定してください。
 
@@ -52,7 +52,7 @@ Media Capture 1.0.0 には **Obsidian 1.13.0** 以降が必要です。 開始�
 
 #### Deutsch
 
-Media Capture 1.0.0 erfordert **Obsidian 1.13.0** oder neuer. Auf der Startseite kannst du die Suche in den Einstellungen ohne Konto oder Dataview ausprobieren.
+Capture Sample zeigt die Erfassung von Podcasts und Videos sowie optionale Tracker für Lesen, Serien, Kurse, Orte, Lernen, Training, erledigte Aufgaben und tägliche Notizen. Media Capture 1.0.0 erfordert **Obsidian 1.13.0** oder neuer; auf der Startseite kannst du die Suche in den Einstellungen ohne Konto oder Dataview ausprobieren.
 
 Trage keine Schlüssel oder Passphrasen in Beispielnotizen ein. Konfiguriere die Synchronisierung in Media Capture → **Dienste**.
 

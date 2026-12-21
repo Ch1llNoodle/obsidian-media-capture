@@ -1,8 +1,10 @@
+import { vaultPath } from './vault-path';
+import { isMediaId } from './media-id';
 import { t } from './i18n';
 import { parseYaml, type Plugin, type TFile } from 'obsidian';
 import type { CaptureService } from './service';
 import type { CaptureItem, WriteRule } from './types';
-import { noteValues, relativeNotePath, renderEpisodeNote, withCoverWidth, type NoteValues } from './note-format';
+import { noteValues, renderEpisodeNote, withCoverWidth, type NoteValues } from './note-format';
 import { presetRules, rulePath, ruleTemplate } from './write-rules';
 import { ensureFolder, isMarkdownFile } from './storage';
 import { blockId, localDate, titleKey } from './core';
@@ -38,9 +40,7 @@ export class EpisodeNotes {
     }
 
     checkPath(path: string, allowCatalog = false): void {
-        relativeNotePath(path);
-        const config = this.podcast.app.vault.configDir?.toLowerCase();
-        if (config && (path.toLowerCase() === config || path.toLowerCase().startsWith(config + '/'))) throw new Error(t("单集笔记和模板不能使用笔记库配置目录。"));
+        vaultPath(path, '.md', this.podcast.app.vault.configDir);
         const settings = this.podcast.config;
         const reserved = [...(allowCatalog ? [] : this.podcast.catalogPaths), ...(['bookPath', 'moviePath', 'teleplayPath', 'musicPath', 'gamePath', 'theaterPath'] as const).map(key => settings[key])];
         if (reserved.some(value => value.toLowerCase() === path.toLowerCase())) throw new Error(t("单集笔记不能覆盖媒体记录或作品清单。"));
@@ -56,8 +56,9 @@ export class EpisodeNotes {
             this.metadata.set(id, values);
         }
         for (const [id, path] of Object.entries(record(value))) {
-            if (!/^[a-z][a-z0-9-]*::(douban-\d+|xiaoyuzhou-[a-f0-9]{24}|apple-\d+|youtube-[A-Za-z0-9_-]{11}|bilibili-(?:BV[A-Za-z0-9]{10}|av\d+)(?:-p\d+)?)$/.test(id) || typeof path !== 'string') throw new Error(t("Invalid output index: {0}. Expected rule::recordId.", id));
-            this.index.set(id, relativeNotePath(path));
+            const [rule, media, ...extra] = id.split('::');
+            if (!rule || !/^[a-z][a-z0-9-]{0,39}$/.test(rule) || !media || extra.length || !isMediaId(media) || typeof path !== 'string') throw new Error(t("Invalid output index: {0}. Expected rule::recordId.", id));
+            this.index.set(id, vaultPath(path, '.md', this.podcast.app.vault.configDir));
         }
     }
 
@@ -67,9 +68,10 @@ export class EpisodeNotes {
 
     paths(): string[] { return [...this.index.values()]; }
     values(id: string): NoteValues | undefined { const value = this.metadata.get(id); return value ? { ...value } : undefined; }
+    stage(id: string, values: NoteValues): void { this.metadata.set(id, { ...values }); }
     remember(id: string, values: NoteValues): Promise<void> { return this.rememberMany([{ id, values }]); }
     rememberMany(records: readonly { id: string; values: NoteValues }[]): Promise<void> {
-        for (const { id, values } of records) this.metadata.set(id, { ...values });
+        for (const { id, values } of records) this.stage(id, values);
         return this.persist();
     }
 
@@ -96,13 +98,13 @@ export class EpisodeNotes {
         catch { return ''; }
     }
 
-    async find(id: string, ruleId = 'notes'): Promise<TFile | null> {
+    async find(id: string, ruleId = 'notes', candidates?: () => TFile[]): Promise<TFile | null> {
         const vault = this.podcast.app.vault;
         const key = ruleId + '::' + id;
         const path = this.index.get(key);
         const indexed = path ? vault.getAbstractFileByPath(path) : null;
         if (isMarkdownFile(indexed) && await this.identity(indexed, ruleId) === id) { this.checkPath(indexed.path); return indexed; }
-        const matches = vault.getMarkdownFiles().filter(file => {
+        const matches = (candidates ? candidates() : vault.getMarkdownFiles()).filter(file => {
             const properties: unknown = this.podcast.app.metadataCache?.getFileCache(file)?.frontmatter;
             const props = record(properties);
             return props.media_capture_id === id && props.media_capture_rule === ruleId;
@@ -113,10 +115,10 @@ export class EpisodeNotes {
         return null;
     }
 
-    async prepare(item: CaptureItem, id: string, selected?: WriteRule): Promise<EpisodeNotePlan> {
+    async prepare(item: CaptureItem, id: string, selected?: WriteRule, candidates?: () => TFile[]): Promise<EpisodeNotePlan> {
         const rule = selected ?? presetRules(this.podcast.config, 'note').find(rule => rule.id === 'notes');
         if (!rule) throw new Error(t("没有可用的文件写入规则。"));
-        const existing = await this.find(id, rule.id);
+        const existing = await this.find(id, rule.id, candidates);
         if (existing) return { item, id, path: existing.path, template: '', existing, rule };
         const template = await ruleTemplate(this.podcast, rule);
         const values = noteValues(item, id, '', this.values(id)?.currentdate || localDate(), this.podcast.config.playbackIntegration);
@@ -139,8 +141,14 @@ export class EpisodeNotes {
 
     async save(plan: EpisodeNotePlan, coverPath: string): Promise<{ file: TFile; created: boolean }> {
         this.podcast.requireMedia();
-        const existing = await this.find(plan.id, plan.rule.id);
-        if (existing) return { file: existing, created: false };
+        const key = plan.rule.id + '::' + plan.id;
+        const path = this.index.get(key) ?? plan.path;
+        const current = this.podcast.app.vault.getAbstractFileByPath(path);
+        if (isMarkdownFile(current) && await this.identity(current, plan.rule.id) === plan.id) {
+            this.checkPath(current.path);
+            this.index.set(key, current.path);
+            return { file: current, created: false };
+        }
         if (plan.existing) throw new Error(t("单集笔记已被移除或标识已变化，请重新打开后重试。"));
         const vault = this.podcast.app.vault;
         const values = withCoverWidth(noteValues(plan.item, plan.id, coverPath, this.values(plan.id)?.currentdate || localDate(), this.podcast.config.playbackIntegration), plan.rule.coverWidth);
@@ -149,12 +157,11 @@ export class EpisodeNotes {
         if (folder) await ensureFolder(vault, folder);
         this.podcast.requireMedia();
         const file = await vault.create(plan.path, content);
-        this.index.set(plan.rule.id + '::' + plan.id, file.path);
+        this.index.set(key, file.path);
         this.metadata.set(plan.id, values);
-        try { await this.persist(); }
-        catch { throw new Error(t("单集笔记已创建，但索引未能保存；再次保存可找回原笔记。")); }
         return { file, created: true };
     }
 
-    private persist(): Promise<void> { return this.podcast.updateData({ noteIndex: Object.fromEntries(this.index), noteMetadata: Object.fromEntries(this.metadata) }); }
+    snapshot() { return { noteIndex: Object.fromEntries(this.index), noteMetadata: Object.fromEntries(this.metadata) }; }
+    private persist(): Promise<void> { return this.podcast.updateData(this.snapshot()); }
 }

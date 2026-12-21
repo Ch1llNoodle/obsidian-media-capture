@@ -40,7 +40,7 @@ La synchronisation chiffrée est disponible depuis la version 0.25.0. Utilisez l
 
 Le plugin chiffre les identifiants avec AES-256-GCM. Le stockage local des secrets conserve la clé de déverrouillage. La phrase secrète reste hors des fichiers synchronisés. Les modifications et suppressions sont répercutées. Conservez la phrase séparément. Si l’appareil ne peut pas conserver la clé, déverrouillez à nouveau après le redémarrage du plugin.
 
-Tous les identifiants sont chiffrés, même ceux des fonctions désactivées. Les valeurs locales sont prioritaires à l’activation et restent sur l’appareil. Ensuite seule la copie chiffrée est utilisée. Les anciennes sauvegardes peuvent contenir du texte en clair.
+Après la synchronisation, les identifiants locaux sont effacés. Sauvegardez ceux propres à cet appareil avant le déverrouillage. La synchronisation inclut les services désactivés. En cas de perte des paramètres chiffrés, restaurez `data.json` depuis un appareil synchronisé. Les identifiants en clair sont refusés.
 
 Sur le second appareil, choisissez **Vérifier la session** pour Douban ou **Vérifier la clé** pour WeRead si ce service est configuré. Cette requête en ligne vérifie l’accès sans importer de collections ni de passages. En cas de succès, aucun nouveau scan n’est nécessaire.
 

@@ -1,6 +1,6 @@
 > [English](Save-layouts.md) · **简体中文** · [Français](Save-layouts-fr.md) · [日本語](Save-layouts-ja.md) · [Deutsch](Save-layouts-de.md)
 
-打开 **设置 → Media Capture → 功能 → 功能设置**，选择预设后点击 **应用预设**。
+打开 **设置 → Media Capture → 保存方式**，选择预设后点击 **应用预设**。
 
 > [!NOTE]
 > 应用预设会停用自定义规则，保留其配置和已有文件。要恢复自定义输出，重新打开相应规则的开关。

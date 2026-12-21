@@ -40,7 +40,7 @@ Die verschlüsselte Synchronisierung ist ab 0.25.0 verfügbar. Verwende auf alle
 
 Das Plugin verschlüsselt Zugangsdaten mit AES-256-GCM. Der Schlüssel bleibt im lokalen Schlüsselspeicher. Die Passphrase wird nicht in synchronisierte Dateien geschrieben. Änderungen und Löschungen werden übernommen. Bewahre die Passphrase separat auf. Kann das Gerät den Schlüssel nicht speichern, entsperre das Plugin nach dem Neustart erneut.
 
-Alle Zugangsdaten werden verschlüsselt, auch für deaktivierte Funktionen. Lokale Werte haben bei der Aktivierung Vorrang und bleiben auf dem Gerät. Danach wird nur die verschlüsselte Kopie verwendet. Ältere Sicherungen können Klartext enthalten.
+Nach der Synchronisierung werden separate lokale Zugangsdaten gelöscht. Sichere vor dem Entsperren die nur auf diesem Gerät vorhandenen Zugangsdaten. Auch deaktivierte Dienste werden synchronisiert. Fehlen verschlüsselte Einstellungen, stelle `data.json` von einem synchronisierten Gerät wieder her. Zugangsdaten im Klartext werden abgelehnt.
 
 Ist Douban oder WeRead eingerichtet, wähle auf dem zweiten Gerät **Anmeldung prüfen** für Douban oder **Key prüfen** für WeRead. Die Onlineprüfung importiert keine Sammlungen oder Markierungen. Bei Erfolg ist kein neuer QR-Scan nötig.
 

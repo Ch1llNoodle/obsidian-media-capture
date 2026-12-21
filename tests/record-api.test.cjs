@@ -149,3 +149,16 @@ test('disabled Daily sources issue no requests, and source handles follow live s
     assert.equal(await daily.moon('city'),null);assert.equal(calls,0);
     config.dailySources.moon='wttr';assert.equal(await daily.moon('city'),'🌑');assert.equal(calls,1);
 });
+
+test('all record destinations reject config folders and nonportable paths before access', async () => {
+    const {records,files,app}=fixture();
+    app.vault.configDir='PrivateSettings';
+    for (const folder of ['.OBSIDIAN','folder/.git','PrivateSettings','NUL','trailing.','a#b','bad\tname']) {
+        assert.throws(()=>records.reading(folder+'/read.json'));
+        await assert.rejects(records.metadata(folder+'/Test.md',()=>{}));
+        await assert.rejects(records.place(folder,{}));
+        await assert.rejects(records.services.fetchDoubanItem('invalid',{imageFolder:folder}));
+    }
+    assert.throws(()=>records.series('not-json.md'));
+    assert.equal(files.size,0);
+});

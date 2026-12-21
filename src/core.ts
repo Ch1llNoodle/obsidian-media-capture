@@ -65,16 +65,12 @@ function stateOf(line: string | null | undefined) {
     return value;
 }
 
-function markdownText(value: string): string {
-    return String(value).replace(/\s+/g, " ").trim().replace(/\\/g, "\\\\").replace(/\[/g, "\\[").replace(/\]/g, "\\]").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
 function entryIdentity(line: string): (Episode & { title: string }) | null {
     const link = /(?:^|[^!])\[((?:\\.|[^\]])+)\]\(<(https:\/\/[^>]+)>\)/.exec(line);
     if (!link) return null;
     try {
         const episode = episodeUrl(link[2] ?? "");
-        return { ...episode, title: decode((link[1] ?? "").replace(/\\(.)/g, (match: string, character: string) => '\\[]*_`'.includes(character) ? character : match)) };
+        return { ...episode, title: decode((link[1] ?? "").replace(/\\(.)/g, (match: string, character: string) => '\\[]*_`~|'.includes(character) ? character : match)) };
     } catch { return null; }
 }
 
@@ -131,4 +127,4 @@ function updateCatalog(source: string, item: CaptureItem, cover: string, setting
 }
 
 
-export { recordDate, localDate, validDate, episodeUrl, blockId, stateOf, markdownText, entryIdentity, titleKey, findEntry, entryLine, updateCatalog };
+export { recordDate, localDate, validDate, episodeUrl, blockId, stateOf, entryIdentity, titleKey, findEntry, entryLine, updateCatalog };

@@ -1,8 +1,8 @@
+import { vaultPath } from './vault-path';
 import { defaultModules, defaultDailySources, moduleDefinitions, dailySourceDefinitions } from './modules';
 import { t } from './i18n';
 import type { CaptureSettingsData } from './types';
 import { validateSealed } from './credential-sync';
-import { validateCredentials } from './credentials';
 import { record, isRecord } from './validation';
 import { defaultRules, validateRules } from './write-rules';
 
@@ -26,7 +26,6 @@ export const DEFAULT_SETTINGS: Readonly<CaptureSettingsData> = Object.freeze(rul
     dailyIntegration: false,
     dailyFolder: 'Daily',
     dailyProperty: 'media',
-    credentials: [],
     credentialSync: undefined,
     bookPath: 'Recommendations/Books.md',
     moviePath: 'Recommendations/Movies.md',
@@ -35,18 +34,13 @@ export const DEFAULT_SETTINGS: Readonly<CaptureSettingsData> = Object.freeze(rul
     gamePath: 'Recommendations/Games.md',
     theaterPath: 'Recommendations/Theater.md',
 }));
-export function vaultPath(value: unknown, extension = ""): string {
-    if (typeof value !== "string") throw new Error(t("路径必须是文本。"));
-    const path = value.trim().replace(/\\/g, "/");
-    if (!path || path.startsWith("/") || /[:\r\n<>]/.test(path) || path.split("/").some(part => !part || part === "." || part === "..")) throw new Error(t("路径必须是库内相对路径，不能包含空目录、冒号或 ..。"));
-    if (extension && !path.toLowerCase().endsWith(extension)) throw new Error(t("文件路径必须以 {0} 结尾。", extension));
-    return path;
-}
-
-export function validateSettings(settings: unknown): CaptureSettingsData {
+export function validateSettings(settings: unknown, configDir = ''): CaptureSettingsData {
     const supplied = record(settings);
-    const result = ruleTargets({ ...DEFAULT_SETTINGS, modules: defaultModules(), dailySources: defaultDailySources(), writeRules: defaultRules(), credentials: [] });
-    for (const key of Object.keys(supplied)) if (!Object.prototype.hasOwnProperty.call(DEFAULT_SETTINGS, key) || ['catalogPath', 'entryHeading'].includes(key)) throw new Error(t("Unknown settings field: {0}.", key));
+    const result = ruleTargets({ ...DEFAULT_SETTINGS, modules: defaultModules(), dailySources: defaultDailySources(), writeRules: defaultRules() });
+    for (const key of Object.keys(supplied)) {
+        if (key === 'credentials' && Array.isArray(supplied.credentials) && !supplied.credentials.length) continue;
+        if (!Object.prototype.hasOwnProperty.call(DEFAULT_SETTINGS, key) || ['catalogPath', 'entryHeading'].includes(key)) throw new Error(t("Unknown settings field: {0}.", key));
+    }
     for (const key of ['taskLogHeading', 'videoCatalogPath', 'imageFolder', 'dailyFolder', 'dailyProperty', 'bookPath', 'moviePath', 'teleplayPath', 'musicPath', 'gamePath', 'theaterPath'] as const) {
         if (supplied[key] !== undefined) {
             if (typeof supplied[key] !== 'string') throw new Error(t("Setting {0} must be text.", key));
@@ -78,23 +72,20 @@ export function validateSettings(settings: unknown): CaptureSettingsData {
             result.dailySources[source.id] = value;
         }
     }
-    if (supplied.credentials !== undefined) result.credentials = validateCredentials(supplied.credentials);
-    if (supplied.credentialSync !== undefined) {
-        if (result.credentials.length) throw new Error(t('凭证同步口令错误或密文损坏。'));
-        result.credentialSync = validateSealed(supplied.credentialSync);
-    }
+    if (supplied.credentialSync !== undefined) result.credentialSync = validateSealed(supplied.credentialSync);
     result.taskLogHeading = result.taskLogHeading.trim();
     if (!/^#{1,6}\s+\S[^\r\n]*$/.test(result.taskLogHeading)) throw new Error(t('请填写任务完成记录的 Markdown 标题。'));
     if (supplied.writeRules !== undefined) result.writeRules = validateRules(supplied.writeRules);
-    result.videoCatalogPath = vaultPath(result.videoCatalogPath, '.md');
-    result.imageFolder = vaultPath(result.imageFolder);
-    result.dailyFolder = vaultPath(result.dailyFolder);
+    result.videoCatalogPath = vaultPath(result.videoCatalogPath, '.md', configDir);
+    result.imageFolder = vaultPath(result.imageFolder, '', configDir);
+    result.dailyFolder = vaultPath(result.dailyFolder, '', configDir);
     result.dailyProperty = result.dailyProperty.trim();
     if (!result.dailyProperty || /[\r\n]/.test(result.dailyProperty) || ['__proto__', 'constructor', 'prototype'].includes(result.dailyProperty)) throw new Error(t("Invalid daily property name."));
+    if (result.catalogPath) vaultPath(result.catalogPath, '.md', configDir);
     const mediaPaths = [result.catalogPath, result.videoCatalogPath].filter(Boolean).map(path => path.toLowerCase());
     if (new Set(mediaPaths).size !== mediaPaths.length) throw new Error(t("Podcast and video logs must use different paths."));
     for (const key of ['bookPath', 'moviePath', 'teleplayPath', 'musicPath', 'gamePath', 'theaterPath'] as const) {
-        result[key] = vaultPath(result[key], '.md');
+        result[key] = vaultPath(result[key], '.md', configDir);
         if (mediaPaths.includes(result[key].toLowerCase())) throw new Error(t("Work collections must not use media log paths."));
     }
     return result;
