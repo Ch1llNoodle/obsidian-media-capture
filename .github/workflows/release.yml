@@ -27,6 +27,9 @@ jobs:
                   npm ci
                   npm run check
 
+            - name: Package ready-to-open sample vault
+              run: node scripts/sample-vault.mjs
+
             - name: Check for optional styles
               id: styles
               run: |
@@ -36,6 +39,7 @@ jobs:
               uses: actions/attest@v4
               with:
                   subject-path: |
+                      release/sample.zip
                       release/media-capture/main.js
                       release/media-capture/manifest.json
                       release/media-capture/styles.css
@@ -45,7 +49,7 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
               run: |
                   tag="${GITHUB_REF#refs/tags/}"
-                  assets=(release/media-capture/main.js release/media-capture/manifest.json)
+                  assets=(release/sample.zip release/media-capture/main.js release/media-capture/manifest.json)
                   if [ "${{ steps.styles.outputs.exists }}" = "true" ]; then
                       assets+=(release/media-capture/styles.css)
                   fi

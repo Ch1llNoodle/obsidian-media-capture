@@ -11,6 +11,7 @@ export default defineConfig(
 		'esbuild.config.mjs',
 		'scripts/**/*.mjs',
 		'release',
+		'sample/.*/**',
 		'version-bump.mjs',
 		'versions.json',
 		'main.js',

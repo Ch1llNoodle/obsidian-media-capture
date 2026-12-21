@@ -1,0 +1,32 @@
+{
+  "dataview": {
+    "repo": "blacksmithgu/obsidian-dataview",
+    "version": "0.5.68",
+    "files": {
+      "LICENSE.txt": "17aef9ec4eb5b89ff105e257ae1d5c84adb3af0b6f596ae1c5726093bec6801c",
+      "main.js": "794e9eaede73920bb8d54b0eda4f5de2182d698cc638774500f24f14bcd4da0b",
+      "manifest.json": "9235db47112da81b85591c79ecb9ae2574e5e72207056e976472f90616286185",
+      "styles.css": "3306dd9032e00f989ba7233a37fd255bc4d3f4340cee661762e952f3f6aa1de9"
+    }
+  },
+  "templater-obsidian": {
+    "repo": "SilentVoid13/Templater",
+    "version": "2.27.0",
+    "files": {
+      "LICENSE.TXT": "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef",
+      "main.js": "0b4a22e7a3871f929e18656d9f3c7defd8588c9dc5845620b9a16e0adb7c9a2f",
+      "manifest.json": "a9d10df447b9ce60e72df775cea66f246dacaac1f2e508b023585552f08be900",
+      "styles.css": "67a6dd2d1d6dedca1287c334ca884ec4196433f71ca47388a0bd3eac14cf8b5f"
+    }
+  },
+  "maps": {
+    "repo": "obsidianmd/obsidian-maps",
+    "version": "0.2.2",
+    "files": {
+      "LICENSE": "08d05337d2e60b01d59a6c49e6b65616c6c40826ad55d928725418ed74f381ec",
+      "main.js": "ebe69bada2dfe5d1230ea5bf5406a0f35ccd6a6e62bb9b235ee623920545f05f",
+      "manifest.json": "6ad71e2fe4f6b425cfd9fddecbe1321894a0130e3c06c4e59f02889b3b7eed96",
+      "styles.css": "63f71db74e8f3ae39350d4265d03aaf8839ad3a098bcbe1e33f254258a8258f6"
+    }
+  }
+}

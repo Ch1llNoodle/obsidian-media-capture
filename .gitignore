@@ -19,6 +19,8 @@ main.js
 *.map
 
 # obsidian
+/sample/.obsidian/
+/sample/.trash/
 data.json
 records.json
 records.json.tmp
