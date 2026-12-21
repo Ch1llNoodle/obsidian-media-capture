@@ -1,6 +1,6 @@
 {
   "name": "media-capture",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Capture podcasts and videos as Markdown notes, with optional tracking for reading, series, courses, places, study, tasks, and Daily notes.",
   "author": "Ch1llNoodle",
   "repository": {
