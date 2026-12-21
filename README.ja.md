@@ -9,7 +9,7 @@
 
 Media Capture 1.0.0 には **Obsidian 1.13.0** 以降が必要です。
 
-- **BRAT（推奨）：** [BRAT](https://github.com/TfTHacker/obsidian42-brat) をインストールして有効化し、`Ch1llNoodle/obsidian-media-capture` を追加して公開リリースを選択したあと、**Media Capture** を有効化してください。
+- **コミュニティプラグイン（推奨）：** **設定 → コミュニティプラグイン → 閲覧** を開き、**Media Capture** を検索して **インストール**、続いて **有効化** してください。
 - **手動インストール：** [リリース](https://github.com/Ch1llNoodle/obsidian-media-capture/releases) から `main.js`、`manifest.json`、`styles.css` をダウンロードし、`<保管庫>/.obsidian/plugins/media-capture/` に配置して **設定 → コミュニティプラグイン** で有効化してください。
 
 > [!IMPORTANT]

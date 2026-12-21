@@ -4,11 +4,11 @@ Media Capture 1.0.0 nécessite **Obsidian 1.13.0** ou une version ultérieure.
 
 ## Installation
 
-### Option 1 : BRAT (recommandé)
+### Option 1 : Plugins communautaires (recommandé)
 
-1. Installez et activez **BRAT** depuis les **Plugins communautaires** d’Obsidian.
-2. Ajoutez le dépôt `Ch1llNoodle/obsidian-media-capture` et choisissez une version publiée.
-3. Activez **Media Capture** dans **Paramètres → Plugins communautaires**.
+1. Ouvrez **Paramètres → Plugins communautaires → Parcourir** dans Obsidian.
+2. Recherchez **Media Capture** puis sélectionnez **Installer**.
+3. Sélectionnez **Activer** pour démarrer **Media Capture**.
 
 ### Option 2 : Installation manuelle
 

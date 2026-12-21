@@ -9,7 +9,7 @@ Save podcasts from **Douban**, **Xiaoyuzhou**, and **Apple Podcasts**, and video
 
 Media Capture 1.0.0 requires **Obsidian 1.13.0** or later.
 
-- **BRAT (recommended):** Install and enable [BRAT](https://github.com/TfTHacker/obsidian42-brat), add `Ch1llNoodle/obsidian-media-capture`, select a published release, then enable **Media Capture**.
+- **Community plugins (recommended):** Open **Settings → Community plugins → Browse**, search for **Media Capture**, select **Install**, then **Enable**.
 - **Manual:** Download `main.js`, `manifest.json`, and `styles.css` from [Releases](https://github.com/Ch1llNoodle/obsidian-media-capture/releases), place them in `<Vault>/.obsidian/plugins/media-capture/`, then enable the plugin in **Settings → Community plugins**.
 
 > [!IMPORTANT]

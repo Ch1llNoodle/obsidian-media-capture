@@ -9,7 +9,7 @@ Enregistrez en Markdown les podcasts de **Douban**, **Xiaoyuzhou** et **Apple Po
 
 Media Capture 1.0.0 nécessite **Obsidian 1.13.0** ou une version ultérieure.
 
-- **BRAT (recommandé) :** installez et activez [BRAT](https://github.com/TfTHacker/obsidian42-brat), ajoutez `Ch1llNoodle/obsidian-media-capture`, choisissez une version publiée, puis activez **Media Capture**.
+- **Plugins communautaires (recommandé) :** ouvrez **Paramètres → Plugins communautaires → Parcourir**, recherchez **Media Capture**, sélectionnez **Installer**, puis **Activer**.
 - **Manuelle :** téléchargez `main.js`, `manifest.json` et `styles.css` depuis les [versions publiées](https://github.com/Ch1llNoodle/obsidian-media-capture/releases), placez-les dans `<Coffre>/.obsidian/plugins/media-capture/`, puis activez le plugin dans **Paramètres → Plugins communautaires**.
 
 > [!IMPORTANT]

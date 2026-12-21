@@ -9,7 +9,7 @@
 
 Media Capture 1.0.0 要求 **Obsidian 1.13.0** 或更高版本。
 
-- **BRAT（推荐）：** 安装并启用 [BRAT](https://github.com/TfTHacker/obsidian42-brat)，添加仓库 `Ch1llNoodle/obsidian-media-capture`，选择已发布版本，再启用 **Media Capture**。
+- **第三方插件市场（推荐）：** 打开 **设置 → 第三方插件 → 浏览**，搜索 **Media Capture**，选择 **安装** 并 **启用**。
 - **手动安装：** 从 [发布页](https://github.com/Ch1llNoodle/obsidian-media-capture/releases) 下载 `main.js`、`manifest.json`、`styles.css`，放入 `<笔记库>/.obsidian/plugins/media-capture/`，在 **设置 → 第三方插件** 中启用。
 
 > [!IMPORTANT]
