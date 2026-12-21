@@ -1,8 +1,11 @@
 ### Exemples Capture
 
+> [!tip] [[Capture Sample/fr/Bureau|Ouvrir le bureau]]
+> Choisissez **Jour exemple**, puis **Bilan**. La semaine compte 19 pages de lecture. Terminez la tâche de la veille dans le journal. Dans Œuvres, suivez le lien de Signal vers Orbit. Recherchez `optics` et ouvrez la fiche en parallèle.
+
 [[Capture Sample/Start|English]] · [[Capture Sample/zh-CN/开始使用|简体中文]] · [[Capture Sample/fr/Demarrer|Français]] · [[Capture Sample/ja/はじめに|日本語]] · [[Capture Sample/de/Starten|Deutsch]]
 
-Copiez tout le dossier Capture Sample à la racine du coffre, conservez son nom et ouvrez cette page. Activez Media Capture au préalable.
+Le coffre contient les extensions, modules et chemins préconfigurés. Les étapes d’installation concernent les copies dans un autre coffre.
 
 #### Premier média
 

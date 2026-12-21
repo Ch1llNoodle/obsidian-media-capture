@@ -17,11 +17,11 @@ await(async () => {
         return;
     }
     const records = plugin.records;
-    if (!records?.moduleEnabled?.(moduleId)) {
+    if (!records?.readFrontmatter || (kind !== 'desk' && !records.moduleEnabled(moduleId))) {
         dv.paragraph(t("先到 Media Capture → 功能开启本页对应的模块，再重新打开本页。"));
         return;
     }
-    const root = dv.container.createDiv();
+    const root = dv.container.createDiv({ cls: 'cs-tracker' });
     const status = root.createEl('p', { attr: { role: 'status', 'aria-live': 'polite' } });
     const today = () => {
         const parts = new Intl.DateTimeFormat('en', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
@@ -34,7 +34,7 @@ await(async () => {
         const element = label.createEl('input', { type });
         element.value = value;
         element.setAttribute('aria-label', name);
-        root.createEl('br');
+
         return element;
     };
     const action = (parent, name, work) => {
@@ -44,6 +44,7 @@ await(async () => {
             status.textContent = t("处理中…");
             try {
                 await work();
+                if (status.textContent === t("处理中…")) status.textContent = "";
             }
             catch (error) {
                 status.textContent = error.message ?? String(error);
@@ -64,7 +65,7 @@ await(async () => {
     };
     const diaryPath = date => `${base}/daily/${date}.md`;
     const ensureDay = async (date) => {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)))
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)) || new Date(date).toISOString().slice(0,10) !== date)
             throw Error(t("请选择有效日期。"));
         await folder(`${base}/daily`);
         const path = diaryPath(date);
@@ -91,15 +92,67 @@ await(async () => {
             return `https://www.youtube.com/playlist?list=${courseId.slice('youtube:'.length)}`;
         return '';
     };
+    // Provider IDs survive renames. A title is only a fallback when both sides are unique.
+    const blank = v => v == null || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.length);
+    const bookKey = id => encodeURIComponent(id).replaceAll('-', '%2D');
+    const bookMarker = id => '<!-- weread-book:' + bookKey(id) + ' -->';
+    const bookIndex = async () => {
+        const notes = [];
+        for (const file of app.vault.getMarkdownFiles().filter(f=>f.path.startsWith(base+'/reading/'))) {
+            const body = await app.vault.read(file);
+            const fm = records.readFrontmatter(body) ?? {};
+            notes.push({file, fm, body, title:String(fm.title || file.path.split('/').pop().slice(0,-3))});
+        }
+        return notes;
+    };
+    const cleanTitle = title => records.cleanBookTitle(title).normalize('NFKC');
+    function matchBook(notes, field, id, title, repeated) {
+        const ids = notes.filter(n=>String(n.fm[field] ?? '')===id ||
+            (field==='weread_id' && n.body.includes(bookMarker(id))));
+        if (ids.length) return ids.length===1 ? ids[0] : false;
+        const available = notes.filter(n=>blank(n.fm[field]) &&
+            (field!=='weread_id' || !n.body.includes('<!-- weread-book:')));
+        let found = available.filter(n=>n.title===title);
+        if (!found.length) found = available.filter(n=>cleanTitle(n.title)===cleanTitle(title));
+        if (found.length && (repeated || found.length!==1)) return false;
+        return found[0];
+    }
+    const fillBook = (file,field,id,book) => records.metadata(file.path,fm=>{
+        if (!blank(fm[field]) && String(fm[field])!==id) throw Error(t('内容已改变，请刷新后重试'));
+        fm[field] = id;
+        for (const key of ['author','translator']) if (blank(fm[key]) && book[key]) fm[key]=book[key];
+    });
+    async function linkBooks(entries, single=false) {
+        const notes = await bookIndex();
+        const seen = new Set();
+        let skipped=0;
+        for (const entry of entries) {
+            if (seen.has(entry.id)) continue;
+            seen.add(entry.id);
+            const repeated=entries.some(other=>other.id!==entry.id && cleanTitle(other.title)===cleanTitle(entry.title));
+            const match=matchBook(notes,'douban_id',String(entry.id),entry.originalTitle || entry.title,repeated);
+            if (match===false) { skipped++; continue; }
+            if (!match) continue;
+            const needDetail = blank(match.fm.author) && !entry.author || blank(match.fm.translator) && !match.fm.douban_id;
+            const details = !single && records.bookCreditsEnabled() && needDetail
+                ? await records.services.fetchDoubanItem(entry.url) : entry;
+            await fillBook(match.file,'douban_id',String(entry.id),{
+                author:entry.author || details.author, translator:details.translator,
+            });
+        }
+        return skipped ? ' '+t('身份冲突，已跳过 {0} 本书。',skipped) : '';
+    }
     try {
-        if (kind === 'reading') {
+        if (kind === 'desk') {
+            await dv.view(base+'/scripts/desk', {base, root, records, t, today, folder, ensureDay, diaryPath, action, status});
+        }
+        else if (kind === 'reading') {
             const store = records.reading(`${base}/data/reading.json`);
             const book = field(t("书名"), 'text', 'sample-book');
             const date = field(t("记录日期"), 'date', today());
             const start = field(t("起始页"), 'number');
             const end = field(t("当前页"), 'number');
             start.min = end.min = '0';
-            const savedBooks = root.createDiv();
             const renderSavedBooks = (data) => {
                 savedBooks.empty();
                 const latest = new Map();
@@ -140,33 +193,31 @@ await(async () => {
                 status.textContent = t("已保存 {0} 页；重新打开本页后载入同一本书即可核对。", to - from);
             });
             action(root, t("同步微信读书划线"), async () => {
-                const key = value => encodeURIComponent(value).replaceAll("-", "%2D");
                 const quoteLine = line => "> " + records.markdownText(line);
                 const notebooks = (await records.services.fetchWereadNotebooks())
                     .filter(item => item && item.bookType !== 3 && ((item.noteCount ?? 0) > 0 || (item.reviewCount ?? 0) > 0));
                 await folder(`${base}/reading`);
-                let updated = 0, added = 0;
+                const notes = await bookIndex();
+                let updated = 0, added = 0, skipped = 0;
                 for (const item of notebooks) {
                     const { highlights } = await records.services.fetchWereadHighlights(item.bookId);
                     if (!highlights.length) continue;
-                    const bookKey = key(item.bookId);
-                    const marker = "<!-- weread-book:" + bookKey + " -->";
-                    const stem = base + "/reading/" + records.safeName(item.title || "WeRead");
-                    let notePath = stem + ".md";
-                    let file = app.vault.getAbstractFileByPath(notePath);
-                    if (file) {
-                        const existing = await app.vault.read(file);
-                        if (existing.includes("<!-- weread-book:") && !existing.includes(marker)) {
-                            notePath = stem + " (" + bookKey + ").md";
-                            file = app.vault.getAbstractFileByPath(notePath);
-                        }
-                    }
+                    const marker = bookMarker(item.bookId);
+                    const repeated = notebooks.some(other=>other.bookId!==item.bookId && cleanTitle(other.title)===cleanTitle(item.title));
+                    const match = matchBook(notes,'weread_id',item.bookId,item.originalTitle || item.title,repeated);
+                    if (match===false) { skipped++; continue; }
+                    let file = match?.file;
                     if (!file) {
-                        file = await app.vault.create(notePath, `---\ntitle: ${JSON.stringify(item.title)}\n---\n\n### Notes\n\n### Quotes\n`);
+                        const stem = base + "/reading/" + records.safeName(item.title || "WeRead");
+                        const path = app.vault.getAbstractFileByPath(stem+'.md') ? stem+' ('+bookKey(item.bookId)+').md' : stem+'.md';
+                        if (app.vault.getAbstractFileByPath(path)) { skipped++; continue; }
+                        file = await app.vault.create(path, `---\ntitle: ${JSON.stringify(item.title)}\nkind: book\nweread_id: ${JSON.stringify(item.bookId)}\n---\n\n### Notes\n\n### Quotes\n`);
                     }
+                    await fillBook(file,'weread_id',item.bookId,item);
                     let bookAdded = 0;
                     await app.vault.process(file, latest => {
-                        if (latest.includes("<!-- weread-book:") && !latest.includes(marker))
+                        const id = records.readFrontmatter(latest)?.weread_id;
+                        if ((!blank(id) && String(id)!==item.bookId) || (latest.includes("<!-- weread-book:") && !latest.includes(marker)))
                             throw Error(t("同步区域标记缺失，记录未替换。"));
                         const existing = latest.replace(/\r\n/g, "\n") + "\n";
                         const positions = new Map();
@@ -187,7 +238,7 @@ await(async () => {
                             const body = String(quote.text ?? "").trim();
                             if (!body || seen.has(quote.id)) continue;
                             seen.add(quote.id);
-                            const identity = "<!-- weread-quote:" + key(quote.id) + " -->";
+                            const identity = "<!-- weread-quote:" + bookKey(quote.id) + " -->";
                             const lines = body.split(/\r?\n/).map(quoteLine);
                             if (quote.thought) {
                                 lines.push(">");
@@ -229,16 +280,16 @@ await(async () => {
                     });
                     if (bookAdded > 0) { updated++; added += bookAdded; }
                 }
-                status.textContent = added > 0
+                status.textContent = skipped ? t('身份冲突，已跳过 {0} 本书。',skipped) : added > 0
                     ? t("已同步微信读书划线：{0} 条（更新 {1} 本书）。", added, updated)
                     : t("微信读书划线已是最新（共 {0} 本书，无新增）。", notebooks.length);
             });
+            const savedBooks = root.createDiv();
             await load();
         }
         else if (kind === 'series') {
             const store = records.series(`${base}/data/series.json`);
             const query = field(t("剧集名称"));
-            const choices = root.createDiv(), progress = root.createDiv();
             const renderCompleted = async () => {
                 const day = await store.readDiary(diaryPath(today()));
                 const current = await store.readCurrent();
@@ -327,12 +378,12 @@ await(async () => {
                     });
                 status.textContent = results.length ? t("选择剧集，再选择季度。") : t("没有找到剧集，请换个名称。");
             });
+            const choices = root.createDiv(), progress = root.createDiv();
             await render();
         }
         else if (kind === 'courses') {
             const store = records.series(`${base}/data/courses.json`);
             const url = field(t("课程播放列表链接"));
-            const progress = root.createDiv();
             const render = async () => {
                 progress.empty();
                 const current = await store.readCurrent();
@@ -413,6 +464,7 @@ await(async () => {
                 status.textContent = t("已添加课程：{0}（共 {1} 集）。", fetched.title, fetched.episodes.length);
                 await render();
             });
+            const progress = root.createDiv();
             await render();
         }
         else if (kind === 'places') {
@@ -474,13 +526,13 @@ await(async () => {
                 mapHost.empty();
                 dv.el('div', buildMapSource(paths), { container: mapHost });
             };
-            const renderVisits = () => {
+            const renderVisits = saved => {
                 visitsHost.empty();
                 savedHost.empty();
                 const day = diaryPath(today());
                 const dayFile = app.vault.getAbstractFileByPath(day);
                 const rawPlaces = dayFile ? app.metadataCache.getFileCache(dayFile)?.frontmatter?.places : null;
-                const current = Array.isArray(rawPlaces) ? rawPlaces : rawPlaces ? [rawPlaces] : [];
+                const current = saved ?? (Array.isArray(rawPlaces) ? rawPlaces : rawPlaces ? [rawPlaces] : []);
                 if (current.length) {
                     visitsHost.createEl('p', { text: t("今日到访顺序：") });
                     current.forEach((entry, index) => {
@@ -489,22 +541,22 @@ await(async () => {
                         row.createEl('span', { text: `${index + 1}. ${linkLabel(entry)} ` });
                         if (index > 0) {
                             action(row, t("上移"), async () => {
-                                await records.moveLink(day, 'places', itemTarget, linkTarget(current[index - 1]), null);
+                                const updated = await records.moveLink(day, 'places', itemTarget, linkTarget(current[index - 1]), null);
                                 status.textContent = t("已调整到访顺序。");
-                                renderVisits();
+                                renderVisits(updated);
                             });
                         }
                         if (index < current.length - 1) {
                             action(row, t("下移"), async () => {
-                                await records.moveLink(day, 'places', itemTarget, null, linkTarget(current[index + 1]));
+                                const updated = await records.moveLink(day, 'places', itemTarget, null, linkTarget(current[index + 1]));
                                 status.textContent = t("已调整到访顺序。");
-                                renderVisits();
+                                renderVisits(updated);
                             });
                         }
                         action(row, t("移除"), async () => {
-                            await records.link(day, 'places', String(entry), false);
+                            const updated = await records.link(day, 'places', String(entry), false);
                             status.textContent = t("已从今日到访中移除；地点笔记仍保留。");
-                            renderVisits();
+                            renderVisits(updated);
                         });
                     });
                 }
@@ -517,9 +569,9 @@ await(async () => {
                         const name = target.split('/').pop();
                         action(savedHost, name, async () => {
                             const path = await ensureDay(today());
-                            await records.link(path, 'places', `[[${target}|${name}]]`, true);
+                            const updated = await records.link(path, 'places', `[[${target}|${name}]]`, true);
                             status.textContent = t("已记录已有地点到今天的示例日记。");
-                            renderVisits();
+                            renderVisits(updated);
                         });
                     }
                 }
@@ -531,9 +583,9 @@ await(async () => {
                     action(results, `${place.name} ${place.district}`, async () => {
                         const link = await records.place(`${base}/places`, place);
                         const path = await ensureDay(today());
-                        await records.link(path, 'places', `[[${link}|${place.name.replaceAll('[', '').replaceAll(']', '').replaceAll('|', '')}]]`, true);
+                        const updated = await records.link(path, 'places', `[[${link}|${place.name.replaceAll('[', '').replaceAll(']', '').replaceAll('|', '')}]]`, true);
                         status.textContent = t("地点已保存，到访链接已写入今天的示例日记。");
-                        renderVisits();
+                        renderVisits(updated);
                         await app.workspace.getLeaf(false).openFile(app.vault.getFileByPath(path));
                     });
                 status.textContent = places.length ? t("选择地点记录今天的到访。") : t("未找到地点。");
@@ -639,7 +691,7 @@ await(async () => {
                     else rows.splice(1, 0, row);
                     return latest.slice(0, first + start.length) + rows.join(newline) + latest.slice(last);
                 });
-                status.textContent = t("已添加：{0}", item.title);
+                status.textContent = t("已添加：{0}", item.title) + (item.kind==='book' ? await linkBooks([item],true) : '');
             });
             const typeLabel = root.createEl('label');
             typeLabel.createEl('span', { text: t("收藏类型") + ' ' });
@@ -649,7 +701,7 @@ await(async () => {
                 typeSelect.createEl('option', { value, text: label });
             }
             typeSelect.value = 'book';
-            root.createEl('br');
+
             action(root, t("同步豆瓣收藏"), async () => {
                 const path = input.path;
                 if (typeof path !== 'string' || !path.startsWith(base + '/'))
@@ -726,7 +778,7 @@ await(async () => {
                         }));
                     }
                 }
-                status.textContent = t("收藏已更新（共 {0} 条）；同步区之外的手写内容保留。", syncedEntries.length);
+                status.textContent = t("收藏已更新（共 {0} 条）；同步区之外的手写内容保留。", syncedEntries.length) + (syncKind==='book' ? await linkBooks(syncedEntries) : '');
             });
         }
     }

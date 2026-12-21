@@ -1,8 +1,11 @@
 ### Capture sample
 
+> [!tip] [[Capture Sample/Workbench|Try the workbench]]
+> Choose **Example day** and **Review**. The week includes 19 pages of Orbit. Go back to Journal to finish yesterday’s task. Under Works, select Signal and follow its link to Orbit. In Knowledge, search for `optics` and open the result in a split.
+
 [[Capture Sample/Start|English]] · [[Capture Sample/zh-CN/开始使用|简体中文]] · [[Capture Sample/fr/Demarrer|Français]] · [[Capture Sample/ja/はじめに|日本語]] · [[Capture Sample/de/Starten|Deutsch]]
 
-Copy all of Capture Sample to your vault root, keep its name, and open this page. Enable Media Capture first.
+The sample vault already includes the plugins, enabled modules and paths. Installation steps below apply when copying the notes into another vault.
 
 #### First media record
 

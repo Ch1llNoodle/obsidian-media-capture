@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "catalog": {
+    "sample-series": {
+      "name": "Orbit · Season 1",
+      "episodes": [
+        {
+          "number": 1,
+          "name": "Light"
+        },
+        {
+          "number": 2,
+          "name": "Shadow"
+        },
+        {
+          "number": 3,
+          "name": "Color"
+        }
+      ]
+    }
+  },
+  "current": {
+    "sample-series": {
+      "seasons": {
+        "sample-series": {
+          "watched": [
+            1
+          ],
+          "episodeNumbers": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    }
+  },
+  "days": {
+    "Capture Sample/daily/2026-01-06.md": {
+      "sample-series": {
+        "seasons": {
+          "sample-series": {
+            "watched": [
+              1
+            ],
+            "episodeNumbers": [
+              1,
+              2,
+              3
+            ]
+          }
+        }
+      }
+    }
+  }
+}

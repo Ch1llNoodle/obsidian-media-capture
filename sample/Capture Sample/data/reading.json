@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "days": {
+    "Capture Sample/daily/2026-01-05.md": {
+      "Orbit": {
+        "start": 12,
+        "end": 24
+      }
+    },
+    "Capture Sample/daily/2026-01-06.md": {
+      "Orbit": {
+        "start": 24,
+        "end": 31
+      }
+    }
+  }
+}

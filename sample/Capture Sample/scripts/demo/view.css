@@ -1,0 +1,73 @@
+.markdown-preview-view:has(.cs-tracker) {
+    --file-line-width: 52rem;
+    --file-margins: 20px clamp(14px, 3vw, 28px) 28px;
+}
+.markdown-preview-view:has(.cs-desk) { --file-line-width: 1460px; }
+.markdown-preview-view:has(.cs-tracker) .markdown-preview-section > .el-h3:first-of-type h3 { margin-top: 0; }
+.markdown-preview-view:has(.cs-tracker) .el-h3 h3 { font-weight: 650; letter-spacing: .02em; margin-bottom: 10px; }
+.markdown-preview-view:has(.cs-tracker) .el-p > p:has(> a.internal-link:first-child) {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 0 0 14px;
+}
+.markdown-preview-view:has(.cs-tracker) .el-p > p > a.internal-link {
+    display: inline-flex; padding: 4px 10px; border-radius: 999px;
+    font-size: .84em; line-height: 1.4; background: var(--background-secondary);
+    border: 1px solid var(--background-modifier-border); color: var(--text-normal); text-decoration: none;
+}
+.markdown-preview-view:has(.cs-tracker) .el-p > p > a.internal-link:hover {
+    color: var(--text-accent); background: var(--background-modifier-hover); border-color: var(--text-accent);
+}
+.markdown-preview-view:has(.cs-tracker) .callout {
+    border: 1px solid var(--background-modifier-border); border-radius: 10px; font-size: .9em;
+}
+.cs-tracker {
+    container-type: inline-size; color: var(--text-normal);
+    font-size: var(--font-ui-small); line-height: 1.55;
+}
+.cs-tracker:not(:has(.cs-desk)) {
+    border: 1px solid var(--background-modifier-border); border-radius: 12px;
+    background: var(--background-secondary); padding: 14px 16px;
+}
+.cs-tracker > [role=status]:empty { display: none; }
+.cs-tracker > [role=status]:not(:empty) {
+    margin: 0 0 12px; padding: 8px 12px; border-radius: 7px;
+    background: var(--background-modifier-hover); color: var(--text-accent); overflow-wrap: anywhere;
+}
+.cs-tracker > label {
+    display: grid; grid-template-columns: minmax(7em, 24%) minmax(0, 1fr);
+    align-items: center; gap: 6px 12px; margin-block: 10px; overflow-wrap: anywhere;
+}
+.cs-tracker > label :is(input,select) { width: 100%; min-width: 0; }
+.cs-tracker :is(select, input:not([type=checkbox]), button) {
+    border: 1px solid var(--background-modifier-border); border-radius: 7px; box-shadow: none;
+    max-width: 100%; background-color: var(--background-primary);
+    color: var(--text-normal); font-size: var(--font-ui-small);
+}
+.cs-tracker input:is([type=time],[type=date]) { height: var(--input-height); padding-inline: 8px; }
+.cs-tracker button {
+    white-space: normal; overflow-wrap: anywhere; cursor: pointer; min-height: 30px;
+    height: auto; padding: 4px 10px; background-image: none;
+}
+.cs-tracker button:hover { color: var(--text-accent); border-color: var(--text-accent); background-color: var(--background-modifier-hover); }
+.cs-tracker :is(input,button,select):focus-visible { outline: 2px solid var(--text-accent); outline-offset: 2px; }
+.cs-tracker > button, .cs-tracker > div:not(.cs-desk) button { margin: 4px 6px 4px 0; }
+.cs-tracker > button:first-of-type, .cs-tracker > button.mod-cta {
+    background: var(--interactive-accent); color: var(--text-on-accent); border-color: transparent;
+}
+.cs-tracker label:has(> input[type=checkbox]) {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin: 6px 12px 6px 0; vertical-align: middle;
+}
+.cs-tracker label > input[type=checkbox] { margin: 0; flex: none; }
+.cs-tracker label > input[type=checkbox] + span { overflow-wrap: anywhere; }
+.cs-tracker > div > label:has(input[type=checkbox]) {
+    border: 1px solid var(--background-modifier-border); border-radius: 7px; padding: 6px 9px; cursor: pointer;
+}
+.cs-tracker > div > label:has(input:checked) { background: var(--background-modifier-hover); color: var(--text-accent); }
+.cs-tracker > div:has(> label > input[type=checkbox]) > div:has(> p) {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    margin-top: 12px; border-top: 1px solid var(--background-modifier-border); padding-top: 10px;
+}
+.cs-tracker > div:has(> label > input[type=checkbox]) > div > p { margin: 0 auto 0 0; font-weight: 600; }
+@container (max-width: 390px) {
+    .cs-tracker > label { grid-template-columns: minmax(0, 1fr); }
+}

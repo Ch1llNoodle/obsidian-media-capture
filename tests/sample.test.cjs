@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {attach} = require('./record-fixture.cjs');
 const sample = path.join(__dirname, '../sample/Capture Sample');
-const source = fs.readFileSync(path.join(sample, 'scripts/demo.js'), 'utf8');
+const source = fs.readFileSync(path.join(sample, 'scripts/demo/view.js'), 'utf8');
 const AsyncFunction = Object.getPrototypeOf(async function(){}).constructor;
 const run = new AsyncFunction('app','dv','input',source);
 function readDailyTemplate(...segments) {
@@ -169,7 +169,7 @@ test('sample links, view paths and Daily template work without private configura
     for(const name of markdownFiles(sample)) {
         const text=fs.readFileSync(path.join(sample,name),'utf8');
         for(const match of text.matchAll(/\[\[(.*?)(?:\\?\|.*?)?\]\]/g)) assert(fs.existsSync(path.join(sample,'..',match[1]+'.md')),match[1]);
-        for(const match of text.matchAll(/dv\.view\("([^"]+)"/g)) assert(fs.existsSync(path.join(sample,'..',match[1]+'.js')));
+        for(const match of text.matchAll(/dv\.view\("([^"]+)"/g)) assert(fs.existsSync(path.join(sample,'..',match[1],'view.js')));
     }
     const f=fixture();Object.keys(f.config.dailySources).forEach(key=>{f.config.dailySources[key]='none';});
     const template=readDailyTemplate('templates/Daily.md');
@@ -520,4 +520,244 @@ test('daily templates keep network data on a single escaped line in every langua
         assert(!text.includes('\n### extra') && !text.includes('~~~') && !text.includes('[[link]]') && !text.includes('`inline`'),lang);
         assert(text.includes('&lt;tag&gt;') && text.includes('## Notes'),lang);
     }
+});
+
+function deskFixture() {
+    const f=fixture();
+    const yaml=require('yaml');
+    for (const path of ['daily/2026-01-05.md','daily/2026-01-06.md','reading/Orbit.md','works/Signal.md','knowledge/Parallax.md','places/Greenwich.md','data/reading.json','data/series.json','data/courses.json']) {
+        f.files.set('Capture Sample/'+path,fs.readFileSync(require('path').join(sample,path),'utf8'));
+    }
+    f.app.fileManager.processFrontMatter=async(file,fn)=>f.app.vault.process(file,src=>{
+        const data=f.records.readFrontmatter(src) ?? {};
+        fn(data);
+        return '---\n'+yaml.stringify(data)+'---\n'+src.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/,'');
+    });
+    f.fm=path=>f.records.readFrontmatter(f.files.get('Capture Sample/'+path+'.md'));
+    return f;
+}
+
+test('sample workbench loads five locales offline with no writes or optional modules',async()=>{
+    const f=deskFixture(), saved=[...f.files];
+    for(const id of Object.keys(f.config.modules)) f.config.modules[id]=false;
+    for(const [lang,labels] of Object.entries({
+        zh:['回顾','作品','知识库','日记'], en:['Review','Works','Knowledge','Journal'],
+        de:['Rückblick','Werke','Wissen','Tagebuch'], ja:['振り返り','作品','知識','日記'], fr:['Bilan','Œuvres','Connaissances','Journal'],
+    })) {
+        const root=await f.view('desk',lang);
+        for (const label of labels) {
+            await f.button(root,label).click();
+            assert.equal(all(root).find(el=>el.attr?.role==='status').textContent,'');
+            if (!['zh','ja'].includes(lang)) assert(!all(root).some(el=>/[\u3400-\u9fff]/.test(el.text??'')),lang);
+        }
+    }
+    assert.deepEqual([...f.files],saved);
+    assert.equal(f.requests(),0);
+});
+
+test('sample dashboard joins page deltas, sleep, tasks, goals and yearly heatmap without touching other folders',async()=>{
+    const f=deskFixture();
+    const outside='daily/2026-01-05.md';
+    f.files.set(outside,'- [ ] private');
+    const root=await f.view('desk');
+    const click=async label=>f.button(root,label).click();
+    await click('示例日期');
+    assert(!all(root).some(n=>n.text==='private'));
+    await click('完成');
+    assert(f.files.get('Capture Sample/daily/2026-01-05.md').includes('- [x] Orbit'));
+    f.input(root,'新任务').value='[[link]]';
+    await click('添加任务');
+    assert(f.files.get('Capture Sample/daily/2026-01-06.md').includes('- [ ] \\[\\[link\\]\\]'));
+    f.input(root,'方向').value='New';
+    await click('保存日记');
+    await click('增加');
+    assert.equal(f.fm('daily/2026-01-06').readingMinutes,1);
+    assert.equal(f.fm('daily/2026-01-06').focus,'New');
+    await click('回顾');
+    const metric=async value=>{const field=f.input(root,'指标');field.value=value;await field.change();};
+    await metric('pages');
+    assert(all(root).some(x=>x.text?.includes('合计 19')));
+    for (const key of ['episodes','lessons','places']) {
+        await metric(key);
+        assert(all(root).some(x=>x.text?.includes('合计 1')),key);
+    }
+    await metric('sleep');
+    assert(all(root).some(x=>x.text?.includes('平均 7.25')));
+    await click('本月');
+    await click('打开复盘');
+    assert(f.files.has('Capture Sample/reviews/2026-01.md'));
+    await click('全年');
+    assert.equal(all(root).filter(el=>el['data-level']!==undefined).length,365);
+    assert.equal(f.files.get(outside),'- [ ] private');
+    assert.equal(f.requests(),0);
+});
+
+test('sample works support completion, links, daily selection, excerpts, knowledge filtering and note creation',async()=>{
+    const f=deskFixture(), root=await f.view('desk');
+    const click=async label=>f.button(root,label).click();
+    await click('示例日期');
+    await click('作品');
+    await click('进行中 → 完成');
+    assert.equal(f.fm('reading/Orbit').state,'completed');
+    await click('记录到日记');
+    assert.equal(f.fm('daily/2026-01-06').activities.length,2);
+    await click('取消当天记录');
+    assert.equal(f.fm('daily/2026-01-06').activities.length,1);
+    f.input(root,'摘抄').value='Excerpt\n### Heading';
+    await click('保存摘抄');
+    assert(f.files.get('Capture Sample/reading/Orbit.md').includes('> Excerpt \\#\\#\\# Heading'));
+    await click('添加关联');await click('添加关联');
+    assert.deepEqual(f.fm('reading/Orbit').related,['[[Capture Sample/works/Signal]]']);
+    await click('知识库');
+    f.input(root,'标题或标签').value='optics';
+    await click('筛选');await click('分屏研读');
+    assert.equal(f.opened.at(-1),'Capture Sample/knowledge/Parallax.md');
+    f.input(root,'标题').value='Notes';
+    await click('新建笔记');
+    assert.equal(f.fm('knowledge/Notes').kind,'note');
+    assert.equal(f.opened.at(-1),'Capture Sample/knowledge/Notes.md');
+    assert.equal(f.requests(),0);
+});
+
+test('sample links book identities across services, preserves manual credits and follows renamed notes',async()=>{
+    const f=deskFixture();
+    f.files.set('Capture Sample/reading/Orbit.md','---\ntitle: Orbit\nauthor:\n  - A\n  - B\n---\n### Notes\nKeep\n');
+    const p='Capture Sample/zh-CN/豆瓣收藏.md';
+    f.files.set(p,fs.readFileSync(path.join(sample,'zh-CN/豆瓣收藏.md'),'utf8'));
+    f.records.services.fetchDoubanItem=async()=>({title:'Orbit',id:'123',kind:'book',author:'Remote',translator:'C',url:'https://book.douban.com/subject/123/'});
+    await f.button(await f.view('douban'),'添加条目').click();
+    f.records.services.fetchWereadNotebooks=async()=>[{bookId:'w',title:'Orbit',author:'Remote',noteCount:1}];
+    f.records.services.fetchWereadHighlights=async()=>({highlights:[{id:'x',text:'Text'}]});
+    const sync=async()=>f.button(await f.view('reading'),'同步微信读书划线').click();
+    await sync();
+    const fm=f.fm('reading/Orbit');
+    assert.equal(fm.douban_id,'123');
+    assert.equal(fm.weread_id,'w');
+    assert.deepEqual(fm.author,['A','B']);
+    assert.equal(fm.translator,'C');
+    f.files.set('Capture Sample/reading/Renamed.md',f.files.get('Capture Sample/reading/Orbit.md'));
+    f.files.delete('Capture Sample/reading/Orbit.md');
+    await sync();
+    assert(!f.files.has('Capture Sample/reading/Orbit.md'));
+    assert(f.files.get('Capture Sample/reading/Renamed.md').includes('Keep'));
+});
+
+test('bundled offline series, courses and place can be reused without credentials', async()=>{
+    const f=deskFixture();
+    for (const key of ['series','courses']) {
+        const page=await f.view(key);
+        const boxes=all(page).filter(n=>n.type==='checkbox');
+        assert.equal(boxes.length,3);
+        assert.equal(boxes[0].checked,true);
+        boxes[1].checked=true;
+        await boxes[1].change();
+        const data=JSON.parse(f.files.get('Capture Sample/data/'+key+'.json'));
+        assert.deepEqual(data.current['sample-'+key].seasons['sample-'+key].watched,[1,2]);
+    }
+    const page=await f.view('places');
+    await f.button(page,'Greenwich').click();
+    assert([...f.files.keys()].some(p=>p.startsWith('Capture Sample/daily/') && f.fm(p.slice(15,-3)).places?.some(place=>place.includes('Greenwich|'))));
+    assert.equal(f.requests(),0);
+});
+
+test('sample workbench creates linked notes from sample catalogs and refuses to overwrite an existing note',async()=>{
+    const f=deskFixture();
+    f.files.set('Capture Sample/Podcasts.md','- 2026-01-06 [Wave](<https://example.org/>) <!-- media-state: completed --> ^apple-42\n');
+    f.files.set('Capture Sample/Douban.md','- 2026-01-06 [Book](<https://book.douban.com/subject/123/>) <!-- douban-state: 在读 --> ^douban-123');
+    const root=await f.view('desk');
+    await f.button(root,'作品').click();
+    const buttons=()=>all(root).filter(n=>n.tag==='button'&&n.text==='创建摘抄笔记');
+    await buttons()[0].click();
+    assert.equal(f.fm('works/Wave').source,'[[Capture Sample/Podcasts#^apple-42]]');
+    await buttons()[1].click();
+    assert.equal(f.fm('reading/Book').douban_id,'123');
+    const initial=f.files.get('Capture Sample/reading/Book.md');
+    f.input(root,'标题').value='Book';
+    await f.button(root,'新建作品').click();
+    assert.equal(f.files.get('Capture Sample/reading/Book.md'),initial);
+    assert.equal(f.requests(),0);
+});
+
+test('sample desk rejects invalid dates and stale edits', async()=>{
+    const f=deskFixture(), root=await f.view('desk');
+    await f.button(root,'示例日期').click();
+    const path='Capture Sample/daily/2026-01-06.md';
+    f.files.set(path,f.files.get(path).replace('focus: Signal','focus: Manual'));
+    await f.button(root,'保存日记').click();
+    assert.equal(f.fm('daily/2026-01-06').focus,'Manual');
+    const before=[...f.files],date=f.input(root,'记录日期');
+    date.value='2026-02-30';await date.change();
+    assert.equal(all(root).find(n=>n.attr?.role==='status').textContent,'请选择有效日期。');
+    assert.deepEqual([...f.files],before);
+});
+
+test('workbench preserves unsaved journal fields and goal selection while adding tasks and progress', async()=>{
+    const f=deskFixture(), root=await f.view('desk');
+    const click=async label=>f.button(root,label).click();
+    await click('示例日期');
+    assert.equal(all(root).filter(el=>el.cls?.startsWith('cs-card ')).length,4);
+    assert.equal(all(root).filter(el=>el.cls==='cs-summary').length,2);
+    f.input(root,'方向').value='Draft';
+    f.input(root,'目标').value='exerciseMinutes';
+    f.input(root,'数量').value='10';
+    await click('增加');
+    f.input(root,'新任务').value='Review';
+    await click('添加任务');
+    assert.equal(f.input(root,'方向').value,'Draft');
+    assert.equal(f.input(root,'目标').value,'exerciseMinutes');
+    assert.equal(f.fm('daily/2026-01-06').exerciseMinutes,10);
+    assert.equal(f.input(root,'新任务').value,'');
+    await click('保存日记');
+    assert.equal(f.fm('daily/2026-01-06').focus,'Draft');
+    assert.equal(f.requests(),0);
+});
+
+test('tracker controls precede collapsible help in every language',()=>{
+    let count=0;
+    for (const name of markdownFiles(sample)) {
+        const page=fs.readFileSync(path.join(sample,name),'utf8');
+        if (!page.includes('dv.view("Capture Sample/scripts/demo"')) continue;
+        assert(page.indexOf('dv.view(')<page.search(/^> \[!(?:example|info)\]-/m),name);
+        assert(!page.split(/\r?\n/).some(line=>line.startsWith('> ')&&((line.match(/\*\*/g)??[]).length%2)),name);
+        count++;
+    }
+    assert.equal(count,40);
+});
+
+test('sample weight and place controls show committed changes before Obsidian refreshes its metadata cache',async()=>{
+    const f=fixture();
+    f.app.metadataCache.getFileCache=()=>({frontmatter:{weight:68}});
+    const exercise=await f.view('exercise');
+    f.input(exercise,'体重日期').value='2026-01-06';
+    f.input(exercise,'体重（kg）').value='62.2';
+    await f.button(exercise,'保存体重').click();
+    assert.equal(f.input(exercise,'体重（kg）').value,'62.2');
+    f.input(exercise,'体重（kg）').value='';
+    await f.button(exercise,'保存体重').click();
+    assert.equal(f.input(exercise,'体重（kg）').value,'');
+    f.files.set('Capture Sample/places/Greenwich.md','');
+    const places=await f.view('places');
+    await f.button(places,'Greenwich').click();
+    assert(f.button(places,'移除'));
+    await f.button(places,'移除').click();
+    assert(!f.button(places,'移除'));
+    assert.equal(f.requests(),0);
+});
+
+test('sample workbench uses the same generic fields and activities in every locale', async()=>{
+    const f=deskFixture();
+    for(const [lang,knowledge] of Object.entries({zh:'知识库',en:'Knowledge',fr:'Connaissances',ja:'知識',de:'Wissen'})){
+        const root=await f.view('desk',lang);
+        const options=()=>all(root).filter(node=>node.tag==='select')[0].children.map(node=>node.value);
+        assert.deepEqual(options(),['readingMinutes','studyMinutes','exerciseMinutes']);
+        await f.button(root,knowledge).click();
+        assert.deepEqual(options(),['note','reference','thinking','project']);
+    }
+    const root=await f.view('desk');
+    for (const label of ['示例日期','回顾']) await f.button(root,label).click();
+    const metric=f.input(root,'指标');
+    metric.value='readingMinutes';
+    await metric.change();
+    assert(all(root).some(n=>n.text?.includes('合计 25')));
+    assert.equal(f.requests(),0);
 });

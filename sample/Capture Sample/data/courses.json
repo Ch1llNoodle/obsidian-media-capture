@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "catalog": {
+    "sample-courses": {
+      "name": "Optics",
+      "episodes": [
+        {
+          "number": 1,
+          "name": "Light"
+        },
+        {
+          "number": 2,
+          "name": "Shadow"
+        },
+        {
+          "number": 3,
+          "name": "Color"
+        }
+      ]
+    }
+  },
+  "current": {
+    "sample-courses": {
+      "seasons": {
+        "sample-courses": {
+          "watched": [
+            1
+          ],
+          "episodeNumbers": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    }
+  },
+  "days": {
+    "Capture Sample/daily/2026-01-06.md": {
+      "sample-courses": {
+        "seasons": {
+          "sample-courses": {
+            "watched": [
+              1
+            ],
+            "episodeNumbers": [
+              1,
+              2,
+              3
+            ]
+          }
+        }
+      }
+    }
+  }
+}

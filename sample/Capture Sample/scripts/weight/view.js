@@ -53,7 +53,7 @@ await (async () => {
         valueInput.value = match ? String(match.value) : '';
     }
 
-    async function loadWeights() {
+    async function loadWeights(changedDate, changedWeight) {
         const todayIso = today();
         const found = [];
         for (const file of app.vault.getMarkdownFiles()) {
@@ -63,6 +63,10 @@ await (async () => {
             if (!match) continue;
             const date = match[1];
             if (date > todayIso) continue;
+            if (date === changedDate) {
+                if (changedWeight !== null) found.push({ date, path: file.path, value: changedWeight });
+                continue;
+            }
             const cached = app.metadataCache.getFileCache(file)?.frontmatter;
             let weight = cached && 'weight' in cached ? parseWeight(cached.weight) : null;
             if (weight === null && (!cached || !('weight' in cached))) {
@@ -224,7 +228,7 @@ await (async () => {
                 if (app.vault.getAbstractFileByPath(existingPath)) {
                     await records.metadata(existingPath, data => { delete data.weight; });
                 }
-                await loadWeights();
+                await loadWeights(dateInput.value, null);
                 syncInputForDate();
                 renderChart();
                 status.textContent = t('已清除该日体重。');
@@ -235,7 +239,7 @@ await (async () => {
             const rounded = Math.round(parsed * 100) / 100;
             const path = await ensureDay(dateInput.value);
             await records.metadata(path, data => { data.weight = rounded; });
-            await loadWeights();
+            await loadWeights(dateInput.value, rounded);
             syncInputForDate();
             renderChart();
             status.textContent = t('已保存体重：{0} kg。', rounded);
