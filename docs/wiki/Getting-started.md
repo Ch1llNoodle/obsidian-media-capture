@@ -1,6 +1,6 @@
 > **English** · [简体中文](Getting-started-zh-CN.md) · [Français](Getting-started-fr.md) · [日本語](Getting-started-ja.md) · [Deutsch](Getting-started-de.md)
 
-Media Capture 0.26.0 requires **Obsidian 1.13.0** or later.
+Media Capture 1.0.0 requires **Obsidian 1.13.0** or later.
 
 ## Installation
 

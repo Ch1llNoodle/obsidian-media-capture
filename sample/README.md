@@ -4,7 +4,7 @@
 
 #### 简体中文
 
-Media Capture 0.26.0 要求 **Obsidian 1.13.0** 或更高版本。 可先在起始页练习设置搜索，无需账号或 Dataview。
+Media Capture 1.0.0 要求 **Obsidian 1.13.0** 或更高版本。 可先在起始页练习设置搜索，无需账号或 Dataview。
 
 示例页无需填写密钥或口令。跨设备使用时请在 Media Capture 的 **服务连接** 中配置凭证同步。
 
@@ -16,7 +16,7 @@ Media Capture 0.26.0 要求 **Obsidian 1.13.0** 或更高版本。 可先在起�
 
 #### English
 
-Media Capture 0.26.0 requires **Obsidian 1.13.0** or later. Try settings search on the start page without an account or Dataview.
+Media Capture 1.0.0 requires **Obsidian 1.13.0** or later. Try settings search on the start page without an account or Dataview.
 
 Keep keys and passphrases out of sample notes. Configure credential sync in Media Capture → **Services**.
 
@@ -28,7 +28,7 @@ Sample data stays under Capture Sample; media capture and task logging use your 
 
 #### Français
 
-Media Capture 0.26.0 nécessite **Obsidian 1.13.0** ou une version ultérieure. La page de démarrage propose un exercice de recherche sans compte ni Dataview.
+Media Capture 1.0.0 nécessite **Obsidian 1.13.0** ou une version ultérieure. La page de démarrage propose un exercice de recherche sans compte ni Dataview.
 
 Gardez les clés et phrases secrètes hors des notes exemples. Configurez la synchronisation dans Media Capture → **Services**.
 
@@ -40,7 +40,7 @@ Les données exemples restent dans Capture Sample ; médias et tâches suivent v
 
 #### 日本語
 
-Media Capture 0.26.0 には **Obsidian 1.13.0** 以降が必要です。 開始ページでアカウントや Dataview を使わずに設定の検索を試せます。
+Media Capture 1.0.0 には **Obsidian 1.13.0** 以降が必要です。 開始ページでアカウントや Dataview を使わずに設定の検索を試せます。
 
 サンプルノートに鍵やパスフレーズを書き込まず、Media Capture の **サービス接続** で認証情報の同期を設定してください。
 
@@ -52,7 +52,7 @@ Media Capture 0.26.0 には **Obsidian 1.13.0** 以降が必要です。 開始�
 
 #### Deutsch
 
-Media Capture 0.26.0 erfordert **Obsidian 1.13.0** oder neuer. Auf der Startseite kannst du die Suche in den Einstellungen ohne Konto oder Dataview ausprobieren.
+Media Capture 1.0.0 erfordert **Obsidian 1.13.0** oder neuer. Auf der Startseite kannst du die Suche in den Einstellungen ohne Konto oder Dataview ausprobieren.
 
 Trage keine Schlüssel oder Passphrasen in Beispielnotizen ein. Konfiguriere die Synchronisierung in Media Capture → **Dienste**.
 

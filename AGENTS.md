@@ -275,6 +275,7 @@ this.registerInterval(
 - `.deploy.local.json` is personal configuration and must remain ignored. Never commit an absolute personal vault path.
 - Deployment uses a fixed runtime-file allowlist. Never overwrite or delete the installed `data.json`, and never deploy the source repository or node_modules.
 - After changing output paths, update the release workflow, both README files, and deployment tests together.
+- When Obsidian CLI is enabled (**Settings → General → Advanced → Command line interface**), verify local deploys directly against the running app instead of manual reload/screenshot loops: run `obsidian dev:debug on` once, then after `npm run deploy` run `obsidian plugin:reload id=media-capture`, `obsidian dev:errors`, `obsidian dev:console level=error`, and `obsidian dev:screenshot` (plus `obsidian dev:mobile on` when checking mobile layout).
 
 ## Bilingual documentation
 

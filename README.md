@@ -7,7 +7,7 @@ Save podcasts from **Douban**, **Xiaoyuzhou**, and **Apple Podcasts**, and video
 
 #### Installation
 
-Media Capture 0.26.0 requires **Obsidian 1.13.0** or later.
+Media Capture 1.0.0 requires **Obsidian 1.13.0** or later.
 
 - **BRAT (recommended):** Install and enable [BRAT](https://github.com/TfTHacker/obsidian42-brat), add `Ch1llNoodle/obsidian-media-capture`, select a published release, then enable **Media Capture**.
 - **Manual:** Download `main.js`, `manifest.json`, and `styles.css` from [Releases](https://github.com/Ch1llNoodle/obsidian-media-capture/releases), place them in `<Vault>/.obsidian/plugins/media-capture/`, then enable the plugin in **Settings → Community plugins**.
@@ -55,17 +55,16 @@ The plugin encrypts credentials with AES-256-GCM. Local secret storage remembers
 
 #### Data & network
 
-- **Local files:** `data.json` stores settings; `records.json` stores captured metadata and output indexes. Keep both when syncing devices, and remove credentials before sharing configuration. Sample tracking data stays inside `Capture Sample`.
-- **Network requests:** Capture and cover repair contact media platforms, public directories, and image services. Enabled search, sync, and Daily sources contact their respective providers. DeepSeek receives the template’s prompt; Douban collection requests use a login cookie; optional WeRead highlight sync uses its API key. **The plugin contains no telemetry.** See the [User Guide](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki) for provider details and troubleshooting.
+- **Local files & vault scope:** The plugin reads and writes only inside the current Obsidian vault and never accesses files outside the vault. `data.json` stores settings; `records.json` stores captured metadata and output indexes; API keys and tokens stay in Obsidian’s local secret storage by default (or AES-256-GCM encrypted in `data.json` if encrypted sync is enabled). Keep both files when syncing devices, and remove credentials before sharing configuration. Sample tracking data stays inside `Capture Sample`.
+- **Vault scanning & bulk edits:** Core media capture does not scan your vault. When optional **Task logging** is enabled, the plugin reads vault Markdown files via Obsidian’s cache to build a baseline of existing tasks. **Apply note template** scans matching captured notes before rewriting them; it previews changes first and saves a `.media-capture-backup` copy alongside rewritten files, and you should still back up your vault before bulk template updates.
+- **Accounts & network requests:** Core media capture is free and requires no account or API key. Capture and cover repair contact media platforms, public directories, and image services. Optional search, sync, and Daily sources use your own third-party accounts or API keys and contact only their respective providers. DeepSeek receives the template’s prompt; Douban collection requests use a login cookie; optional WeRead highlight sync uses its API key. **The plugin contains no telemetry.** See the [User Guide](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki) for provider details and troubleshooting.
 - **Languages & platforms:** The UI follows Obsidian’s language (Simplified Chinese, English, French, Japanese, and German — `zh`, `en`, `fr`, `ja`, `de`). The plugin runs on desktop and mobile. Tests using Chromium and WebKit on Windows with a simulated Obsidian host covered capture and QR forms at widths from 320 to 1280 pixels and unlocking credentials across engines. Sign-in, file sync and playback still need device testing on Android, iOS and macOS.
 
 #### Development
 
 ```sh
 npm ci
-npm run build
-npm test
-npm run lint
+npm run check
 ```
 
 Build output is written to `release/media-capture/`. For local deployment, copy `.deploy.example.json` to `.deploy.local.json`, set `vaultPath` to your vault’s absolute path, and run `npm run deploy`. Deployment updates runtime files while preserving settings and records. Keep the source repository separate from the installed plugin directory.

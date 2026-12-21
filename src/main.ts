@@ -70,9 +70,12 @@ export default class MediaCapture extends Plugin {
         });
         this.addMediaCommand({
             id: 'open-media-log', name: t("打开媒体记录"),
-            callback: async () => {
-                const file = await this.service.ensureCatalog();
-                await this.app.workspace.getLeaf(false).openFile(file);
+            callback: () => {
+                void this.service.ensureCatalog()
+                    .then(file => this.app.workspace.getLeaf(false).openFile(file))
+                    .catch((error: unknown) => {
+                        new Notice(error instanceof Error ? error.message : String(error));
+                    });
             },
         });
         this.addMediaCommand({

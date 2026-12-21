@@ -78,3 +78,23 @@ test('构建包仅暂存 manifest 与样式，不包含个人配置', async t =>
     fs.writeFileSync(path.join(f.repo, 'manifest.json'), '{"id":"../escape","version":"0.3.1"}');
     await assert.rejects(readManifest(f.repo), /Invalid plugin manifest/);
 });
+
+test('发布元数据校验拦截版本不一致、缺失 versions 映射或带 v 前缀标签', async t => {
+    const { verifyReleaseMetadata } = await import('../scripts/verify-release.mjs');
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'capture-release-check-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const write = (name, data) => fs.writeFileSync(path.join(root, name), JSON.stringify(data, null, 2));
+    write('manifest.json', { id: 'media-capture', name: 'Media Capture', version: '0.26.0', minAppVersion: '1.13.0', description: 'Capture media cleanly.', author: 'Ch1llNoodle', isDesktopOnly: false });
+    write('package.json', { name: 'media-capture', version: '0.26.0' });
+    write('versions.json', { '0.26.0': '1.13.0' });
+
+    await verifyReleaseMetadata(root, { tag: '0.26.0' });
+    await assert.rejects(verifyReleaseMetadata(root, { tag: 'v0.26.0' }), /without a leading v/);
+
+    write('versions.json', { '0.25.0': '1.11.4' });
+    await assert.rejects(verifyReleaseMetadata(root), /versions\.json\[0\.26\.0\]/);
+
+    write('versions.json', { '0.26.0': '1.13.0' });
+    write('package.json', { name: 'media-capture', version: '0.25.0' });
+    await assert.rejects(verifyReleaseMetadata(root), /package\.json version/);
+});

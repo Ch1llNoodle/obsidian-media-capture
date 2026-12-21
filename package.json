@@ -1,6 +1,6 @@
 {
   "name": "media-capture",
-  "version": "0.26.0",
+  "version": "1.0.0",
   "description": "Capture podcasts and videos with Markdown templates and configurable write rules.",
   "author": "Ch1llNoodle",
   "repository": {
@@ -16,6 +16,8 @@
     "lint": "eslint .",
     "test": "node --test tests/core.test.cjs tests/deploy.test.cjs tests/recommendations.test.cjs tests/ui.test.cjs tests/episode-notes.test.cjs tests/data-store.test.cjs tests/credentials.test.cjs tests/douban-auth.test.cjs tests/douban-item.test.cjs tests/i18n.test.cjs tests/task-completion.test.cjs tests/tmdb.test.cjs tests/playlist.test.cjs tests/weread.test.cjs tests/amap.test.cjs tests/maimemo.test.cjs tests/record-api.test.cjs tests/daily-sources.test.cjs tests/sample.test.cjs tests/wiki.test.cjs",
     "typecheck": "tsc --noEmit",
+    "verify:release": "node scripts/verify-release.mjs",
+    "check": "npm run verify:release && npm run lint && npm run typecheck && npm test && npm run wiki:check && npm run build",
     "wiki:check": "node scripts/publish-wiki.mjs --check",
     "wiki:publish": "node scripts/publish-wiki.mjs",
     "deploy": "npm run build && node scripts/deploy.mjs"

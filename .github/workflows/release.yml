@@ -1,15 +1,17 @@
-name: Publish Obsidian prerelease
+name: Release Obsidian plugin
 
 on:
     push:
         tags:
-            - '*'
+            - '*.*.*'
 
 jobs:
-    build:
+    release:
         runs-on: ubuntu-latest
         permissions:
             contents: write
+            id-token: write
+            attestations: write
         steps:
             - uses: actions/checkout@v6
 
@@ -19,31 +21,47 @@ jobs:
                   node-version: 24
                   cache: 'npm'
 
-            - name: Validate version and build plugin
+            - name: Validate release metadata and build plugin
               run: |
-                  node -e 'const fs = require("node:fs"); const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8")); const pkg = JSON.parse(fs.readFileSync("package.json", "utf8")); if (process.env.GITHUB_REF_NAME !== manifest.version || pkg.version !== manifest.version) throw new Error("Tag, manifest, and package versions must match");'
+                  node scripts/verify-release.mjs --tag "$GITHUB_REF_NAME"
                   npm ci
-                  npm run build
-                  npm test
-                  npm run lint
+                  npm run check
 
             - name: Check for optional styles
               id: styles
               run: |
                   [ -f release/media-capture/styles.css ] && echo "exists=true" >> "$GITHUB_OUTPUT" || echo "exists=false" >> "$GITHUB_OUTPUT"
 
-            - name: Upload assets and publish prerelease
+            - name: Attest release assets
+              uses: actions/attest@v4
+              with:
+                  subject-path: |
+                      release/media-capture/main.js
+                      release/media-capture/manifest.json
+                      release/media-capture/styles.css
+
+            - name: Create GitHub release
               env:
-                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  GH_TOKEN: ${{ github.token }}
               run: |
                   tag="${GITHUB_REF#refs/tags/}"
+                  assets=(release/media-capture/main.js release/media-capture/manifest.json)
+                  if [ "${{ steps.styles.outputs.exists }}" = "true" ]; then
+                      assets+=(release/media-capture/styles.css)
+                  fi
 
-                  gh release create "$tag" \
-                    --title="Media Capture $tag" \
-                    --draft \
-                    --prerelease \
-                    --verify-tag \
-                    --notes-file=.github/prerelease-notes.md \
-                    release/media-capture/main.js release/media-capture/manifest.json ${{ steps.styles.outputs.exists == 'true' && 'release/media-capture/styles.css' || '' }}
-
-                  gh release edit "$tag" --draft=false --prerelease --latest=false
+                  if [[ "$tag" == *-* ]]; then
+                      gh release create "$tag" \
+                        --title="$tag" \
+                        --prerelease \
+                        --latest=false \
+                        --verify-tag \
+                        --generate-notes \
+                        "${assets[@]}"
+                  else
+                      gh release create "$tag" \
+                        --title="$tag" \
+                        --verify-tag \
+                        --generate-notes \
+                        "${assets[@]}"
+                  fi

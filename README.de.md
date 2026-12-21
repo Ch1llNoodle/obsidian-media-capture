@@ -7,7 +7,7 @@ Speichern Sie Podcasts von **Douban**, **Xiaoyuzhou** und **Apple Podcasts** sow
 
 #### Installation
 
-Media Capture 0.26.0 erfordert **Obsidian 1.13.0** oder neuer.
+Media Capture 1.0.0 erfordert **Obsidian 1.13.0** oder neuer.
 
 - **BRAT (empfohlen):** Installieren und aktivieren Sie [BRAT](https://github.com/TfTHacker/obsidian42-brat), fügen Sie `Ch1llNoodle/obsidian-media-capture` hinzu, wählen Sie ein veröffentlichtes Release aus und aktivieren Sie anschließend **Media Capture**.
 - **Manuell:** Laden Sie `main.js`, `manifest.json` und `styles.css` von den [Releases](https://github.com/Ch1llNoodle/obsidian-media-capture/releases) herunter, legen Sie die Dateien in `<Vault>/.obsidian/plugins/media-capture/` ab und aktivieren Sie das Plugin unter **Einstellungen → Community-Plugins**.
@@ -55,17 +55,16 @@ Das Plugin verschlüsselt Zugangsdaten mit AES-256-GCM. Der Schlüssel bleibt im
 
 #### Daten und Netzwerk
 
-- **Lokale Dateien:** `data.json` speichert Einstellungen; `records.json` speichert erfasste Metadaten und Ausgabeindizes. Behalten Sie beide Dateien bei der Gerätesynchronisierung und entfernen Sie Zugangsdaten, bevor Sie Konfigurationen teilen. Beispiel-Trackingdaten bleiben in `Capture Sample`.
-- **Netzwerkanfragen:** Erfassung und Cover-Reparatur kontaktieren Medienplattformen, öffentliche Verzeichnisse und Bilddienste. Aktivierte Such-, Synchronisierungs- und Daily-Quellen kontaktieren ihre jeweiligen Anbieter. DeepSeek erhält den Prompt der Vorlage; Anfragen für Douban-Sammlungen nutzen ein Login-Cookie; die optionale WeRead-Markierungssynchronisierung nutzt einen API-Key. **Das Plugin enthält keine Telemetrie.** Anbieterdetails und Fehlerbehebung finden Sie im [Benutzerhandbuch](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-de).
+- **Lokale Dateien und Vault-Grenzen:** Das Plugin liest und schreibt ausschließlich innerhalb des aktuellen Obsidian-Vaults und greift nicht auf Dateien außerhalb des Vaults zu. `data.json` speichert Einstellungen; `records.json` speichert erfasste Metadaten und Ausgabeindizes; API-Keys und Tokens bleiben standardmäßig im lokalen Obsidian-Schlüsselspeicher (oder AES-256-GCM-verschlüsselt in `data.json`, wenn verschlüsselte Synchronisierung aktiviert ist). Behalten Sie beide Dateien bei der Gerätesynchronisierung und entfernen Sie Zugangsdaten, bevor Sie Konfigurationen teilen. Beispiel-Trackingdaten bleiben in `Capture Sample`.
+- **Vault-Scan und Sammeländerungen:** Die Basiserfassung durchsucht den Vault nicht. Wenn das optionale **Aufgabenprotokoll** aktiviert ist, liest das Plugin Markdown-Notizen über den Obsidian-Cache, um abgehakte Aufgaben zu erkennen. **Vorlage auf vorhandene Einträge anwenden** durchsucht passende Notizen vor dem Überschreiben, zeigt zuerst eine Vorschau und legt eine `.media-capture-backup`-Kopie an; erstellen Sie vor Sammelaktualisierungen dennoch ein Vault-Backup.
+- **Konten und Netzwerkanfragen:** Die Basiserfassung ist kostenlos und erfordert weder Konto noch API-Key. Erfassung und Cover-Reparatur kontaktieren Medienplattformen, öffentliche Verzeichnisse und Bilddienste. Optionale Such-, Synchronisierungs- und Daily-Quellen nutzen Ihre eigenen Drittanbieterkonten oder API-Keys und kontaktieren nur den jeweiligen Anbieter. DeepSeek erhält den Prompt der Vorlage; Anfragen für Douban-Sammlungen nutzen ein Login-Cookie; die optionale WeRead-Markierungssynchronisierung nutzt einen API-Key. **Das Plugin enthält keine Telemetrie.** Anbieterdetails und Fehlerbehebung finden Sie im [Benutzerhandbuch](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-de).
 - **Sprachen und Plattformen:** Die Oberfläche folgt der Sprache von Obsidian und unterstützt 5 Sprachen (Vereinfachtes Chinesisch, Englisch, Französisch, Japanisch und Deutsch — `zh`, `en`, `fr`, `ja`, `de`). Das Plugin lässt sich auf Desktop und Mobilgeräten aktivieren. Tests mit Chromium und WebKit unter Windows und einer simulierten Obsidian-Umgebung decken die Erfassung und QR-Anmeldung bei Breiten von 320 bis 1280 Pixeln sowie das Entsperren zwischen den Browsern ab. Anmeldung, Dateisynchronisierung und Wiedergabe müssen auf Android, iOS und macOS noch auf echten Geräten geprüft werden.
 
 #### Entwicklung
 
 ```sh
 npm ci
-npm run build
-npm test
-npm run lint
+npm run check
 ```
 
 Die Build-Ausgabe wird nach `release/media-capture/` geschrieben. Für lokales Deployment kopieren Sie `.deploy.example.json` nach `.deploy.local.json`, tragen den absoluten Pfad Ihres Vaults unter `vaultPath` ein und führen `npm run deploy` aus. Das Deployment aktualisiert die Laufzeitdateien und behält Einstellungen sowie Datensätze bei. Trennen Sie das Quell-Repository vom installierten Plugin-Verzeichnis.

@@ -7,7 +7,7 @@
 
 #### 安装
 
-Media Capture 0.26.0 要求 **Obsidian 1.13.0** 或更高版本。
+Media Capture 1.0.0 要求 **Obsidian 1.13.0** 或更高版本。
 
 - **BRAT（推荐）：** 安装并启用 [BRAT](https://github.com/TfTHacker/obsidian42-brat)，添加仓库 `Ch1llNoodle/obsidian-media-capture`，选择已发布版本，再启用 **Media Capture**。
 - **手动安装：** 从 [发布页](https://github.com/Ch1llNoodle/obsidian-media-capture/releases) 下载 `main.js`、`manifest.json`、`styles.css`，放入 `<笔记库>/.obsidian/plugins/media-capture/`，在 **设置 → 第三方插件** 中启用。
@@ -55,17 +55,16 @@ Media Capture 0.26.0 要求 **Obsidian 1.13.0** 或更高版本。
 
 #### 数据与网络
 
-- **本地数据：** `data.json` 保存设置，`records.json` 保存采集元信息及输出索引。跨设备同步时请保留这两个文件，公开配置前务必移除凭证。示例追踪数据保存在 `Capture Sample` 内。
-- **网络请求：** 采集与补图会访问媒体平台、公开目录及图片服务；启用的搜索、同步和日记来源访问对应服务商。DeepSeek 接收模板提供的提示词，豆瓣收藏请求使用登录 Cookie，可选的微信读书划线同步使用 API Key。**插件不含遥测。** 服务说明和排查步骤详见 [用户手册](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-zh-CN)。
+- **本地数据与库范围：** 插件仅读写当前 Obsidian 笔记库内的文件，不访问笔记库外的本地路径。`data.json` 保存设置，`records.json` 保存采集元信息及输出索引；API Key 与 Token 默认保存在 Obsidian 本机密钥存储中（开启加密同步后以 AES-256-GCM 密文存入 `data.json`）。跨设备同步时请保留这两个文件，公开配置前务必移除凭证。示例追踪数据保存在 `Capture Sample` 内。
+- **全库扫描与批量改写：** 核心媒体采集不扫描全库。开启可选的**任务记录**模块后，插件会通过 Obsidian 缓存读取库内 Markdown 文件以建立任务基线；执行**将模板应用到已有记录**时会扫描匹配的采集笔记并重写，操作前会先预览全文并在同目录保留 `.media-capture-backup` 备份，但仍建议批量改写前自行备份笔记库。
+- **账号与网络请求：** 核心媒体采集免费且无需账号或 API Key。采集与补图会访问媒体平台、公开目录及图片服务；可选的搜索、同步和日记来源使用用户自己的第三方账号或 API Key，并仅访问对应服务商。DeepSeek 接收模板提供的提示词，豆瓣收藏请求使用登录 Cookie，可选的微信读书划线同步使用 API Key。**插件不含遥测。** 服务说明和排查步骤详见 [用户手册](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-zh-CN)。
 - **语言与平台：** 界面跟随 Obsidian 语言，支持简体中文、英文、法文、日文和德文（`zh`、`en`、`fr`、`ja`、`de`）。插件可在桌面和移动端启用。Windows 上的 Chromium 与 WebKit 模拟测试覆盖了 320 至 1280 像素宽的采集和扫码界面，以及跨引擎凭证解锁。Android、iOS 和 macOS 的实际登录、文件同步和播放仍待真机验证。
 
 #### 开发
 
 ```sh
 npm ci
-npm run build
-npm test
-npm run lint
+npm run check
 ```
 
 构建产物位于 `release/media-capture/`。本地部署时，将 `.deploy.example.json` 复制为 `.deploy.local.json`，填写笔记库绝对路径 `vaultPath`，再运行 `npm run deploy`。部署只更新运行文件，保留设置与记录。请将源码仓库与插件安装目录分开管理。
