@@ -2,6 +2,13 @@
 
 All notable changes to Media Capture are documented in this file.
 
+## [1.1.0] - 2026-12-21
+
+### Added
+- Optional **Strip book edition suffixes** (`stripBookEditionSuffix`, off by default) toggle under **Reading tracking** / **Douban sync** settings to remove trailing edition or volume brackets (such as `（全三册）`, `（精装版）`, `(Illustrated Edition)`) when syncing WeRead and Douban books while preserving genuine subtitles.
+- Public `records.cleanBookTitle(title)` helper honoring the `stripBookEditionSuffix` preference.
+- Book `author` extraction for Douban single-item imports (`fetchDoubanItem` via JSON-LD and `#info`) and Douban book collection sync (`collectDouban`), matching the `author` field already returned by WeRead notebooks.
+
 ## [1.0.3] - 2026-12-21
 
 ### Changed
