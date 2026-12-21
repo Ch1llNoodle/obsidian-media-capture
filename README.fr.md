@@ -36,6 +36,8 @@ Recherchez **Dossier des couvertures**, **Synchronisation des identifiants** ou 
 | **Journal des tâches** | Enregistre les tâches Markdown terminées et leur lien source dans la note du jour selon les réglages des **Notes quotidiennes** principales. Décocher conserve le journal ; terminer à nouveau actualise l’heure. |
 | **Suivi et synchronisation** | Modules facultatifs pour séries, lecture, lieux, études, sport, collections Douban et sources quotidiennes. Voir [Modules](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Modules-fr) pour les accès et dépendances. |
 
+Activez la lecture ou la synchronisation Douban pour afficher **Informations sur les livres**. Le nettoyage facultatif conserve les sous-titres et les numéros de tome. WeRead fournit les auteurs. Les scripts du coffre peuvent consulter les fiches Douban pour compléter les auteurs et traducteurs manquants.
+
 Pour essayer les suivis interactifs sans coder, copiez tout le dossier [Capture Sample](sample/README.md) à la racine du coffre et ouvrez `Start.md` pour choisir une langue (incluant `ja/はじめに.md` en japonais et `de/Starten.md` en allemand) :
 
 - Les suivis interactifs nécessitent **Dataview** avec **Enable JavaScript Queries** activé.

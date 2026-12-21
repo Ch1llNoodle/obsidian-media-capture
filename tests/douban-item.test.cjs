@@ -311,4 +311,5 @@ test('fetchDoubanItem and syncDouban extract book author and optionally strip ed
     assert.equal(capturedResult.entries[0].title, '大唐气象');
     assert.equal(capturedResult.entries[0].label, '大唐气象');
     assert.equal(capturedResult.entries[0].author, '渤海小吏');
+    assert.equal(capturedResult.entries[0].originalTitle, '大唐气象（精装版）（全三册）');
 });

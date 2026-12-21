@@ -18,7 +18,7 @@ Le choix dans le formulaire ne vaut que pour cette capture. L’aperçu estime l
 
 ## Personnaliser les règles
 
-Ouvrez l’éditeur d’une règle pour ajuster son dossier, son chemin, sa section ou son modèle :
+Choisissez **Modifier** sur la ligne de la règle pour afficher le dossier, le chemin, la section et le modèle. **Replier** masque ces options.
 
 - **Dossier :** laissez vide pour cibler la racine du coffre.
 - **Fichier modèle :** laissez vide pour utiliser le modèle intégré. Les modèles Markdown sont rendus en texte brut : leurs scripts ne sont pas exécutés.

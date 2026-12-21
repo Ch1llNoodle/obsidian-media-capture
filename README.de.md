@@ -36,6 +36,8 @@ Suche in den Obsidian-Einstellungen nach **Cover-Ordner**, **Zugangsdaten synchr
 | **Aufgabenprotokoll** | Schreibt erledigte Markdown-Aufgaben samt Quelllink anhand der Kern-Einstellungen für **Tägliche Notizen** in die heutige Notiz. Durch Abwählen bleibt der Eintrag erhalten; erneutes Erledigen aktualisiert den Zeitstempel. |
 | **Tracking & Synchronisierung** | Optionale Module für Serien, Lesen, Orte, Lernen, Training, Douban-Sammlungen und Daily-Quellen. Einstiegspunkte und Abhängigkeiten finden Sie unter [Funktionsmodule](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Modules-de). |
 
+Aktiviere Lesen oder die Douban-Synchronisierung für **Buchinformationen**. Die optionale Bereinigung erhält Untertitel und Bandnummern. WeRead liefert Autoren. Skripte können Douban-Details abrufen, um fehlende Autoren und Übersetzer zu ergänzen.
+
 Um interaktive Tracker ohne eigenen Code auszuprobieren, kopieren Sie den gesamten Ordner [Capture Sample](sample/README.md) in das Stammverzeichnis Ihres Vaults und öffnen Sie `Start.md`, um eine Sprache zu wählen (enthält u. a. `de/Starten.md` für Deutsch und `ja/はじめに.md` für Japanisch):
 
 - Interaktive Tracker erfordern **Dataview** mit aktiviertem **Enable JavaScript Queries**.

@@ -36,6 +36,8 @@ Media Capture 1.0.0 要求 **Obsidian 1.13.0** 或更高版本。
 | **任务记录** | 将完成的 Markdown 任务和来源链接写入当天日记，沿用核心**日记**配置。取消勾选保留日志，再次完成更新时间。 |
 | **追踪与同步** | 按需开启剧集、阅读、地点、学习、运动、豆瓣收藏及日记来源。入口与依赖见 [功能模块](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Modules-zh-CN)。 |
 
+启用阅读记录或豆瓣同步后，**图书信息** 可单独控制书名清理和作者补全。清理仅移除明确的版本、装帧与套装后缀，保留分卷和副标题。微信读书提供作者，豆瓣详情还可提供译者。配套脚本可按需查询详情并补全空白属性。
+
 如需不写代码试用交互式追踪功能，可将整个 [Capture Sample](sample/README.md) 文件夹复制到笔记库根目录，打开 `Start.md` 选择语言（除中文、英文、法文外，也包含日语 `ja/はじめに.md` 与德语 `de/Starten.md`）：
 
 - 交互式追踪页需要 **Dataview** 并开启 **Enable JavaScript Queries**。

@@ -2,6 +2,8 @@
 
 Dans **Paramètres → Media Capture → Fonctions**, activez uniquement les modules dont vous avez besoin. Le guide d’aide intégré détaille préparation, actions et résultats, tandis que les paramètres restent centrés sur les interrupteurs et réglages.
 
+Activez la lecture ou la synchronisation Douban pour afficher **Informations sur les livres**. Le nettoyage facultatif conserve les sous-titres et les numéros de tome. WeRead fournit les auteurs. Les scripts du coffre peuvent consulter les fiches Douban pour compléter les auteurs et traducteurs manquants.
+
 > [!NOTE]
 > Désactiver un module conserve ses paramètres et données existantes tout en bloquant de nouvelles opérations d’enregistrement.
 

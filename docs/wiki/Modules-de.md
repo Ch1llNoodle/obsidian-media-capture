@@ -2,6 +2,8 @@
 
 Aktiviere unter **Einstellungen → Media Capture → Funktionen** nur die Module, die du wirklich brauchst. Die In-App-Hilfe erklärt Vorbereitung, Ablauf und erwartete Ergebnisse jeder Funktion, während die Einstellungen auf Schalter und Konfiguration fokussiert bleiben.
 
+Aktiviere Lesen oder die Douban-Synchronisierung für **Buchinformationen**. Die optionale Bereinigung erhält Untertitel und Bandnummern. WeRead liefert Autoren. Skripte können Douban-Details abrufen, um fehlende Autoren und Übersetzer zu ergänzen.
+
 > [!NOTE]
 > Das Deaktivieren eines Moduls behält dessen Einstellungen und vorhandene Einträge bei, blockiert jedoch neue Aufzeichnungen.
 

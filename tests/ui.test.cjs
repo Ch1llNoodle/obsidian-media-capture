@@ -387,11 +387,22 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
     assert(files.has('Media/另一个节目/单集.md'));
     settings.update();
     openPage();
-    const rulePaths=search('文件路径模板');
-    assert.equal(rulePaths.length,3);
-    assert(rulePaths.every(entry => entry.path.length===1));
-    assert.equal(new Set(rulePaths.map(entry=>entry.path.at(-1))).size,3);
-    settings.open(...rulePaths[1].path);
+    const ruleRows = () => all(settings.containerEl).filter(node =>
+        node.children?.some(child => child.text === label('编辑') || child.text === label('收起')) &&
+        node.children.some(child => child.type === 'checkbox'));
+    const edit = i => ruleRows()[i].children.find(child => child.tag === 'button').click();
+    assert.equal(ruleRows().length,3);
+    assert.equal(search('文件路径模板').length,3);
+    assert.equal(search('自动清理版本后缀').length,0);
+    await moduleToggle('阅读记录').change(true);
+    await moduleToggle('豆瓣同步').change(true);
+    assert.equal(search('自动清理版本后缀').length,1);
+    assert.equal(search('自动补全作者与译者').length,1);
+    await moduleToggle('阅读记录').change(false);
+    assert.equal(search('自动补全作者与译者').length,1);
+    await moduleToggle('豆瓣同步').change(false);
+    edit(1);
+    assert.equal(all(settings.containerEl).filter(node => node.name === label('文件路径模板')).length,1);
     const noteSettings=settings.containerEl;
     const nameInput = all(noteSettings).find(node => node.name === label('名称')).children.find(node => node.tag === 'input');
     const folderInput = all(noteSettings).find(node => node.name === label('目录')).children.find(node => node.tag === 'input');
@@ -489,12 +500,14 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
     assert.equal(plugin.service.getCredential('tmdbToken'),'test-tmdbToken');
     assert(all(plugin.settingsTab.containerEl).some(node=>node.value==='test-tmdbToken'));
     openPage();
-    settings.open(...search('文件路径模板')[0].path);
+    edit(0);
     assert(!all(settings.containerEl).some(node=>node.name===label('写入方式')));
     openPage();
     const extra={...plugin.service.config.writeRules[1],id:'extra',folder:'Custom',enabled:true};
     await plugin.service.updateSettings(current=>({writeRules:[...current.writeRules,extra]}));
     settings.update();
+    edit(0);
+    assert.equal(ruleRows().length,4);
     assert.equal(search('文件路径模板').length,4);
     assert.equal(search('移除此规则').length,1);
     assert(!JSON.stringify(settings.settingItems).includes('Changed {{title}}'));

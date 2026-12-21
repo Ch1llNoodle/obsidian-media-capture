@@ -8,7 +8,12 @@ import { errorMessage } from './validation';
 
 const builtin = new Set(['catalog', 'notes', 'show']);
 
-export function ruleSettings(service: SettingsAccess & { readonly app: App }, refresh: () => void) {
+export interface RuleEditor {
+    id: string | undefined;
+    select(id: string | undefined): void;
+}
+
+export function ruleSettings(service: SettingsAccess & { readonly app: App }, refresh: () => void, editor: RuleEditor) {
     const rules = service.config.writeRules;
     const mutate = (update: (current: WriteRule[]) => WriteRule[]): Promise<void> =>
         service.updateSettings(current => ({ writeRules: update(current.writeRules) }));
@@ -57,7 +62,7 @@ export function ruleSettings(service: SettingsAccess & { readonly app: App }, re
         },
     });
     const items: SettingGroupItem[] = [];
-    for (const [index, rule] of rules.entries()) {
+    for (const rule of rules) {
         const change = (patch: Partial<WriteRule>): Promise<void> =>
             mutate(current => current.map(value => value.id === rule.id ? { ...value, ...patch } : value));
         const currentRule = () => service.config.writeRules.find(value => value.id === rule.id) ?? rule;
@@ -107,13 +112,20 @@ export function ruleSettings(service: SettingsAccess & { readonly app: App }, re
                     run(mutate(current => current.filter(value => value.id !== rule.id)), true)));
             },
         });
+        const name = rule.id === 'catalog' && rule.name === 'Log' ? t('集中清单')
+            : rule.id === 'notes' && rule.name === 'Media note' ? t('独立笔记')
+            : rule.id === 'show' && rule.name === 'Show or channel' ? t('节目或频道') : rule.name;
+        const expanded = editor.id === rule.id;
         items.push({
-            name: rule.name, desc: rule.mode === 'append' ? t('将模板内容追加到目标文件') : t('按路径模板新建文件'),
-            render: row => { row.addToggle(toggle => toggle.setValue(rule.enabled).onChange(value => run(change({ enabled: value }), true))); },
-        }, {
-            type: 'page', name: `${t('编辑规则')} ${index + 1}`, desc: rule.name,
-            items: fields.map(field => ({ ...field, aliases: [rule.name + ' ' + field.name] })),
+            name, desc: rule.mode === 'append' ? t('将模板内容追加到目标文件') : t('按路径模板新建文件'),
+            aliases: [t('编辑规则'), rule.name, ...fields.map(field => field.name)],
+            render: row => {
+                row.addButton(button => button.setButtonText(expanded ? t('收起') : t('编辑'))
+                    .onClick(() => editor.select(expanded ? undefined : rule.id)));
+                row.addToggle(toggle => toggle.setValue(rule.enabled).onChange(value => run(change({ enabled: value }), true)));
+            },
         });
+        if (expanded) items.push(...fields);
     }
     items.push({
         name: t('添加写入规则'), desc: t('可以同时启用多条规则。'),

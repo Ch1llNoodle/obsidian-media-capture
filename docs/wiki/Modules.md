@@ -2,6 +2,8 @@
 
 Enable only the modules you need under **Settings → Media Capture → Features**. The in-app help guide explains preparation, actions, and expected results for each feature, while settings stay focused on switches and configuration.
 
+Enable reading or Douban sync to show **Book information**. Edition cleanup and credits are optional. Cleanup keeps subtitles and individual volume numbers. WeRead provides authors. Vault scripts can request Douban details to fill missing authors and translators.
+
 > [!NOTE]
 > Disabling a module preserves its settings and existing records while blocking new recording operations.
 

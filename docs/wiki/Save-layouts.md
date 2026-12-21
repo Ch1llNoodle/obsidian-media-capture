@@ -18,7 +18,7 @@ Changing the preset in the capture form affects only this save. The preview esti
 
 ## Customizing write rules
 
-Open any rule’s editor to adjust its folder, path pattern, target heading, or template file:
+Choose **Edit** next to a rule to expand its folder, path, heading and template settings in place. Choose **Collapse** to hide them.
 
 - **Folder:** Leave blank to target the vault root.
 - **Template file:** Leave blank to use the rule’s built-in template. File templates are rendered as plain Markdown — scripts inside them are not executed.

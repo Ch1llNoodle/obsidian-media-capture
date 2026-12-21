@@ -5,7 +5,7 @@ import { checkPage, doubanCover, doubanRequest, loginError, screenType, validate
 import { cacheCover } from './covers';
 import { decode } from './metadata-helpers';
 import { ensureFolder } from './storage';
-export interface DoubanEntry { id: string; url: string; title: string; date: string; image: string; author?: string; state?: string; label?: string; cover?: string }
+export interface DoubanEntry { id: string; url: string; title: string; originalTitle?: string; date: string; image: string; author?: string; state?: string; label?: string; cover?: string }
 export interface OldRow { image?: string; title?: string; line: string }
 export type DoubanSyncKind = 'book' | 'movie' | 'teleplay' | 'music' | 'theater' | 'game';
 export interface DoubanSyncOptions { kind: DoubanSyncKind; path: string; catalogs: {path: string; type?: string}[]; imageFolder: string; cookie?: string; stripBookEditionSuffix?: boolean; includeBookCredits?: boolean; onProgress?: (message: string) => void }
@@ -249,9 +249,12 @@ export async function collectDouban(app: App, options: DoubanSyncOptions, active
         for (const [index, row] of entries.entries()) {
             options.onProgress?.(`整理封面 ${index + 1}/${entries.length}…`);
             if (!keepCredits) delete row.author;
-            if (stripEdition) row.title = stripBookEditionSuffix(row.title);
+            if (stripEdition) {
+                row.originalTitle = row.title;
+                row.title = stripBookEditionSuffix(row.title);
+            }
             const old = oldRows.get(row.id);
-            if (old?.title) row.label = stripEdition ? stripBookEditionSuffix(old.title) : old.title;
+            if (old?.title && old.title !== markdownText(row.originalTitle ?? row.title)) row.label = old.title;
             else row.label = markdownText(row.title);
             if (old?.image && app.vault.getFileByPath(old.image)) { row.cover = old.image; continue; }
             row.cover = doubanCover(row.image);

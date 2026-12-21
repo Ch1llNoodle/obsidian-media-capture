@@ -3,7 +3,7 @@ import { markdownText } from './markdown';
 import { safeName, vaultPath } from './vault-path';
 import { requireModule, dailySourceDefinitions, type ModuleId } from './modules';
 import type { CaptureSettingsData } from './types';
-import { requestUrl, type App } from 'obsidian';
+import { getFrontMatterInfo, parseYaml, requestUrl, type App } from 'obsidian';
 import { createServiceClients, type Place } from './service-clients';
 import { createReadingStore } from './reading-records';
 import { createSeriesStore } from './series-records';
@@ -40,16 +40,8 @@ export class CaptureRecords {
         fetchDoubanItem: (url: string, options: { imageFolder?: string } = {}) => this.use('douban', async () => {
             const folder = options.imageFolder;
             if (folder !== undefined) vaultPath(folder, '', this.app.vault.configDir);
-            const item = await fetchDoubanItem(url, this.credential('doubanCookie'));
-            if (item.kind === 'book') {
-                if (this.config().stripBookEditionSuffix) {
-                    item.title = stripBookEditionSuffix(item.title);
-                }
-                if (!this.config().includeBookCredits) {
-                    delete item.author;
-                    delete item.translator;
-                }
-            }
+            const item = await fetchDoubanItem(url, this.credential('doubanCookie'), this.bookCreditsEnabled());
+            if (item.kind === 'book') item.title = this.cleanBookTitle(item.title);
             if (folder && item.cover) {
                 item.cover = await cacheCover(this.app, item.cover, folder, item.title, [], [], this.guard('douban'));
             }
@@ -66,9 +58,9 @@ export class CaptureRecords {
             const books = await this.clients.weread.fetchWereadNotebooks(this.credential('wereadApiKey', true));
             const strip = this.config().stripBookEditionSuffix;
             const keepCredits = this.config().includeBookCredits;
-            if (!strip && keepCredits) return books;
             return books.map(book => ({
                 ...book,
+                originalTitle: book.title,
                 title: strip ? stripBookEditionSuffix(book.title) : book.title,
                 author: keepCredits ? book.author : '',
             }));
@@ -88,6 +80,13 @@ export class CaptureRecords {
         this.active();
         const values = this.readMediaMetadata(id);
         return values ? { ...values } : undefined;
+    }
+    readFrontmatter(markdown: string): Record<string, unknown> | null {
+        this.active();
+        const info = getFrontMatterInfo(markdown);
+        if (!info.exists) return null;
+        const parsed: unknown = parseYaml(info.frontmatter);
+        return isRecord(parsed) ? parsed : null;
     }
     cleanBookTitle(title: string): string {
         this.active();

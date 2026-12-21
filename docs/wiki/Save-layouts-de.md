@@ -18,7 +18,7 @@ Die Auswahl im Formular gilt nur für diese Erfassung. Die Vorschau zeigt den ge
 
 ## Schreibregeln anpassen
 
-Öffne den Editor einer beliebigen Regel, um Ordner, Pfadmuster, Zielüberschrift oder Vorlagendatei anzupassen:
+Mit **Bearbeiten** neben der Regel öffnest du Ordner-, Pfad-, Überschriften- und Vorlageneinstellungen. Mit **Einklappen** blendest du sie aus.
 
 - **Ordner:** Leer lassen, um das Vault-Stammverzeichnis zu verwenden.
 - **Vorlagendatei:** Leer lassen, um die eingebaute Vorlage der Regel zu verwenden. Dateivorlagen werden als reines Markdown gerendert — darin enthaltene Skripte werden nicht ausgeführt.

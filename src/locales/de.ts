@@ -542,8 +542,13 @@ export const de: Record<keyof typeof en, string> = {
     "重新扫码": "Erneut scannen",
     "校验 Key": "Key prüfen",
     "微信读书 API Key 有效。": "Ihr WeRead API-Key ist gültig.",
-    "自动移除书名版本后缀": "Buch-Ausgabenzusätze automatisch entfernen",
-    "同步微信读书与豆瓣图书时，自动去掉末尾如（全三册）、（精装版）等版本括号后缀。": "Entfernt beim Synchronisieren von WeRead- und Douban-Büchern automatisch nachgestellte Ausgaben- oder Bandzusätze in Klammern.",
-    "获取图书作者与译者": "Buchautor und Übersetzer abrufen",
-    "同步微信读书与豆瓣图书时，返回作者及译者信息（供读书笔记属性自动补全）。": "Gibt beim Synchronisieren von WeRead- und Douban-Büchern Autor- und Übersetzerdaten für Buchnotiz-Eigenschaften zurück."
+    "图书信息": "Buchinformationen",
+    "自动清理版本后缀": "Ausgabezusätze entfernen",
+    "移除书名末尾的装帧、版本和套装说明，保留分卷编号和副标题。": "Entfernt Angaben zu Einband, Ausgabe und Gesamtausgabe am Titelende. Bandnummern und Untertitel bleiben erhalten.",
+    "自动补全作者与译者": "Autoren und Übersetzer ergänzen",
+    "微信读书提供作者，豆瓣还可提供译者。同步时仅补全空白属性。": "WeRead liefert Autoren, Douban auch Übersetzer. Nur leere Eigenschaften werden ergänzt.",
+    "独立笔记": "Einzelne Notizen",
+    "节目或频道": "Sendung oder Kanal",
+    "编辑": "Bearbeiten",
+    "收起": "Einklappen"
 };

@@ -127,18 +127,21 @@ test('真实同步保留作品的播客来源，删除豆瓣收藏后不再重�
                 process: async (_file, transform) => { content = transform(content); },
             },
         };
-        require('./record-fixture.cjs').attach(app, options => options.url.endsWith('/mine/') ? {status:200, text:'<div class="nav-user-account">'} : requestUrl(options), {doubanCookie:'dbcl2="123:test"'});
+        require('./record-fixture.cjs').attach(app, options => options.url === 'https://book.douban.com/' ? {status:200, text:'<div class="nav-user-account">'} : requestUrl(options), {doubanCookie:'dbcl2="123:test"'});
         await new AsyncFunction('input', 'dv', 'app', 'document', 'setTimeout', script)({ kind: 'movie' }, { container }, app, { createElement: node }, fn => fn());
         await container.children.find(e => e.textContent === 'Sync from Douban').click();
+        assert(!container.children.some(e => /失败|错误|异常/.test(e.textContent)), container.children.map(e=>e.textContent).join(' '));
     }
     await sync();
     assert(content.includes('[[Podcasts#^douban-123|'));
     assert(content.includes('douban-state: 看过'));
-    collected = true;
     await sync();
     assert(content.includes('douban-state: 看过'));
     assert(content.includes('[[Podcasts#^douban-123|'));
     assert.equal((content.match(/\^douban-100/g) || []).length, 1);
+    collected = false;
+    await sync();
+    assert(!content.includes('^douban-100'));
     assert(content.endsWith('手写摘抄\n'));
 });
 
@@ -213,8 +216,8 @@ test('vault presentation updates completed work marks without Capture', {skip: !
     const script = fs.readFileSync(process.env.MEDIA_WORK_PRESENTATION_TEST_PATH, 'utf8');
     const AsyncFunction = Object.getPrototypeOf(async function(){}).constructor;
     const contents = new Map([
-        ['追踪/电影.md', '- [电影](<https://movie.douban.com/subject/100/>) <!-- douban-state: 看过 --> ^douban-100'],
-        ['追踪/播客.md', '  - [[追踪/电影#^douban-100|电影]]（原摘记） <!-- media-work -->\n手写段落'],
+        ['Tracking/Movies.md', '- [电影](<https://movie.douban.com/subject/100/>) <!-- douban-state: 看过 --> ^douban-100'],
+        ['Tracking/Podcasts.md', '  - [[Tracking/Movies#^douban-100|电影]]（原摘记） <!-- media-work -->\n手写段落'],
     ]);
     const callbacks = new Map(), cleanup = [];
     const owner = {registerEvent() {}, register: fn => cleanup.push(fn)};
@@ -226,11 +229,11 @@ test('vault presentation updates completed work marks without Capture', {skip: !
     }};
     const execute = () => new AsyncFunction('app', 'window', script)(app, {setTimeout, clearTimeout});
     await execute();
-    assert(contents.get('追踪/播客.md').includes('~~[[追踪/电影#^douban-100|电影]]~~（原摘记）'));
-    assert(contents.get('追踪/播客.md').endsWith('手写段落'));
-    contents.set('追踪/电影.md', contents.get('追踪/电影.md').replace('看过', '想看'));
+    assert(contents.get('Tracking/Podcasts.md').includes('~~[[Tracking/Movies#^douban-100|电影]]~~（原摘记）'));
+    assert(contents.get('Tracking/Podcasts.md').endsWith('手写段落'));
+    contents.set('Tracking/Movies.md', contents.get('Tracking/Movies.md').replace('看过', '想看'));
     await execute();
-    assert(!contents.get('追踪/播客.md').includes('~~'));
+    assert(!contents.get('Tracking/Podcasts.md').includes('~~'));
     assert.equal(callbacks.size, 1);
     cleanup.forEach(fn => fn());
     assert.equal(Object.getOwnPropertySymbols(owner).length, 0);

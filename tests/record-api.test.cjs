@@ -196,7 +196,19 @@ test('stripBookEditionSuffix toggle cleans WeRead notebook titles and cleanBookT
     assert.equal(records.cleanBookTitle('（全三册）'), '（全三册）');
     const cleanedBooks = await records.services.fetchWereadNotebooks();
     assert.equal(cleanedBooks[0].title, '大唐气象');
+    assert.equal(cleanedBooks[0].originalTitle, '大唐气象（全三册）');
     assert.equal(cleanedBooks[0].author, '渤海小吏');
     assert.equal(cleanedBooks[1].title, '失控（全人类的最终命运和结局）');
     assert.equal(cleanedBooks[2].title, 'Sapiens');
+});
+
+test('edition cleanup preserves volumes, subtitles, publishers and ordinary words', () => {
+    const {records,config} = attach({vault:{}});
+    config.stripBookEditionSuffix = true;
+    for (const suffix of ['上册','下册','第一卷','第2部','漫画中的上海','中信与改革开放','经典文学中的日常','译林','Vol. 2']) {
+        assert.equal(records.cleanBookTitle('书（'+suffix+'）'), '书（'+suffix+'）');
+    }
+    for (const suffix of ['精装版','修订版','全三册','2024年版','套装共2卷','第2版']) {
+        assert.equal(records.cleanBookTitle('书（'+suffix+'）'), '书');
+    }
 });

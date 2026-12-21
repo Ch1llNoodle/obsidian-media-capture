@@ -289,18 +289,17 @@ test("追踪视图识别播客与视频，旧豆瓣链接和跨日手写选择�
     const xyz = { ...item, ...episodeUrl(xyzUrl), title: "小宇宙节目 · 单集" };
     const apple = { ...item, ...episodeUrl(appleUrl), title: "苹果节目 · 单集" };
     const video = { ...item, ...episodeUrl("https://youtu.be/dQw4w9WgXcQ"), title: "视频频道 · 视频" };
-    const sources = { "追踪/播客.md": [entryLine(item, ""), entryLine(xyz, ""), entryLine(apple, ""), entryLine(video, "")].join("\n") };
-    const page = { file: { name: "2026-11-04", path: "daily/2026/2026-11/2026-11-04.md" }, 播客: [`[[追踪/播客#^${apple.blockId}|${apple.title}]]`] };
-    const dv = { luxon: { DateTime }, pages: () => [page], io: { load: async name => sources[name] || "" }, blockLink: (path, subpath, embed, display) => ({ path, subpath, display }) };
-    const prefix = source.slice(0, source.indexOf('if (input?.mode === "catalog")'));
-    const data = await new AsyncFunction("dv", prefix + ";return {mediaCatalog, dayData, matchesRecord, periodSummary};")(dv);
+    const sources = { "Tracking/Podcasts.md": [entryLine(item, ""), entryLine(xyz, ""), entryLine(apple, ""), entryLine(video, "")].join("\n") };
+    const page = { file: { name: "2026-11-04", path: "Journal/daily/2026/2026-11/2026-11-04.md" }, 媒体: [`[[Tracking/Podcasts#^${apple.blockId}|${apple.title}]]`] };
+    const dv = { luxon: { DateTime }, view: async (_, {receive}) => receive({load:async()=>({days:{}})}), pages: () => [page], io: { load: async name => sources[name] || "" }, blockLink: (path, subpath, embed, display) => ({ path, subpath, display }) };
+    const data = await new AsyncFunction("dv", "app", "input", source)(dv, {}, {mode:"life"});
     assert.equal(data.mediaCatalog.size, 4);
     assert.equal(data.dayData("2026-11-03").listening.length, 4);
-    assert(data.periodSummary(["2026-11-03"]).includes("播客 1 天"));
+    assert(data.periodSummary(["2026-11-03"]).includes("媒体 1 天"));
     const records = [...data.mediaCatalog.values()];
-    assert(data.matchesRecord("[[追踪/播客#^douban-509937|旧链接]]", records.find(record => record.blockId === "douban-509937")));
-    assert(data.matchesRecord(page.播客[0], records.find(record => record.blockId === apple.blockId)));
-    assert(data.matchesRecord({ path: "追踪/播客", subpath: xyz.blockId }, records.find(record => record.blockId === xyz.blockId)));
+    assert(data.matchesRecord("[[Tracking/Podcasts#^douban-509937|旧链接]]", records.find(record => record.blockId === "douban-509937")));
+    assert(data.matchesRecord(page.媒体[0], records.find(record => record.blockId === apple.blockId)));
+    assert(data.matchesRecord({ path: "Tracking/Podcasts", subpath: xyz.blockId }, records.find(record => record.blockId === xyz.blockId)));
     assert.equal(data.dayData("2026-11-04").active[4], true);
 });
 

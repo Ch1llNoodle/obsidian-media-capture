@@ -36,6 +36,8 @@ Search Obsidian settings for **Cover folder**, **Credential sync** or **Common p
 | **Task logging** | Writes completed Markdown tasks and source links to today’s note using core **Daily notes** settings. Unchecking keeps the log; completing again updates its timestamp. |
 | **Tracking & sync** | Optional modules for series, reading, places, study, exercise, Douban collections, and Daily sources. See [Feature modules](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Modules) for entry points and dependencies. |
 
+Enable reading or Douban sync to show **Book information**. Edition cleanup and credits are optional. Cleanup keeps subtitles and individual volume numbers. WeRead provides authors. Vault scripts can request Douban details to fill missing authors and translators.
+
 To try interactive trackers without writing code, copy the whole [Capture Sample](sample/README.md) folder to your vault root and open `Start.md` to choose a language (includes `ja/はじめに.md` and `de/Starten.md` alongside English, Simplified Chinese, and French):
 
 - Interactive trackers require **Dataview** with **Enable JavaScript Queries** enabled.

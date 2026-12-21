@@ -8,6 +8,8 @@ import { errorMessage } from './validation';
 import { NoteRefreshModal } from './note-refresh-ui';
 
 export class CaptureSettings extends PluginSettingTab {
+    private editingRule?: string;
+
     constructor(
         app: App,
         private readonly service: CaptureService,
@@ -17,7 +19,10 @@ export class CaptureSettings extends PluginSettingTab {
 
     override getSettingDefinitions(): SettingDefinitionItem[] {
         const refresh = () => this.update();
-        const { media, groups } = moduleSettings(this.service, refresh);
+        const { media, groups } = moduleSettings(this.service, refresh, {
+            id: this.editingRule,
+            select: id => { this.editingRule = id; refresh(); },
+        });
         const services = credentialSettings(this.service, this.validateDouban, this.validateWeread, refresh);
         return [{
             type: 'group', heading: 'Media Capture',

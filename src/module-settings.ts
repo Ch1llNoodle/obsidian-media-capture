@@ -3,11 +3,11 @@ import { t } from './i18n';
 import type { CaptureService } from './service';
 import type { TextSettingKey, ToggleSettingKey } from './types';
 import { moduleDefinitions, dailySourceDefinitions, serviceDefinitions } from './modules';
-import { ruleSettings } from './rule-settings';
+import { ruleSettings, type RuleEditor } from './rule-settings';
 import { recommendationKinds, recommendationNames } from './recommendations';
 import { errorMessage } from './validation';
 
-export function moduleSettings(service: CaptureService, refresh: () => void) {
+export function moduleSettings(service: CaptureService, refresh: () => void, editor: RuleEditor) {
     const config = service.config;
     // These edits use the same validated, serialized writes as the rest of the plugin.
     const text = (key: TextSettingKey, name: string, description: string, disabled = false): SettingDefinition => ({
@@ -56,7 +56,7 @@ export function moduleSettings(service: CaptureService, refresh: () => void) {
         else switches.push(feature);
         if (!config.modules[id]) continue;
         if (id === 'media') {
-            const layout = ruleSettings(service, refresh);
+            const layout = ruleSettings(service, refresh, editor);
             rules = layout.rules;
             groups.push(
                 { type: 'group', heading: t('保存方式'), items: [
@@ -77,10 +77,7 @@ export function moduleSettings(service: CaptureService, refresh: () => void) {
                     text(`${kind}Path`, recommendationNames[kind], '用于从播客记录关联已有作品。')) },
             );
         }
-        if (id === 'reading' || (id === 'douban' && !config.modules.reading)) optional.push({ type: 'group', heading: t(module.name), items: [
-            toggle('stripBookEditionSuffix', '自动移除书名版本后缀', '同步微信读书与豆瓣图书时，自动去掉末尾如（全三册）、（精装版）等版本括号后缀。'),
-            toggle('includeBookCredits', '获取图书作者与译者', '同步微信读书与豆瓣图书时，返回作者及译者信息（供读书笔记属性自动补全）。'),
-        ] });
+
         if (id === 'tasks') optional.push({ type: 'group', heading: t(module.name), items: [
             text('taskLogHeading', '任务记录标题', '写入完成记录的 Markdown 标题，例如 ## 📝 Notes。'),
         ] });
@@ -100,6 +97,12 @@ export function moduleSettings(service: CaptureService, refresh: () => void) {
             })),
         });
     }
+    if (config.modules.reading || config.modules.douban) optional.unshift({
+        type: 'group', heading: t('图书信息'), items: [
+            toggle('stripBookEditionSuffix', '自动清理版本后缀', '移除书名末尾的装帧、版本和套装说明，保留分卷编号和副标题。'),
+            toggle('includeBookCredits', '自动补全作者与译者', '微信读书提供作者，豆瓣还可提供译者。同步时仅补全空白属性。'),
+        ],
+    });
     if (rules.length) groups.push({ type: 'group', heading: t('写入规则'), items: rules });
     groups.push({ type: 'group', heading: t('功能'), items: switches }, ...optional);
     return { media, groups };
