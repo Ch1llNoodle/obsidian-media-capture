@@ -17,12 +17,12 @@ class EpisodeAction extends WidgetType {
         super(); this.label = note ? (service.podcast.notes.known(source.blockId) ? t('打开笔记') : t('写笔记')) : t('添加关联');
     }
     override eq(other: EpisodeAction): boolean { return this.source.path === other.source.path && this.source.blockId === other.source.blockId && this.note === other.note && this.label === other.label; }
-    override toDOM(view: EditorView): HTMLElement {
-        const button = view.dom.ownerDocument.createElement('button');
-        button.textContent = this.label;
-        button.className = this.note ? 'media-note-button' : 'media-recommend-button';
-        button.type = 'button';
-        button.setAttribute('aria-label', `${this.label}：${this.source.title}`);
+    override toDOM(): HTMLElement {
+        const button = createEl('button', {
+            text: this.label,
+            cls: this.note ? 'media-note-button' : 'media-recommend-button',
+            attr: { type: 'button', 'aria-label': `${this.label}：${this.source.title}` },
+        });
         button.onmousedown = event => event.preventDefault();
         button.onclick = event => {
             event.preventDefault();
@@ -38,10 +38,12 @@ class EpisodeAction extends WidgetType {
 class MediaAction extends WidgetType {
     constructor(private readonly url: string) { super(); }
     override eq(other: MediaAction): boolean { return this.url === other.url; }
-    override toDOM(view: EditorView): HTMLElement {
-        const link = view.dom.ownerDocument.createElement('a');
-        link.textContent = t("在 Obsidian 中播放"); link.href = this.url; link.className = 'media-note-button';
-        return link;
+    override toDOM(): HTMLElement {
+        return createEl('a', {
+            text: t("在 Obsidian 中播放"),
+            cls: 'media-note-button',
+            attr: { href: this.url },
+        });
     }
     override ignoreEvent(): boolean { return true; }
 }

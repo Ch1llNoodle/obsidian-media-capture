@@ -1,8 +1,8 @@
 import { isMarkdownFile } from './storage';
-import { Component, Notice, moment, type Plugin, type TFile } from 'obsidian';
+import { Component, Notice, type Plugin, type TFile } from 'obsidian';
 import type { CaptureSettingsData } from './types';
 import { completedTasks, insertLog, parseTasks, taskLogTarget, withoutTaskLog, type TaskLine } from './task-completion-model';
-import { taskDailyNote } from './task-daily-note';
+import { currentMoment, taskDailyNote } from './task-daily-note';
 import { errorMessage } from './validation';
 import { t } from './i18n';
 
@@ -141,7 +141,7 @@ export class TaskCompletionSession extends Component {
         if (!found || !id || this.stopped) return;
         const { file: daily, folder } = await taskDailyNote(this.plugin.app);
         const target = `${file.path.replace(/\.md$/, '')}#^${id}`;
-        const line = `☑️${task.text} ([[${target}|${file.basename}]]) - ${moment().format('HH:mm')}`;
+        const line = `☑️${task.text} ([[${target}|${file.basename}]]) - ${currentMoment().format('HH:mm')}`;
         const paths = this.logPaths.get(target) ?? new Set<string>();
         // Save first, so a failed write cannot erase the previous completion.
         await vault.process(daily, source => {

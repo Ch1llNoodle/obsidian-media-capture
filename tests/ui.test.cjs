@@ -3,14 +3,14 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const vm = require('node:vm');
 const { buildSync } = require('esbuild');
-const yaml = require('js-yaml');
+const yaml = require('yaml');
 
 for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and associations work in ${language}`, async () => {
     const bundle = buildSync({ stdin: { contents: `export {default} from './src/main'; export {translate} from './src/i18n';`, resolveDir: path.resolve(__dirname, '..'), loader: 'ts' }, bundle: true,
         external: ['obsidian', '@codemirror/state', '@codemirror/view'], platform: 'browser', format: 'cjs', target: 'es2021', minify: true, write: false }).outputFiles[0].text;
     const all = node => [node, ...node.children.flatMap(all)];
     function element(tag = 'div', options = {}) {
-        const node = { tag, children: [], style: {}, value: options.value ?? '', classList: { add() {} }, ...options,
+        const node = { tag, children: [], style: {}, value: options.value ?? '', textContent: options.text ?? '', classList: { add() {} }, ...options,
             setAttribute(key, value) { this[key] = value; }, focus() {}, addClass() {}, setText(value) { this.text = value; }, empty() { this.children = []; },
             createEl(tag, options = {}) {
                 const child = element(tag, options); this.children.push(child);
@@ -148,7 +148,7 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
             return results;
         }
     }
-    const sandbox = { crypto:require('node:crypto').webcrypto, TextEncoder, TextDecoder, atob, btoa, module: { exports: {} }, URL, URLSearchParams, Uint8Array, Date, console,
+    const sandbox = { crypto:require('node:crypto').webcrypto, TextEncoder, TextDecoder, atob, btoa, module: { exports: {} }, URL, URLSearchParams, Uint8Array, Date, console, createEl: element,
         require: name => {
             if (name === '@codemirror/view') return {
                 WidgetType: class {}, ViewPlugin: { fromClass: cls => ({ cls }) },
@@ -159,7 +159,7 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
             return { Component: class {}, getLanguage: () => language, editorInfoField: editorInfo, editorLivePreviewField: livePreviewInfo, Plugin, Modal,
                 FuzzySuggestModal: class extends Modal { setPlaceholder() {} onOpen() {} }, MarkdownRenderChild, Notice: class {},
                 PluginSettingTab,
-                parseYaml: yaml.load, stringifyYaml: yaml.dump,
+                parseYaml: yaml.parse, stringifyYaml: yaml.stringify,
                 Setting, normalizePath: p => p, requestUrl: async () => { throw new Error('Unexpected request'); } };
         } };
     vm.runInNewContext(bundle, sandbox);

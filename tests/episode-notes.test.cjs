@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const vm = require('node:vm');
-const yaml = require('js-yaml');
+const yaml = require('yaml');
 const { buildSync } = require('esbuild');
 
 const bundle = buildSync({ stdin: { contents: `export {CaptureService} from './src/service';
@@ -13,7 +13,7 @@ export * from './src/note-format'; export * from './src/core'; export * from './
     bundle: true, platform: 'browser', format: 'cjs', target: 'es2021', external: ['obsidian'], write: false }).outputFiles[0].text;
 let imageResponse = null, imageRequests = 0;
 const sandbox = { module: { exports: {} }, URL, URLSearchParams, Uint8Array, Date, console, require: () => ({getLanguage: () => 'zh',
-    parseYaml: yaml.load, stringifyYaml: yaml.dump, normalizePath: p => p.replace(/\\/g, '/'),
+    parseYaml: yaml.parse, stringifyYaml: yaml.stringify, normalizePath: p => p.replace(/\\/g, '/'),
     requestUrl: async () => { if (imageResponse) { imageRequests++; return imageResponse; } throw new Error('offline'); }, Modal: class {}, Notice: class {},
 }) };
 vm.runInNewContext(bundle, sandbox);
@@ -36,7 +36,7 @@ function fixture(options = {}) {
     };
     const header = p => {
         const match = /^---\n([\s\S]*?)\n---/.exec(contents.get(p) ?? '');
-        return match ? yaml.load(match[1]) : {};
+        return match ? yaml.parse(match[1]) : {};
     };
     const app = { vault: {
         configDir: 'Config',
@@ -174,7 +174,7 @@ test('paths reject traversal/configuration directories and sanitize external nam
 test('YAML substitutions preserve quotes, multiline text and types without injection', () => {
     const values = noteValues({ ...item, episodeTitle: 'A: "B"\n# injected', description: 'first\nadmin: true\n---\nlast' }, 'douban-123', '', '2026-11-06');
     const output = renderEpisodeNote('---\ntitle: "{{title}}"\ndescription: {{description}}\nenabled: true\n---\n### {{title}}\n{{description}}', values);
-    const props = yaml.load(/^---\n([\s\S]*?)\n---/.exec(output)[1]);
+    const props = yaml.parse(/^---\n([\s\S]*?)\n---/.exec(output)[1]);
     assert.equal(props.title, 'A: "B" # injected');
     assert.equal(props.description, 'first\nadmin: true\n---\nlast');
     assert.equal(props.admin, undefined); assert.equal(props.enabled, true);

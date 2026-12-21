@@ -4,6 +4,14 @@ import { record } from './validation';
 import { vaultPath } from './settings';
 import { t } from './i18n';
 
+interface MomentLike {
+    format(pattern?: string): string;
+}
+
+export function currentMoment(): MomentLike {
+    return (moment as unknown as () => MomentLike)();
+}
+
 /** Daily-note paths and templates belong to the core Daily notes configuration. */
 export async function taskDailyNote(app: App): Promise<{ file: TFile; folder: string }> {
     const adapter = app.vault.adapter;
@@ -11,7 +19,7 @@ export async function taskDailyNote(app: App): Promise<{ file: TFile; folder: st
     if (!await adapter.exists(config)) throw new Error(t('请先配置 Obsidian 的日记功能。'));
     const options = record(JSON.parse(await adapter.read(config)) as unknown);
     const folder = typeof options.folder === 'string' && options.folder.trim() ? vaultPath(options.folder) : '';
-    const date = moment();
+    const date = currentMoment();
     const format = typeof options.format === 'string' && options.format.trim() ? options.format : 'YYYY-MM-DD';
     const path = vaultPath([folder, `${date.format(format)}.md`].filter(Boolean).join('/'), '.md');
     const existing = app.vault.getAbstractFileByPath(path);
