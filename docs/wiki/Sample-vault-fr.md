@@ -4,10 +4,9 @@ Le coffre exemple fournit des pages interactives et modèles prêts à l’emplo
 
 ## Installation
 
-1. Ouvrez le [dépôt source](https://github.com/Ch1llNoodle/obsidian-media-capture), choisissez **Code → Download ZIP**, extrayez l’archive puis ouvrez `sample`.
-2. Copiez tout le dossier `Capture Sample` à la racine de votre coffre Obsidian en conservant son nom, `scripts/demo.js` et `scripts/strings.json`.
-3. Ouvrez `Capture Sample/Start.md` et choisissez **Français**, **English**, **简体中文**, **日本語** (`Capture Sample/ja/はじめに.md`) ou **Deutsch** (`Capture Sample/de/Starten.md`). Chaque langue inclut instructions, contrôles interactifs, messages d’état et modèles quotidiens.
-4. Activez les modules indiqués sur les pages que vous souhaitez essayer et renseignez uniquement leurs identifiants.
+1. [Releases · sample.zip](https://github.com/Ch1llNoodle/obsidian-media-capture/releases) — Ouvrez le dossier `sample` extrait comme coffre dans Obsidian 1.13.1 ou supérieur. Gardez le dossier caché `.obsidian`. Autorisez les extensions uniquement si vous faites confiance aux extensions et aux scripts fournis.
+2. `README.md` → **Bureau**. Choisissez **Jour exemple** et le bilan de lecture. Le total de la semaine est de 19 pages. Le journal et les tâches fonctionnent hors ligne.
+3. Le coffre contient les extensions, modules et chemins préconfigurés. Les étapes d’installation concernent les copies dans un autre coffre.
 
 ## Tester la recherche dans les paramètres
 
@@ -61,7 +60,7 @@ Capture Sample/
 ├── daily/             # Notes quotidiennes générées
 ├── places/            # Notes de lieux
 ├── image/             # Couvertures téléchargées
-└── scripts/           # Fichiers requis demo.js et strings.json
+└── scripts/           # Fichiers requis demo/view.js et strings.json
 ```
 
 - La capture de médias et le journal des tâches conservent vos réglages existants du plugin et des **Notes quotidiennes** principales.

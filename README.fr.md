@@ -32,11 +32,11 @@ Activez la lecture ou la synchronisation Douban pour afficher **Informations sur
 
 ##### Pages complémentaires et coffre exemple
 
-Media Capture fournit la logique d’enregistrement et de synchronisation ; votre coffre fournit les pages interactives. Activer un module ne crée pas ces pages automatiquement. Pour essayer tous les modules sans coder, copiez tout le dossier [Capture Sample](sample/README.md) à la racine du coffre et ouvrez `Start.md` (français, anglais, chinois simplifié, japonais `ja/はじめに.md` et allemand `de/Starten.md`) :
+[sample.zip](https://github.com/Ch1llNoodle/obsidian-media-capture/releases) · [Bureau](sample/Capture%20Sample/fr/Bureau.md) · [Guide](sample/README.md)
 
-- Les suivis interactifs nécessitent **Dataview** avec **Enable JavaScript Queries** activé.
-- Les modèles quotidiens utilisent **Templater** et le journal des tâches les **Notes quotidiennes** principales.
-- L’exemple Sport inclut les schémas corporels ; conservez tous les scripts et fichiers du dossier.
+Ouvrez le dossier `sample` extrait comme coffre dans Obsidian 1.13.1 ou supérieur. Gardez le dossier caché `.obsidian`. Autorisez les extensions uniquement si vous faites confiance aux extensions et aux scripts fournis. Choisissez **Jour exemple** et le bilan de lecture. Le total de la semaine est de 19 pages. Le journal et les tâches fonctionnent hors ligne.
+
+Media Capture, Dataview avec requêtes JavaScript, Templater, Maps et les notes quotidiennes sont configurés. Les services en ligne nécessitent vos identifiants.
 
 Renseignez les [identifiants](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-fr) dans **Services** (clés API et jetons saisis manuellement ; Douban et WeRead en option prennent en charge la connexion par QR code dans **Services**). Voir [Modules](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Modules-fr) pour les accès et APIs.
 

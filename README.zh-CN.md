@@ -32,11 +32,11 @@ Media Capture 是一个 Obsidian 插件，用于将**小宇宙**、**Apple Podca
 
 ##### 配套页面与示例笔记库
 
-Media Capture 提供采集、同步与写入能力，交互页面和展示布局由笔记库自行维护；仅开启模块开关不会自动生成页面。如需不写代码试用全部模块，可将整个 [Capture Sample](sample/README.md) 文件夹复制到笔记库根目录，打开 `Start.md` 选择语言（含简体中文、英文、法文、日语 `ja/はじめに.md` 与德语 `de/Starten.md`）：
+[sample.zip](https://github.com/Ch1llNoodle/obsidian-media-capture/releases) · [工作台](sample/Capture%20Sample/zh-CN/工作台.md) · [使用指南](sample/README.md)
 
-- 交互式追踪页需要 **Dataview** 并开启 **Enable JavaScript Queries**。
-- 日记来源模板使用 **Templater**；任务记录使用核心**日记**。
-- 运动示例附带人体图，请将全部脚本与素材随文件夹一起复制。
+用 Obsidian 1.13.1 或更高版本将解压后的 `sample` 作为独立库打开，保留隐藏的 `.obsidian` 文件夹。确认信任随附插件和脚本后，允许第三方插件运行。 点击 **示例日期 → 回顾 → 阅读页数**，本周合计 19 页。日记、任务和追踪都能离线试用。
+
+发行包已配置 Media Capture、Dataview 的 JavaScript 查询、Templater、Maps 和核心日记。使用在线服务时请自行配置账号。源码目录不含插件发行文件，在仓库根目录运行 `npm ci` 和 `npm run sample` 可生成 `release/sample.zip`。
 
 在 **服务连接** 中配置已启用功能需要的 [服务凭证](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-zh-CN)（API Key 与 Token 手动填写；豆瓣和可选的微信读书均支持在 **服务连接** 直接扫码获取）。各模块入口与脚本接口见 [功能模块](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Modules-zh-CN)。
 

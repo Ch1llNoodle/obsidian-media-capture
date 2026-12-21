@@ -4,10 +4,9 @@ Der Beispiel-Vault bietet einsatzbereite interaktive Seiten und Vorlagen, mit de
 
 ## Einrichtung
 
-1. Öffne das [Quell-Repository](https://github.com/Ch1llNoodle/obsidian-media-capture), wähle **Code → Download ZIP**, entpacke das Archiv und öffne den Ordner `sample`.
-2. Kopiere den gesamten Ordner `Capture Sample` in das Stammverzeichnis deines Obsidian-Vaults. Behalte den Ordnernamen sowie `scripts/demo.js` und `scripts/strings.json` unverändert bei.
-3. Öffne `Capture Sample/Start.md` und wähle **Deutsch** (`Capture Sample/de/Starten.md`), **English**, **简体中文**, **Français** oder **日本語** (`Capture Sample/ja/はじめに.md`). Jede Sprache enthält Anleitungen, interaktive Bedienelemente, Statusmeldungen und Tagesnotiz-Vorlagen.
-4. Aktiviere die auf den gewünschten Beispielseiten genannten Module und trage nur deren erforderliche Zugangsdaten ein.
+1. [Releases · sample.zip](https://github.com/Ch1llNoodle/obsidian-media-capture/releases) — Öffne den entpackten Ordner `sample` in Obsidian ab 1.13.1 als Vault. Behalte den versteckten Ordner `.obsidian`. Erlaube Community-Erweiterungen nur, wenn du den enthaltenen Plugins und Skripten vertraust.
+2. `README.md` → **Arbeitsbereich**. Unter **Beispieltag → Rückblick** ergibt die Woche 19 gelesene Seiten. Tagebuch und Aufgaben funktionieren offline.
+3. Im Beispiel-Vault sind Plugins, Module und Pfade eingerichtet. Die Installationsschritte gelten für die Übernahme in einen anderen Vault.
 
 ## Suche in den Einstellungen ausprobieren
 
@@ -61,7 +60,7 @@ Capture Sample/
 ├── daily/             # Erzeugte Tagesnotizen
 ├── places/            # Ortsnotizen
 ├── image/             # Heruntergeladene Cover
-└── scripts/           # Erforderliche demo.js & strings.json
+└── scripts/           # Erforderliche demo/view.js & strings.json
 ```
 
 - Medien erfassen und das Aufgabenprotokoll nutzen weiterhin deine bestehenden Plugin- und **Tagesnotizen**-Einstellungen.

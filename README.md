@@ -32,11 +32,11 @@ When reading or Douban sync is enabled, **Book information** adds optional editi
 
 ##### Companion pages & sample vault
 
-Media Capture provides the capture, sync, and recording logic; your vault provides the interactive pages. Turning on a tracking module does not generate pages automatically. To try every module without writing scripts, copy the entire [Capture Sample](sample/README.md) folder to your vault root and open `Start.md` (includes English, Simplified Chinese, French, Japanese `ja/はじめに.md`, and German `de/Starten.md`):
+[sample.zip](https://github.com/Ch1llNoodle/obsidian-media-capture/releases) · [Workbench](sample/Capture%20Sample/Workbench.md) · [Guide](sample/README.md)
 
-- Interactive trackers require **Dataview** with **Enable JavaScript Queries** enabled.
-- Daily source templates use **Templater**; task logging uses core **Daily notes**.
-- The Exercise example includes body maps — keep all scripts and assets with the folder.
+Open the extracted `sample` folder as a vault in Obsidian 1.13.1 or later. Keep the hidden `.obsidian` folder. Allow community plugins only if you trust the included plugins and scripts. Select **Example day → Review** and choose the pages metric. The weekly total is 19. Try journaling, tasks and tracking offline.
+
+The archive includes Media Capture, Dataview with JavaScript queries enabled, Templater, Maps and configured Daily notes. Use your own credentials for online services. The source directory excludes plugin builds. Run `npm ci` and `npm run sample` from the repository root to create `release/sample.zip`.
 
 Configure [service credentials](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections) under **Services** (API keys and tokens are entered manually; Douban and optional WeRead support QR sign-in directly in **Services**). See [Feature modules](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Modules) for module entry points and script APIs.
 

@@ -4,10 +4,9 @@
 
 ## 快速部署
 
-1. 打开 [源码仓库](https://github.com/Ch1llNoodle/obsidian-media-capture)，选择 **Code → Download ZIP**，解压后进入 `sample` 目录。
-2. 将整个 `Capture Sample` 文件夹复制到 Obsidian 笔记库根目录，保持文件夹名称以及 `scripts/demo.js`、`scripts/strings.json` 完整。
-3. 打开 `Capture Sample/Start.md`，选择 **简体中文**、**English**、**Français**、**日本語**（`Capture Sample/ja/はじめに.md`）或 **Deutsch**（`Capture Sample/de/Starten.md`）。每种语言都包含操作说明、交互控件、状态提示与日记模板。
-4. 按页面提示开启需要试用的模块，并只填写对应的服务凭证。
+1. [Releases · sample.zip](https://github.com/Ch1llNoodle/obsidian-media-capture/releases) — 用 Obsidian 1.13.1 或更高版本将解压后的 `sample` 作为独立库打开，保留隐藏的 `.obsidian` 文件夹。确认信任随附插件和脚本后，允许第三方插件运行。
+2. `README.md` → **工作台**. 点击 **示例日期 → 回顾 → 阅读页数**，本周合计 19 页。日记、任务和追踪都能离线试用。
+3. 示例库已预设插件、功能开关和保存路径。下文的安装与启用步骤仅供手动复制到其他库时参考。
 
 ## 设置搜索练习
 
@@ -61,7 +60,7 @@ Capture Sample/
 ├── daily/             # 生成的示例日记
 ├── places/            # 地点笔记
 ├── image/             # 封面图片
-└── scripts/           # 必需的 demo.js 与 strings.json
+└── scripts/           # 必需的 demo/view.js 与 strings.json
 ```
 
 - 媒体采集与任务完成记录沿用现有插件与核心**日记**设置。

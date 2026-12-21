@@ -32,11 +32,11 @@ Media Capture は、**Xiaoyuzhou**・**Apple Podcasts**・**Douban** のポッ�
 
 ##### コンパニオンページとサンプル保管庫
 
-Media Capture は取得・同期・記録ロジックを提供し、インタラクティブな表示ページは保管庫側が担います。モジュールを有効化してもページは自動生成されません。コードを書かずに各モジュールを試すには、[Capture Sample](sample/README.md) フォルダ全体を保管庫のルートへコピーし、`Start.md` を開いて言語を選択してください（日本語 `ja/はじめに.md`・ドイツ語 `de/Starten.md` を含む 5 言語を収録）：
+[sample.zip](https://github.com/Ch1llNoodle/obsidian-media-capture/releases) · [ワークスペース](sample/Capture%20Sample/ja/ワークスペース.md) · [使い方](sample/README.md)
 
-- インタラクティブなトラッカーには **Dataview** と **Enable JavaScript Queries** の有効化が必要です。
-- デイリーソーステンプレートには **Templater**、タスク記録にはコアの**デイリーノート**を使用します。
-- 運動サンプルには人体図が含まれるため、スクリプトとアセットをすべてフォルダごとコピーしてください。
+Obsidian 1.13.1 以降で、展開した `sample` を保管庫として開きます。隠しフォルダ `.obsidian` を残し、同梱のプラグインとスクリプトを信頼できる場合のみ有効にしてください。 **サンプル日 → 振り返り** で今週の読書は 19 ページです。日記やタスクもオフラインで試せます。
+
+Media Capture、Dataview の JavaScript クエリ、Templater、Maps、デイリーノートは設定済みです。オンラインサービスにはご自身の認証情報を使用します。
 
 有効化した機能の [サービス認証情報](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-ja) は **サービス接続** で設定します（API キー／トークンは手動入力、Douban および任意の WeRead は **サービス接続** で QR コード取得に対応）。各モジュールの入口と API は [機能モジュール](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Modules-ja) を参照してください。
 

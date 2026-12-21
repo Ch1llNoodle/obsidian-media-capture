@@ -1,63 +1,51 @@
-### Capture Sample
+### Media Capture · Languages
 
-[简体中文](Capture%20Sample/zh-CN/开始使用.md) · [English](Capture%20Sample/Start.md) · [Français](Capture%20Sample/fr/Demarrer.md) · [日本語](Capture%20Sample/ja/はじめに.md) · [Deutsch](Capture%20Sample/de/Starten.md)
+> [!tip] 工作台 · Workbench
+> 默认打开中文工作台。选择下方语言即可切换，所有页面共用同一份示例数据。
+> Select your workbench below. All languages share the same local data.
 
-#### 简体中文
+| 语言 · Language | 打开工作台 · Open | 说明 · Help |
+| --- | --- | --- |
+| 简体中文 | [工作台](Capture%20Sample/zh-CN/工作台.md) | [使用指南](Capture%20Sample/zh-CN/开始使用.md) |
+| English | [Workbench](Capture%20Sample/Workbench.md) | [Guide](Capture%20Sample/Start.md) |
+| Français | [Bureau](Capture%20Sample/fr/Bureau.md) | [Guide](Capture%20Sample/fr/Demarrer.md) |
+| 日本語 | [ワークスペース](Capture%20Sample/ja/ワークスペース.md) | [使い方](Capture%20Sample/ja/はじめに.md) |
+| Deutsch | [Arbeitsbereich](Capture%20Sample/de/Arbeitsbereich.md) | [Anleitung](Capture%20Sample/de/Starten.md) |
 
-Capture Sample 演示 Media Capture 的播客与视频采集，以及可选的阅读、剧集、课程、地点、学习、运动、任务记录与日记追踪示例。Media Capture 1.0.0 要求 **Obsidian 1.13.0** 或更高版本；可先在起始页练习设置搜索，无需账号或 Dataview。
+> [!note]- 简体中文
+> 用 Obsidian 1.13.1 或更高版本将解压后的 `sample` 作为独立库打开，保留隐藏的 `.obsidian` 文件夹。确认信任随附插件和脚本后，允许第三方插件运行。
+>
+> 点击 **示例日期 → 回顾 → 阅读页数**，本周合计 19 页。日记、任务和追踪都能离线试用。
+>
+> 示例库已开启 Dataview JavaScript 查询，脚本可以读写笔记。请单独使用这个库，避免将配置覆盖到个人库。若看到代码块，请检查第三方插件是否启用、是否保留了 `.obsidian`，再切换到阅读视图。
+>
+> 需要账号的服务仍要在「服务连接」里登录或填写自己的密钥。同步、搜索、地图瓦片和远程图片可能联网。任务日志与工作台日记共用 `Capture Sample/daily`。默认使用中文日记模板，各语言页面共用数据。
 
-示例页无需填写密钥或口令。跨设备使用时请在 Media Capture 的 **服务连接** 中配置凭证同步。
+> [!note]- English
+> Open the extracted `sample` folder as a vault in Obsidian 1.13.1 or later. Keep the hidden `.obsidian` folder. Allow community plugins only if you trust the included plugins and scripts.
+>
+> Select **Example day → Review** and choose the pages metric. The weekly total is 19. Try journaling, tasks and tracking offline.
+>
+> Dataview JavaScript queries are enabled and scripts can edit notes. Keep this vault separate. If you see code instead of controls, check that community plugins are enabled and open Reading view. Online services need your own credentials. Maps and remote images may contact external servers. All languages share the same data. Daily notes use Chinese templates by default.
 
-下载仓库 ZIP 后，将 sample 中的整个 **Capture Sample** 文件夹复制到笔记库根目录，打开 **Start.md** 选择语言。保留目录名称、scripts 和 assets；运动示例的人体图已包含在内。
+> [!note]- Français
+> Ouvrez le dossier `sample` extrait comme coffre dans Obsidian 1.13.1 ou supérieur. Gardez le dossier caché `.obsidian`. Autorisez les extensions uniquement si vous faites confiance aux extensions et aux scripts fournis.
+>
+> Choisissez **Jour exemple** et le bilan de lecture. Le total de la semaine est de 19 pages. Le journal et les tâches fonctionnent hors ligne.
 
-追踪页面需要 Dataview 并开启 JavaScript Queries，日记来源模板使用 Templater，任务记录使用核心日记。各页面列明需要开启的 Capture 模块和服务凭证。
+> [!note]- 日本語
+> Obsidian 1.13.1 以降で、展開した `sample` を保管庫として開きます。隠しフォルダ `.obsidian` を残し、同梱のプラグインとスクリプトを信頼できる場合のみ有効にしてください。
+>
+> **サンプル日 → 振り返り** で今週の読書は 19 ページです。日記やタスクもオフラインで試せます。
 
-示例数据保存在 Capture Sample 内，媒体采集和任务记录沿用已有设置。日期使用 Asia/Shanghai，切换语言共用追踪数据。
+> [!note]- Deutsch
+> Öffne den entpackten Ordner `sample` in Obsidian ab 1.13.1 als Vault. Behalte den versteckten Ordner `.obsidian`. Erlaube Community-Erweiterungen nur, wenn du den enthaltenen Plugins und Skripten vertraust.
+>
+> Unter **Beispieltag → Rückblick** ergibt die Woche 19 gelesene Seiten. Tagebuch und Aufgaben funktionieren offline.
 
-#### English
-
-Capture Sample demonstrates podcast and video capture alongside optional trackers for reading, series, courses, places, study, exercise, completed tasks, and Daily notes. Media Capture 1.0.0 requires **Obsidian 1.13.0** or later; try settings search on the start page without an account or Dataview.
-
-Keep keys and passphrases out of sample notes. Configure credential sync in Media Capture → **Services**.
-
-Download the repository ZIP, copy the entire **Capture Sample** folder from sample to your vault root, and open **Start.md** to choose a language. Keep the folder name, scripts and assets; the Exercise body maps are included.
-
-Interactive trackers require Dataview with JavaScript Queries enabled. Daily source templates use Templater; task logging uses core Daily notes. Each page lists its Capture module and credentials.
-
-Sample data stays under Capture Sample; media capture and task logging use your existing settings. Dates use Asia/Shanghai, and tracking data is shared across languages.
-
-#### Français
-
-Capture Sample présente la capture de podcasts et vidéos ainsi que les suivis facultatifs de lecture, séries, cours, lieux, études, sport, tâches terminées et notes quotidiennes. Media Capture 1.0.0 nécessite **Obsidian 1.13.0** ou une version ultérieure ; la page de démarrage propose un exercice de recherche sans compte ni Dataview.
-
-Gardez les clés et phrases secrètes hors des notes exemples. Configurez la synchronisation dans Media Capture → **Services**.
-
-Téléchargez le ZIP du dépôt, copiez tout le dossier **Capture Sample** depuis sample à la racine du coffre et ouvrez **Start.md** pour choisir une langue. Conservez le nom du dossier, scripts et assets ; les schémas corporels de l’exemple Sport sont inclus.
-
-Les suivis interactifs nécessitent Dataview et ses requêtes JavaScript. Les modèles quotidiens utilisent Templater ; le journal des tâches utilise les notes quotidiennes principales. Chaque page précise le module Capture et les identifiants nécessaires.
-
-Les données exemples restent dans Capture Sample ; médias et tâches suivent vos paramètres existants. Les dates utilisent Asia/Shanghai et les données sont partagées entre les langues.
-
-#### 日本語
-
-Capture Sample では、ポッドキャストや動画の取り込みに加え、読書・シリーズ・コース・場所・学習・運動・完了タスク・デイリーノートの各トラッカーを試せます。Media Capture 1.0.0 には **Obsidian 1.13.0** 以降が必要です。開始ページでアカウントや Dataview を使わずに設定の検索を試せます。
-
-サンプルノートに鍵やパスフレーズを書き込まず、Media Capture の **サービス接続** で認証情報の同期を設定してください。
-
-リポジトリの ZIP をダウンロードし、sample 内の **Capture Sample** フォルダごと保管庫のルートへコピーして **Start.md** を開き、言語を選択してください。フォルダ名と scripts・assets はそのまま保持します。運動サンプルの人体図も同梱されています。
-
-インタラクティブな記録ページには Dataview（JavaScript Queries を有効化）が必要です。デイリーソーステンプレートには Templater、タスク記録にはコアプラグインのデイリーノートを使用します。必要な Capture モジュールと認証情報は各ページに記載しています。
-
-サンプルデータは Capture Sample 内に保存され、メディア取得とタスク記録は既存の設定を引き継ぎます。日付は Asia/Shanghai を使用し、言語を切り替えても記録データは共有されます。
-
-#### Deutsch
-
-Capture Sample zeigt die Erfassung von Podcasts und Videos sowie optionale Tracker für Lesen, Serien, Kurse, Orte, Lernen, Training, erledigte Aufgaben und tägliche Notizen. Media Capture 1.0.0 erfordert **Obsidian 1.13.0** oder neuer; auf der Startseite kannst du die Suche in den Einstellungen ohne Konto oder Dataview ausprobieren.
-
-Trage keine Schlüssel oder Passphrasen in Beispielnotizen ein. Konfiguriere die Synchronisierung in Media Capture → **Dienste**.
-
-Lade das Repository als ZIP herunter, kopiere den gesamten Ordner **Capture Sample** aus sample in das Stammverzeichnis deines Vaults und öffne **Start.md**, um eine Sprache zu wählen. Behalte den Ordnernamen sowie scripts und assets bei; die Körperkarten für das Trainingsbeispiel sind enthalten.
-
-Interaktive Tracker erfordern Dataview mit aktivierten JavaScript-Abfragen. Daily-Quellen-Vorlagen nutzen Templater; das Aufgabenprotokoll nutzt das Kern-Plugin Tägliche Notizen. Jede Seite nennt das benötigte Capture-Modul und die Zugangsdaten.
-
-Beispieldaten bleiben in Capture Sample; Medienaufnahme und Aufgabenprotokoll übernehmen deine bestehenden Einstellungen. Datumsangaben nutzen Asia/Shanghai, und Tracking-Daten werden sprachübergreifend geteilt.
+> [!info]- 下载与源码 · Downloads and source
+> [Releases · sample.zip](https://github.com/Ch1llNoodle/obsidian-media-capture/releases) · [Media Capture](https://github.com/Ch1llNoodle/obsidian-media-capture) · [Dataview 0.5.68](https://github.com/blacksmithgu/obsidian-dataview/tree/0.5.68) · [Templater 2.27.0](https://github.com/SilentVoid13/Templater/tree/2.27.0) · [Maps 0.2.2](https://github.com/obsidianmd/obsidian-maps/tree/0.2.2)
+>
+> 源码仓库的 `sample` 只包含示例内容。使用发行附件 `sample.zip` 可获得完整示例库。开发者可在仓库根目录运行 `npm ci` 和 `npm run sample` 生成 `release/sample.zip`。
+>
+> The source tree contains the notes and scripts. Use the **sample.zip** release asset for a complete vault. To build it from the repository root, run `npm ci` and `npm run sample`. Plugin licenses are included in their respective folders under `.obsidian/plugins`.

@@ -32,11 +32,11 @@ Wenn Lesen oder Douban-Synchronisierung aktiviert ist, bietet **Buchinformatione
 
 ##### Begleitseiten und Beispiel-Vault
 
-Media Capture stellt die Erfassungs-, Synchronisierungs- und Speicherlogik bereit; Ihr Vault stellt die interaktiven Seiten bereit. Das Aktivieren eines Moduls erzeugt diese Seiten nicht automatisch. Um alle Module ohne eigenen Code zu testen, kopieren Sie den gesamten Ordner [Capture Sample](sample/README.md) in das Stammverzeichnis Ihres Vaults und öffnen Sie `Start.md` (Deutsch `de/Starten.md`, Englisch, Vereinfachtes Chinesisch, Französisch und Japanisch `ja/はじめに.md`):
+[sample.zip](https://github.com/Ch1llNoodle/obsidian-media-capture/releases) · [Arbeitsbereich](sample/Capture%20Sample/de/Arbeitsbereich.md) · [Anleitung](sample/README.md)
 
-- Interaktive Tracker erfordern **Dataview** mit aktiviertem **Enable JavaScript Queries**.
-- Vorlagen für Daily-Quellen nutzen **Templater**; das Aufgabenprotokoll nutzt das Kern-Plugin **Tägliche Notizen**.
-- Das Trainingsbeispiel enthält Körperkarten — kopieren Sie alle Skripte und Assets zusammen mit dem Ordner.
+Öffne den entpackten Ordner `sample` in Obsidian ab 1.13.1 als Vault. Behalte den versteckten Ordner `.obsidian`. Erlaube Community-Erweiterungen nur, wenn du den enthaltenen Plugins und Skripten vertraust. Unter **Beispieltag → Rückblick** ergibt die Woche 19 gelesene Seiten. Tagebuch und Aufgaben funktionieren offline.
+
+Media Capture, Dataview mit JavaScript-Abfragen, Templater, Maps und tägliche Notizen sind eingerichtet. Für Onlinedienste brauchst du eigene Zugangsdaten.
 
 Richten Sie [Zugangsdaten](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-de) unter **Dienste** ein (API-Keys und Tokens werden manuell eingetragen; Douban und optional WeRead unterstützen QR-Anmeldung direkt unter **Dienste**). Einstiegspunkte und Skript-APIs stehen unter [Funktionsmodule](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Modules-de).
 

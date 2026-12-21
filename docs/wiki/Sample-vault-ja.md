@@ -4,10 +4,9 @@
 
 ## セットアップ
 
-1. [ソースリポジトリ](https://github.com/Ch1llNoodle/obsidian-media-capture) を開き、**Code → Download ZIP** を選択してアーカイブを展開し、`sample` フォルダを開きます。
-2. `Capture Sample` フォルダ全体を Obsidian 保管庫のルートにコピーします。フォルダ名と `scripts/demo.js`、`scripts/strings.json` は変更・削除しないでください。
-3. `Capture Sample/Start.md` を開いて **日本語**（`Capture Sample/ja/はじめに.md`）、**English**、**简体中文**、**Français**、**Deutsch**（`Capture Sample/de/Starten.md`）から言語を選択します。各言語に操作ガイド、インタラクティブコントロール、ステータスメッセージ、デイリーテンプレートが含まれています。
-4. 試したいページに記載されているモジュールを有効化し、必要な認証情報だけを入力します。
+1. [Releases · sample.zip](https://github.com/Ch1llNoodle/obsidian-media-capture/releases) — Obsidian 1.13.1 以降で、展開した `sample` を保管庫として開きます。隠しフォルダ `.obsidian` を残し、同梱のプラグインとスクリプトを信頼できる場合のみ有効にしてください。
+2. `README.md` → **ワークスペース**. **サンプル日 → 振り返り** で今週の読書は 19 ページです。日記やタスクもオフラインで試せます。
+3. サンプル保管庫ではプラグイン、機能、保存先を設定済みです。以下のインストール手順は別の保管庫にコピーする場合に使用します。
 
 ## 設定の検索を試す
 
@@ -61,7 +60,7 @@ Capture Sample/
 ├── daily/             # 生成されたデイリーノート
 ├── places/            # 場所ノート
 ├── image/             # ダウンロードされたカバー画像
-└── scripts/           # 必須の demo.js と strings.json
+└── scripts/           # 必須の demo/view.js と strings.json
 ```
 
 - メディアキャプチャとタスク完了ログは、既存のプラグイン設定およびコア **デイリーノート** 設定をそのまま使用します。

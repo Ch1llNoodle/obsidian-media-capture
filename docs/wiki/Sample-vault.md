@@ -4,10 +4,9 @@ The sample vault provides ready-to-use interactive pages and templates so you ca
 
 ## Setup
 
-1. Open the [source repository](https://github.com/Ch1llNoodle/obsidian-media-capture), select **Code → Download ZIP**, extract the archive, and open the `sample` folder.
-2. Copy the entire `Capture Sample` folder to your Obsidian vault root. Keep its folder name, `scripts/demo.js`, and `scripts/strings.json` intact.
-3. Open `Capture Sample/Start.md` and choose **English**, **简体中文**, **Français**, **日本語** (`Capture Sample/ja/はじめに.md`), or **Deutsch** (`Capture Sample/de/Starten.md`). Each language includes instructions, interactive controls, status messages, and Daily templates.
-4. Enable the modules listed on the pages you want to try and fill in only their required credentials.
+1. [Releases · sample.zip](https://github.com/Ch1llNoodle/obsidian-media-capture/releases) — Open the extracted `sample` folder as a vault in Obsidian 1.13.1 or later. Keep the hidden `.obsidian` folder. Allow community plugins only if you trust the included plugins and scripts.
+2. `README.md` → **Workbench**. Select **Example day → Review** and choose the pages metric. The weekly total is 19. Try journaling, tasks and tracking offline.
+3. The sample vault already includes the plugins, enabled modules and paths. Installation steps below apply when copying the notes into another vault.
 
 ## Try settings search
 
@@ -61,7 +60,7 @@ Capture Sample/
 ├── daily/             # Generated Daily notes
 ├── places/            # Place notes
 ├── image/             # Downloaded covers
-└── scripts/           # Required demo.js & strings.json
+└── scripts/           # Required demo/view.js & strings.json
 ```
 
 - Media capture and task logging continue using your existing plugin and core **Daily notes** settings.
