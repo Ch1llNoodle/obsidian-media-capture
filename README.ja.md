@@ -71,4 +71,4 @@ npm run check
 
 #### ライセンス
 
-[Zero-Clause BSD](LICENSE)。サンプル人体図の出典と MIT ライセンスは [assets](sample/Capture%20Sample/assets/SOURCE.md) に記載されています。
+[GNU General Public License v3.0 (`GPL-3.0-only`)](LICENSE)。サンプル人体図の出典と MIT ライセンスは [assets](sample/Capture%20Sample/assets/SOURCE.md) に記載されています。

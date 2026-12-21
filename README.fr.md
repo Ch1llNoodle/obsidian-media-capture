@@ -71,4 +71,4 @@ Les fichiers compilés sont dans `release/media-capture/`. Pour déployer locale
 
 #### Licence
 
-[Zero-Clause BSD](LICENSE). Les sources et la licence MIT des schémas exemples sont dans [assets](sample/Capture%20Sample/assets/SOURCE.md).
+[GNU General Public License v3.0 (`GPL-3.0-only`)](LICENSE). Les sources et la licence MIT des schémas exemples sont dans [assets](sample/Capture%20Sample/assets/SOURCE.md).

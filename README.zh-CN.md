@@ -71,4 +71,4 @@ npm run check
 
 #### 许可证
 
-[Zero-Clause BSD](LICENSE)。示例人体素材的来源和 MIT 许可位于 [assets](sample/Capture%20Sample/assets/SOURCE.md)。
+[GNU 通用公共许可证 v3.0（`GPL-3.0-only`）](LICENSE)。示例人体素材的来源和 MIT 许可位于 [assets](sample/Capture%20Sample/assets/SOURCE.md)。

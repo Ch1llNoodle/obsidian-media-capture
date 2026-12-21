@@ -71,4 +71,4 @@ Build output is written to `release/media-capture/`. For local deployment, copy 
 
 #### License
 
-[Zero-Clause BSD](LICENSE). The sample body maps’ source and MIT license are documented in [assets](sample/Capture%20Sample/assets/SOURCE.md).
+[GNU General Public License v3.0 (`GPL-3.0-only`)](LICENSE). The sample body maps’ source and MIT license are documented in [assets](sample/Capture%20Sample/assets/SOURCE.md).

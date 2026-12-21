@@ -71,4 +71,4 @@ Die Build-Ausgabe wird nach `release/media-capture/` geschrieben. Für lokales D
 
 #### Lizenz
 
-[Zero-Clause BSD](LICENSE). Quelle und MIT-Lizenz der Beispiel-Körperkarten sind unter [assets](sample/Capture%20Sample/assets/SOURCE.md) dokumentiert.
+[GNU General Public License v3.0 (`GPL-3.0-only`)](LICENSE). Quelle und MIT-Lizenz der Beispiel-Körperkarten sind unter [assets](sample/Capture%20Sample/assets/SOURCE.md) dokumentiert.
