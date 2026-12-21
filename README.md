@@ -3,11 +3,46 @@
 > **English** · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · [日本語](README.ja.md) · [Deutsch](README.de.md)  
 > [User Guide (Wiki)](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki) · [Sample Vault](sample/README.md) · [Releases](https://github.com/Ch1llNoodle/obsidian-media-capture/releases)
 
-Capture podcasts (**Douban**, **Xiaoyuzhou**, **Apple Podcasts**) and videos (**YouTube**, **Bilibili**) as Markdown notes in Obsidian, with optional tracking for reading, series, courses, places, study, completed tasks, and Daily notes. Choose between a shared log, individual notes, or a file per show/channel; podcasts default to `Podcasts.md` and videos to `Videos.md`.
+Media Capture is an Obsidian plugin that saves podcasts (**Xiaoyuzhou**, **Apple Podcasts**, **Douban**) and videos (**YouTube**, **Bilibili**) as local Markdown notes, with optional modules for Douban collection sync, WeRead highlights, reading, TV series, courses, completed task logging, places, study, exercise, and Daily note sources.
+
+Core podcast and video capture works without an account, API key, Dataview, or Templater. Optional modules stay off until enabled.
+
+#### Features
+
+##### Built-in (no companion pages required)
+
+- **Podcast & video capture:** Fetches titles, show/channel metadata, and validated local covers from Xiaoyuzhou, Apple Podcasts, Douban, YouTube, and Bilibili. Supports shared logs (`Podcasts.md` / `Videos.md`), individual notes, or one file per show/channel, customizable write rules and Markdown templates, work associations, optional Daily note links, cross-platform podcast episode deduplication, **Repair missing covers**, and **Apply note template** (with preview and `.media-capture-backup` copies). In-vault playback requires a compatible player configured separately.
+- **Task completion log:** Records completed Markdown tasks with their source link and timestamp into today’s note using core **Daily notes** settings. Unchecking keeps the entry; completing again updates its timestamp.
+
+##### Optional modules
+
+Enable or disable individual modules under **Settings → Media Capture → Features**. Disabling a module keeps its settings and existing records.
+
+| Module | What it does | Platforms & services | Credentials |
+| --- | --- | --- | --- |
+| **Douban sync** | Batch-syncs `In Progress`, `Finished`, and `Wishlist` collections; searches or imports single items by link with local covers | Books, Movies, TV Series, Music, Games, Theater, Douban Notes | Douban cookie (QR sign-in in **Services**) |
+| **Reading tracking** | Stores daily reading page ranges independently; fetches WeRead notebooks, authors, and chapter-ordered highlights and thoughts | Local reading pages, optional WeRead | None for page logs; optional WeRead API key (QR sign-in) |
+| **Series & course tracking** | Tracks TV episodes cumulatively (checking an episode fills earlier ones in the season) and fetches multi-part video courses and playlists | TMDB (TV), Bilibili multi-P/collections, YouTube playlists | TMDB Read Access Token; YouTube API key optional; Bilibili needs no key |
+| **Daily note sources** | Fills location, weather, moon phase, greeting, and poetry in newly created Daily notes with fallback on failure; never edits past notes | `wttr.in` (moon), weather/location APIs, DeepSeek, poetry | Moon phase needs no key; other sources use their own keys |
+| **Place tracking** | Searches POIs and normalizes coordinates for travel and place logs | Amap Web Service | Amap Web Service Key |
+| **Study sync** | Syncs today’s vocabulary study record into a companion page | Maimemo | Maimemo Open API Token |
+| **Exercise tracking** | Logs workouts by video ID and target muscle groups | Local exercise page & body maps | None |
+
+When reading or Douban sync is enabled, **Book information** adds optional edition suffix cleanup (removes packaging/edition brackets while keeping subtitles and volume numbers) and optional author/translator credits (WeRead provides authors; vault scripts can query Douban details to fill missing authors and translators).
+
+##### Companion pages & sample vault
+
+Media Capture provides the capture, sync, and recording logic; your vault provides the interactive pages. Turning on a tracking module does not generate pages automatically. To try every module without writing scripts, copy the entire [Capture Sample](sample/README.md) folder to your vault root and open `Start.md` (includes English, Simplified Chinese, French, Japanese `ja/はじめに.md`, and German `de/Starten.md`):
+
+- Interactive trackers require **Dataview** with **Enable JavaScript Queries** enabled.
+- Daily source templates use **Templater**; task logging uses core **Daily notes**.
+- The Exercise example includes body maps — keep all scripts and assets with the folder.
+
+Configure [service credentials](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections) under **Services** (API keys and tokens are entered manually; Douban and optional WeRead support QR sign-in directly in **Services**). See [Feature modules](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Modules) for module entry points and script APIs.
 
 #### Installation
 
-Media Capture 1.0.0 requires **Obsidian 1.13.0** or later.
+Media Capture requires **Obsidian 1.13.0** or later.
 
 - **Community plugins (recommended):** Open **Settings → Community plugins → Browse**, search for **Media Capture**, select **Install**, then **Enable**.
 - **Manual:** Download `main.js`, `manifest.json`, and `styles.css` from [Releases](https://github.com/Ch1llNoodle/obsidian-media-capture/releases), place them in `<Vault>/.obsidian/plugins/media-capture/`, then enable the plugin in **Settings → Community plugins**.
@@ -24,45 +59,25 @@ Media Capture 1.0.0 requires **Obsidian 1.13.0** or later.
 > [!TIP]
 > Core media capture needs **no service credentials**. Use an episode link for Apple Podcasts (with the `i` parameter) and expand Bilibili short links first. Enter a title manually if fetching fails; a missing cover does not prevent saving.
 
-Configure [saving layouts](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Save-layouts) under **Save destinations**. Select the help icon beside the settings title anytime to open the in-app guide.
-
-Search Obsidian settings for **Cover folder**, **Credential sync** or **Common presets** to find the corresponding setting. If series tracking is off, searching for TMDB takes you to its feature toggle.
-
-#### Features & sample vault
-
-| Area | Overview |
-| --- | --- |
-| **Media records** | Custom write rules and Markdown templates, local covers, work associations, and optional Daily note links. In-vault playback requires a compatible player configured separately. |
-| **Task logging** | Writes completed Markdown tasks and source links to today’s note using core **Daily notes** settings. Unchecking keeps the log; completing again updates its timestamp. |
-| **Tracking & sync** | Optional modules for series, reading, places, study, exercise, Douban collections, and Daily sources. See [Feature modules](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Modules) for entry points and dependencies. |
-
-Enable reading or Douban sync to show **Book information**. Edition cleanup and credits are optional. Cleanup keeps subtitles and individual volume numbers. WeRead provides authors. Vault scripts can request Douban details to fill missing authors and translators.
-
-To try interactive trackers without writing code, copy the whole [Capture Sample](sample/README.md) folder to your vault root and open `Start.md` to choose a language (includes `ja/はじめに.md` and `de/Starten.md` alongside English, Simplified Chinese, and French):
-
-- Interactive trackers require **Dataview** with **Enable JavaScript Queries** enabled.
-- Daily source templates require **Templater**; task logging uses core **Daily notes**.
-- Exercise includes body maps — keep all scripts and assets with the folder.
-
-Enter [service credentials](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections) for enabled features under **Services** (API keys and tokens are entered manually; Douban and optional WeRead support QR sign-in directly in **Services**).
+Configure [saving layouts](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Save-layouts) under **Save destinations**. Select the help icon beside the settings title anytime to open the in-app guide. Search Obsidian settings for **Cover folder**, **Credential sync**, or **Common presets** to jump to the corresponding setting; if series tracking is off, searching for **TMDB** opens its feature toggle.
 
 #### Sync credentials across devices
 
-Encrypted sync is available from 0.25.0. Use the same plugin version on all devices. New credentials stay on this device by default.
+New credentials stay on the current device by default. Use the same plugin version on all devices when enabling sync:
 
 1. On the device with the most complete credentials, open **Services → Enable encrypted sync**. Set and confirm a unique passphrase of at least 12 characters.
 2. Sync `.obsidian/plugins/media-capture/data.json`. Once the file arrives, open **Services → Unlock credentials** on each other device and enter the same passphrase.
 
-After sync succeeds, separate local credentials are cleared. Back up any credentials unique to this device before unlocking. Sync includes disabled services. If the encrypted settings go missing, restore `data.json` from a synced device. Plaintext credentials in old settings are rejected.
+After sync succeeds, separate local credentials are cleared. Back up any credentials unique to that device before unlocking. Sync includes disabled services as well as updates and removals. If encrypted settings go missing, restore `data.json` from a synced device. Plaintext credentials in old settings are rejected.
 
-The plugin encrypts credentials with AES-256-GCM. Local secret storage remembers the unlock key. The passphrase stays out of synced files. Changes and removals sync too. Keep the passphrase separately.
+Credentials are encrypted with AES-256-GCM. Local secret storage remembers the unlock key, and the passphrase is never written to synced files. Keep the passphrase separately.
 
 #### Data & network
 
-- **Local files & vault scope:** The plugin reads and writes only inside the current Obsidian vault and never accesses files outside the vault. `data.json` stores settings; `records.json` stores captured metadata and output indexes; API keys and tokens stay in Obsidian’s local secret storage by default (or AES-256-GCM encrypted in `data.json` if encrypted sync is enabled). Keep both files when syncing devices, and remove credentials before sharing configuration. Sample tracking data stays inside `Capture Sample`.
+- **Local files & vault scope:** The plugin reads and writes only inside the current Obsidian vault and never accesses files outside the vault. `data.json` stores settings; `records.json` stores captured metadata and output indexes; API keys and tokens stay in Obsidian’s local secret storage by default (or AES-256-GCM encrypted in `data.json` when encrypted sync is enabled). Keep both files when syncing devices, and remove credentials before sharing configuration. Sample tracking data stays inside `Capture Sample`.
 - **Vault scanning & bulk edits:** On a missing index, individual note capture checks the Markdown metadata cache for existing notes. Daily links only search the configured folder. When optional **Task logging** is enabled, the plugin reads vault Markdown files via Obsidian’s cache to build a baseline of existing tasks. **Apply note template** scans matching captured notes before rewriting them; it previews changes first and saves a `.media-capture-backup` copy alongside rewritten files, and you should still back up your vault before bulk template updates.
 - **Accounts & network requests:** Core media capture is free and requires no account or API key. Capture and cover repair contact media platforms, public directories, and image services. Optional search, sync, and Daily sources use your own third-party accounts or API keys and contact only their respective providers. DeepSeek receives the template’s prompt; Douban collection requests use a login cookie; optional WeRead highlight sync uses its API key. **The plugin contains no telemetry.** See the [User Guide](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki) for provider details and troubleshooting.
-- **Languages & platforms:** The UI follows Obsidian’s language (Simplified Chinese, English, French, Japanese, and German — `zh`, `en`, `fr`, `ja`, `de`). The plugin runs on desktop and mobile. Tests using Chromium and WebKit on Windows with a simulated Obsidian host covered capture and QR forms at widths from 320 to 1280 pixels and unlocking credentials across engines. Sign-in, file sync and playback still need device testing on Android, iOS and macOS.
+- **Languages & platforms:** The UI follows Obsidian’s language (Simplified Chinese, English, French, Japanese, and German — `zh`, `en`, `fr`, `ja`, `de`) and runs on desktop and mobile. Tests using Chromium and WebKit on Windows with a simulated Obsidian host covered capture and QR forms at widths from 320 to 1280 pixels and unlocking credentials across engines. Sign-in, file sync, and playback still need device testing on Android, iOS, and macOS.
 
 #### Development
 
