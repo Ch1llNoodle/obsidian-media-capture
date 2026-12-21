@@ -7,9 +7,14 @@ All notable changes to Media Capture are documented in this file.
 ### Added
 - Optional **Include book author and translator** (`includeBookCredits`, off by default) toggle under **Book information** across all five locales (`zh`, `en`, `fr`, `ja`, `de`), along with the public `records.bookCreditsEnabled()` helper.
 - Exact multi-author and translator extraction (`author` and `translator`) from Douban book detail pages (`fetchDoubanItem`), gated behind `includeBookCredits` alongside WeRead notebook authors.
+- Native frontmatter parsing exposed through the public `records` API for vault companion scripts.
 
 ### Changed
+- Grouped book edition cleanup and credit options under **Book information** in settings and simplified write-rule editing.
 - Rewrote all five README files (`en`, `zh-CN`, `fr`, `ja`, `de`) to clearly separate built-in features from optional tracking and sync modules, their supported services, and credential requirements.
+
+### Fixed
+- Preserved volume labels and subtitles when stripping book edition suffixes, and safeguarded book identity metadata during Douban and WeRead sync.
 
 ## [1.1.0] - 2026-12-21
 
