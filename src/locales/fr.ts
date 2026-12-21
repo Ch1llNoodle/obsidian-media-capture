@@ -541,5 +541,7 @@ export const fr: Record<keyof typeof en, string> = {
     "扫码获取": "Scanner QR",
     "重新扫码": "Rescanner",
     "校验 Key": "Vérifier la clé",
-    "微信读书 API Key 有效。": "Votre clé API WeRead est valide."
+    "微信读书 API Key 有效。": "Votre clé API WeRead est valide.",
+    "自动移除书名版本后缀": "Supprimer les suffixes d’édition des livres",
+    "同步微信读书与豆瓣图书时，自动去掉末尾如（全三册）、（精装版）等版本括号后缀。": "Supprime automatiquement les mentions d’édition ou de volume en fin de titre lors de la synchronisation WeRead et Douban."
 };

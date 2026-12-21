@@ -241,3 +241,68 @@ test('syncDouban supports game collect/do/wish pages, ignores popup template scr
     assert.equal(playing.state, 'do');
     assert.equal(playing.title, 'Second Game');
 });
+
+test('fetchDoubanItem and syncDouban extract book author and optionally strip edition suffixes', async () => {
+    const notePath = 'Tracking/Reading.md';
+    let note = '### Reading\n<!-- douban:start -->\n<!-- douban:end -->\n';
+    const vault = {
+        getAbstractFileByPath: p => [notePath, 'Tracking/image'].includes(p) ? { path: p } : null,
+        read: async () => note,
+        process: async (_file, fn) => { note = fn(note); },
+        createFolder: async () => {},
+    };
+    const { records, config } = attach({ vault }, async ({ url }) => {
+        if (url === 'https://book.douban.com/') return { status: 200, text: '<div class="nav-user-account"></div>' };
+        if (url === 'https://book.douban.com/subject/36000001/') {
+            return {
+                status: 200,
+                text: '<title>大唐气象（全三册） (豆瓣)</title><meta property="og:title" content="大唐气象（全三册）"><meta property="og:url" content="https://book.douban.com/subject/36000001/">'
+                    + '<script type="application/ld+json">{"@type":"Book","name":"大唐气象（全三册）","author":[{"@type":"Person","name":"渤海小吏"}]}</script>',
+            };
+        }
+        if (url === 'https://book.douban.com/subject/36000002/') {
+            return {
+                status: 200,
+                text: '<title>失控（全人类的最终命运和结局） (豆瓣)</title><meta property="og:title" content="失控（全人类的最终命运和结局）"><meta property="og:url" content="https://book.douban.com/subject/36000002/">'
+                    + '<div id="info"><span class="pl">作者:</span> <a href="/author/1/">[美] 凯文·凯利</a><br/><span class="pl">出版社:</span> 新星出版社<br/></div>',
+            };
+        }
+        if (url.includes('book.douban.com/people/42/do?')) {
+            return {
+                status: 200,
+                text: '<title>我在读的书(1)</title><div class="nav-user-account"></div>'
+                    + '<ul class="interest-list"><li class="subject-item"><div class="info"><h2><a href="https://book.douban.com/subject/36000001/" title="大唐气象（精装版）（全三册）">大唐气象（精装版）（全三册）</a></h2>'
+                    + '<div class="pub">渤海小吏 / 天津人民出版社 / 2024-7 / 168.00元</div><span class="date">2026-12-20 在读</span></div></li></ul>',
+            };
+        }
+        if (url.includes('book.douban.com/people/42/collect?') || url.includes('book.douban.com/people/42/wish?')) {
+            return { status: 200, text: '<title>我的书(0)</title><div class="nav-user-account"></div><ul class="interest-list"></ul>' };
+        }
+        throw new Error('Unexpected URL: ' + url);
+    }, { doubanCookie: 'dbcl2="42:sample"' });
+
+    // Default: stripBookEditionSuffix is false — keeps original title, still extracts author.
+    const rawBook = await records.services.fetchDoubanItem('https://book.douban.com/subject/36000001/');
+    assert.equal(rawBook.title, '大唐气象（全三册）');
+    assert.equal(rawBook.author, '渤海小吏');
+
+    // Enabled: strips edition/volume suffixes, preserves genuine subtitle, extracts #info fallback author.
+    config.stripBookEditionSuffix = true;
+    const cleanedBook = await records.services.fetchDoubanItem('https://book.douban.com/subject/36000001/');
+    assert.equal(cleanedBook.title, '大唐气象');
+    assert.equal(cleanedBook.author, '渤海小吏');
+
+    const subtitleBook = await records.services.fetchDoubanItem('https://book.douban.com/subject/36000002/');
+    assert.equal(subtitleBook.title, '失控（全人类的最终命运和结局）');
+    assert.equal(subtitleBook.author, '[美] 凯文·凯利');
+
+    let capturedResult;
+    await records.syncDouban(
+        { kind: 'book', path: notePath, catalogs: [{ path: notePath }], imageFolder: 'Tracking/image' },
+        (latest, captured) => { capturedResult = captured; return latest; },
+    );
+    assert.equal(capturedResult.entries.length, 1);
+    assert.equal(capturedResult.entries[0].title, '大唐气象');
+    assert.equal(capturedResult.entries[0].label, '大唐气象');
+    assert.equal(capturedResult.entries[0].author, '渤海小吏');
+});

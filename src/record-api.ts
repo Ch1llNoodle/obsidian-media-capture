@@ -1,3 +1,4 @@
+import { stripBookEditionSuffix } from './book-title';
 import { markdownText } from './markdown';
 import { safeName, vaultPath } from './vault-path';
 import { requireModule, dailySourceDefinitions, type ModuleId } from './modules';
@@ -40,6 +41,9 @@ export class CaptureRecords {
             const folder = options.imageFolder;
             if (folder !== undefined) vaultPath(folder, '', this.app.vault.configDir);
             const item = await fetchDoubanItem(url, this.credential('doubanCookie'));
+            if (item.kind === 'book' && this.config().stripBookEditionSuffix) {
+                item.title = stripBookEditionSuffix(item.title);
+            }
             if (folder && item.cover) {
                 item.cover = await cacheCover(this.app, item.cover, folder, item.title, [], [], this.guard('douban'));
             }
@@ -52,7 +56,11 @@ export class CaptureRecords {
         tvEpisodes: (id: number, season: number) => this.use('series', () => this.clients.tv.tvEpisodes(this.credential('tmdbToken', true), id, season)),
         fetchPlaylist: (url: string) => this.use('series', () => this.clients.playlist.fetchPlaylist(url, this.credential('youtubeApiKey'))),
         validateWereadKey: (key?: string) => this.use('reading', () => this.clients.weread.validateWereadKey(key ?? this.credential('wereadApiKey', true))),
-        fetchWereadNotebooks: () => this.use('reading', () => this.clients.weread.fetchWereadNotebooks(this.credential('wereadApiKey', true))),
+        fetchWereadNotebooks: () => this.use('reading', async () => {
+            const books = await this.clients.weread.fetchWereadNotebooks(this.credential('wereadApiKey', true));
+            if (!this.config().stripBookEditionSuffix) return books;
+            return books.map(book => ({ ...book, title: stripBookEditionSuffix(book.title) }));
+        }),
         fetchWereadHighlights: (bookId: string) => this.use('reading', () => this.clients.weread.fetchWereadHighlights(this.credential('wereadApiKey', true), bookId)),
         searchPlaces: (keyword: string, city = '') => this.use('places', () => this.clients.places.searchPlaces(this.credential('amapKey'), keyword, city)),
         suggestPlaces: (keyword: string, city = '') => this.use('places', () => this.clients.places.suggestPlaces(this.credential('amapKey'), keyword, city)),
@@ -68,6 +76,11 @@ export class CaptureRecords {
         this.active();
         const values = this.readMediaMetadata(id);
         return values ? { ...values } : undefined;
+    }
+    cleanBookTitle(title: string): string {
+        this.active();
+        const text = String(title ?? '').trim();
+        return this.config().stripBookEditionSuffix ? stripBookEditionSuffix(text) : text;
     }
     moduleEnabled(id: ModuleId): boolean {
         this.active();
@@ -119,7 +132,11 @@ export class CaptureRecords {
         if (this.doubanPending) throw new Error('另一项同步正在进行。');
         this.doubanPending = true;
         try {
-            const captured = await collectDouban(this.app, { ...options, cookie: options.cookie ?? this.credential('doubanCookie') }, active);
+            const captured = await collectDouban(this.app, {
+                ...options,
+                cookie: options.cookie ?? this.credential('doubanCookie'),
+                stripBookEditionSuffix: options.stripBookEditionSuffix ?? this.config().stripBookEditionSuffix,
+            }, active);
             active();
             const file = this.app.vault.getFileByPath(options.path);
             if (!file) throw new Error('找不到记录页。');

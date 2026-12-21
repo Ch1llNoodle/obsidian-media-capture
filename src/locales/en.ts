@@ -539,5 +539,7 @@ export const en = {
     "扫码获取": "Scan QR",
     "重新扫码": "Scan again",
     "校验 Key": "Verify key",
-    "微信读书 API Key 有效。": "Your WeRead API key is valid."
+    "微信读书 API Key 有效。": "Your WeRead API key is valid.",
+    "自动移除书名版本后缀": "Strip book edition suffixes",
+    "同步微信读书与豆瓣图书时，自动去掉末尾如（全三册）、（精装版）等版本括号后缀。": "Automatically remove trailing edition or volume suffixes such as (3-Volume Set) or (Hardcover) when syncing WeRead and Douban books."
 } as const;

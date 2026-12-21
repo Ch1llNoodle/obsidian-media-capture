@@ -162,3 +162,39 @@ test('all record destinations reject config folders and nonportable paths before
     assert.throws(()=>records.series('not-json.md'));
     assert.equal(files.size,0);
 });
+
+test('stripBookEditionSuffix toggle cleans WeRead notebook titles and cleanBookTitle without mangling subtitles', async () => {
+    const vault = { getAbstractFileByPath: () => null };
+    const { records, config } = attach({ vault }, async ({ body }) => {
+        const parsed = JSON.parse(body);
+        if (parsed.api_name === '/user/notebooks') {
+            return {
+                status: 200,
+                json: {
+                    errcode: 0,
+                    books: [
+                        { book: { bookId: '1', title: '大唐气象（全三册）', author: '渤海小吏', cover: '', type: 0 }, noteCount: 3, reviewCount: 0, sort: 10 },
+                        { book: { bookId: '2', title: '失控（全人类的最终命运和结局）', author: '凯文·凯利', cover: '', type: 0 }, noteCount: 1, reviewCount: 0, sort: 9 },
+                        { book: { bookId: '3', title: 'Sapiens (Illustrated Edition)', author: 'Yuval Noah Harari', cover: '', type: 0 }, noteCount: 1, reviewCount: 0, sort: 8 },
+                    ],
+                },
+            };
+        }
+        throw new Error('Unexpected request');
+    }, { wereadApiKey: 'wrk-synthetic-token' });
+
+    assert.equal(config.stripBookEditionSuffix, false);
+    assert.equal(records.cleanBookTitle('大唐气象（全三册）'), '大唐气象（全三册）');
+    const rawBooks = await records.services.fetchWereadNotebooks();
+    assert.equal(rawBooks[0].title, '大唐气象（全三册）');
+    assert.equal(rawBooks[0].author, '渤海小吏');
+
+    config.stripBookEditionSuffix = true;
+    assert.equal(records.cleanBookTitle('大唐气象（精装版）（全三册）'), '大唐气象');
+    assert.equal(records.cleanBookTitle('（全三册）'), '（全三册）');
+    const cleanedBooks = await records.services.fetchWereadNotebooks();
+    assert.equal(cleanedBooks[0].title, '大唐气象');
+    assert.equal(cleanedBooks[0].author, '渤海小吏');
+    assert.equal(cleanedBooks[1].title, '失控（全人类的最终命运和结局）');
+    assert.equal(cleanedBooks[2].title, 'Sapiens');
+});

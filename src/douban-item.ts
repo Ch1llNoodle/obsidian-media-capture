@@ -77,6 +77,36 @@ export function doubanCover(raw: string): string {
     return url && /(^|\.)doubanio\.com$/.test(new URL(url).hostname) ? url : '';
 }
 
+function extractDoubanBookAuthor(html: string): string {
+    for (const match of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+        try {
+            const parsed: unknown = JSON.parse(match[1] ?? '');
+            const entries = Array.isArray(parsed) ? parsed : [parsed];
+            for (const entry of entries) {
+                if (!entry || typeof entry !== 'object') continue;
+                const record = entry as Record<string, unknown>;
+                if (record['@type'] !== 'Book') continue;
+                const rawAuthor = record.author;
+                const list = Array.isArray(rawAuthor) ? rawAuthor : rawAuthor ? [rawAuthor] : [];
+                const names = list
+                    .map(item => typeof item === 'string' ? plain(item) : item && typeof item === 'object' && typeof (item as Record<string, unknown>).name === 'string' ? plain((item as Record<string, unknown>).name as string) : '')
+                    .filter(Boolean);
+                if (names.length) return names.join(' / ');
+            }
+        } catch { /* Ignore malformed JSON-LD blocks and fall back to #info. */ }
+    }
+    const info = /<div[^>]+id=["']info["'][^>]*>([\s\S]*?)<\/div>/i.exec(html)?.[1] ?? '';
+    const slice = /作者\s*[:：]?\s*<\/span>([\s\S]*?)<br\b/i.exec(info)?.[1]
+        ?? /作者\s*[:：]\s*([\s\S]*?)<br\b/i.exec(info)?.[1]
+        ?? '';
+    if (!slice) return '';
+    const linkNames = [...slice.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)]
+        .map(match => plain(match[1]).replace(/\s+/g, ' ').trim())
+        .filter(Boolean);
+    if (linkNames.length) return linkNames.join(' / ');
+    return plain(slice).replace(/\s+/g, ' ').trim();
+}
+
 export async function fetchDoubanItem(input: string, cookie: string) {
     const item = identity(input);
     const response = await doubanRequest(item.url, cookie);
@@ -95,7 +125,8 @@ export async function fetchDoubanItem(input: string, cookie: string) {
     const date = kind === 'note' ? publicationDate(meta.get('article:published_time') ||
         /<span\b[^>]*class=["'][^"']*pub-date[^"']*["'][^>]*>\s*(\d{4}-\d{2}-\d{2})/i.exec(html)?.[1]) : '';
     const poster = /<img\b(?=[^>]*(?:rel=["']v:image["']|id=["']avatar["']))[^>]*\bsrc=["']([^"']+)/i.exec(html)?.[1];
-    return { ...item, kind, title, cover: doubanCover(meta.get('og:image') || decode(poster)), date };
+    const author = kind === 'book' ? extractDoubanBookAuthor(html) : '';
+    return { ...item, kind, title, cover: doubanCover(meta.get('og:image') || decode(poster)), date, ...(author ? { author } : {}) };
 }
 
 export async function searchDouban(query: string) {

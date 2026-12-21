@@ -54,6 +54,7 @@ export interface CapturePreferences {
     modules: ModuleSettings;
     dailySources: DailySourceSettings;
     taskLogHeading: string;
+    stripBookEditionSuffix: boolean;
     writeRules: WriteRule[];
     videoCatalogPath: string;
     playbackIntegration: boolean;

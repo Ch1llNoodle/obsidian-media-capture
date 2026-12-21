@@ -1,13 +1,14 @@
+import { stripBookEditionSuffix } from './book-title';
 import { markdownText } from './markdown';
 import { requestUrl, type App, type TFile, type RequestUrlParam } from 'obsidian';
 import { checkPage, doubanCover, doubanRequest, loginError, screenType, validateDoubanLogin } from './douban-item';
 import { cacheCover } from './covers';
 import { decode } from './metadata-helpers';
 import { ensureFolder } from './storage';
-export interface DoubanEntry { id: string; url: string; title: string; date: string; image: string; state?: string; label?: string; cover?: string }
+export interface DoubanEntry { id: string; url: string; title: string; date: string; image: string; author?: string; state?: string; label?: string; cover?: string }
 export interface OldRow { image?: string; title?: string; line: string }
 export type DoubanSyncKind = 'book' | 'movie' | 'teleplay' | 'music' | 'theater' | 'game';
-export interface DoubanSyncOptions { kind: DoubanSyncKind; path: string; catalogs: {path: string; type?: string}[]; imageFolder: string; cookie?: string; onProgress?: (message: string) => void }
+export interface DoubanSyncOptions { kind: DoubanSyncKind; path: string; catalogs: {path: string; type?: string}[]; imageFolder: string; cookie?: string; stripBookEditionSuffix?: boolean; onProgress?: (message: string) => void }
 
 const ITEM_SHOW_SPLIT = /<div\b[^>]*\bclass=["'](?:[^"']*\s)?item-show(?:\s[^"']*)?["'][^>]*>/i;
 const GRID_ITEM_SPLIT = /<(?:div|li)\b[^>]*\bclass=["'](?:[^"']*\s)?(?:item|subject-item)(?:\s[^"']*)?["'][^>]*>/i;
@@ -24,6 +25,14 @@ function gameListRegion(html: string): string {
     const clean = html.replace(/<script\b[\s\S]*?<\/script>/gi, '');
     return clean.match(/<div\b[^>]*\bclass=["'][^"']*\bgame-list\b[^"']*["'][^>]*>[\s\S]*?<ul\b[^>]*>([\s\S]*?)<\/ul>/i)?.[1]
         ?? clean;
+}
+
+function parseBookAuthor(block: string): string {
+    const pub = /<(?:div|li)\b[^>]*\bclass=["'][^"']*\b(?:pub|intro)\b[^"']*["'][^>]*>([\s\S]*?)<\/(?:div|li)>/i.exec(block)?.[1];
+    if (!pub) return '';
+    const cleaned = decode(pub.replace(/<[^>]*>/g, '').trim()).replace(/\s+/g, ' ');
+    const first = cleaned.split('/')[0]?.trim() ?? '';
+    return first;
 }
 
 function parse(html: string, mode: 'grid' | 'list' = 'grid', kind: DoubanSyncKind = 'book'): { rows: DoubanEntry[]; missing: string[] } {
@@ -49,8 +58,9 @@ function parse(html: string, mode: 'grid' | 'list' = 'grid', kind: DoubanSyncKin
             missing.push(`${id || '无编号条目'} 缺${fields.join('、')}`);
             return [];
         }
+        const author = kind === 'book' ? parseBookAuthor(block) : '';
         return [{ id, url, title: decode(title.replace(/<[^>]*>/g, "").trim()),
-            date, image: image ? decode(image) : "" }];
+            date, image: image ? decode(image) : "", ...(author ? { author } : {}) }];
     });
     return { rows, missing };
 }
@@ -181,7 +191,11 @@ export async function collectDouban(app: App, options: DoubanSyncOptions, active
                         const coversGrid = altIds.size === list.rows.length && rows.every(row => altIds.has(row.id));
                         if (coversGrid && list.rows.length === expected) {
                             const gridById = new Map(rows.map(row => [row.id, row]));
-                            rows = list.rows.map(row => ({ ...row, image: row.image || gridById.get(row.id)?.image || "" }));
+                            rows = list.rows.map(row => {
+                                const prev = gridById.get(row.id);
+                                const author = row.author || prev?.author;
+                                return { ...row, image: row.image || prev?.image || "", ...(author ? { author } : {}) };
+                            });
                             pageAccepted = true;
                         } else if (coversGrid && rows.length > 0 && list.rows.length === rows.length && !grid.missing.length && !list.missing.length && !extraGridIds.length) {
                             pageAccepted = true;
@@ -230,10 +244,12 @@ export async function collectDouban(app: App, options: DoubanSyncOptions, active
         active();
         await ensureFolder(app.vault, options.imageFolder);
         let remoteCovers = 0;
+        const stripEdition = kind === 'book' && options.stripBookEditionSuffix === true;
         for (const [index, row] of entries.entries()) {
             options.onProgress?.(`整理封面 ${index + 1}/${entries.length}…`);
+            if (stripEdition) row.title = stripBookEditionSuffix(row.title);
             const old = oldRows.get(row.id);
-            if (old?.title) row.label = old.title;
+            if (old?.title) row.label = stripEdition ? stripBookEditionSuffix(old.title) : old.title;
             else row.label = markdownText(row.title);
             if (old?.image && app.vault.getFileByPath(old.image)) { row.cover = old.image; continue; }
             row.cover = doubanCover(row.image);

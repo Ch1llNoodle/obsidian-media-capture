@@ -77,6 +77,9 @@ export function moduleSettings(service: CaptureService, refresh: () => void) {
                     text(`${kind}Path`, recommendationNames[kind], '用于从播客记录关联已有作品。')) },
             );
         }
+        if (id === 'reading' || (id === 'douban' && !config.modules.reading)) optional.push({ type: 'group', heading: t(module.name), items: [
+            toggle('stripBookEditionSuffix', '自动移除书名版本后缀', '同步微信读书与豆瓣图书时，自动去掉末尾如（全三册）、（精装版）等版本括号后缀。'),
+        ] });
         if (id === 'tasks') optional.push({ type: 'group', heading: t(module.name), items: [
             text('taskLogHeading', '任务记录标题', '写入完成记录的 Markdown 标题，例如 ## 📝 Notes。'),
         ] });
