@@ -1,9 +1,17 @@
 .media-capture { max-width: 520px; }
+.media-capture button, .media-douban-login button {
+    box-sizing: border-box;
+    max-width: 100%;
+    height: auto;
+    min-height: var(--input-height, 32px);
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
 .media-capture-field { display: flex; flex-direction: column; gap: 6px; margin: 16px 0; }
 .media-capture-field > span { font-weight: 500; }
-.media-capture-field input, .media-capture-field select, .media-capture-field textarea { width: 100%; }
+.media-capture-field input, .media-capture-field select, .media-capture-field textarea { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
 .media-capture-row { display: flex; flex-wrap: wrap; gap: 16px; }
-.media-capture-row > label { flex: 1; min-width: 140px; }
+.media-capture-row > label { flex: 1 1 140px; min-width: 0; }
 .media-note-fields > summary { cursor: pointer; color: var(--text-muted); }
 .media-template-refresh { max-width: 780px; }
 .media-template-refresh-entry { margin-block: 16px; }
@@ -11,9 +19,7 @@
 .media-template-refresh pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow-y: auto; }
 .media-template-refresh textarea { width: 100%; }
 .media-capture-message { color: var(--text-muted); min-height: 1.5em; white-space: pre-wrap; }
-.media-rule-settings { margin-block-end: 20px; }
-.media-rule-settings > summary { cursor: pointer; color: var(--text-muted); }
-.media-capture-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.media-capture-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
 .media-recommend-button, .media-note-button {
     margin-inline-start: 8px;
@@ -47,84 +53,16 @@
 .media-capture-credential .setting-item-control { flex: 1; flex-wrap: wrap; gap: 8px; }
 .media-capture-credential input { flex: 1; min-width: 100px; width: auto; }
 
-/* Settings use the active Obsidian theme and remain stacked on narrow panes. */
-.media-capture-settings .media-settings-header > .setting-item { padding: 0; border: 0; }
-.media-capture-settings .media-settings-header .setting-item-name { font-size: 24px; }
-.media-capture-settings .media-settings-navigation { display: flex; flex-wrap: wrap; gap: 4px; padding-block: 18px 12px; margin-bottom: 8px; border-bottom: 1px solid var(--background-modifier-border); }
-.media-capture-settings .media-settings-tab { box-shadow: none; border: 0; background: transparent; color: var(--text-muted); padding: 7px 12px; height: auto; border-radius: var(--radius-s); }
-.media-capture-settings .media-settings-tab:hover { background: var(--background-modifier-hover); color: var(--text-normal); }
-.media-capture-settings .media-settings-tab[aria-selected="true"] { background: var(--background-modifier-hover); color: var(--text-accent); font-weight: var(--font-semibold); }
-.media-capture-settings .media-settings-tab:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
-.media-capture-settings .media-settings-panel[hidden] { display: none; }
-/* Module headers and each subsection have separate, compact theme surfaces. */
-.media-capture-settings .media-settings-module { margin-block: 12px 20px; }
-.media-capture-settings .media-settings-module-header,
-.media-capture-settings .media-settings-group {
-    background: var(--background-secondary);
-    color: var(--text-normal);
-    border: 0;
-    border-radius: var(--radius-m);
-    box-shadow: none;
-    margin: 0;
-    padding: 0 16px;
-}
-.media-capture-settings .media-settings-module-header > .setting-item,
-.media-capture-settings .media-settings-group > .setting-item,
-.media-capture-settings .media-settings-rule > .setting-item,
-.media-capture-settings .media-rule-settings .setting-item {
-    background: transparent;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    margin: 0;
-    padding: 12px 0;
-}
-.media-capture-settings .media-settings-module-header > .setting-item + .setting-item,
-.media-capture-settings .media-settings-group > .setting-item + .setting-item,
-.media-capture-settings .media-settings-group > .media-settings-rule,
-.media-capture-settings .media-settings-group > .media-settings-rule + .setting-item,
-.media-capture-settings .media-settings-rule .setting-item + .setting-item {
-    border-top: 1px solid var(--background-modifier-border);
-}
-.media-capture-settings .media-settings-module-header > .setting-item + .setting-item { padding-block: 8px; }
-.media-capture-settings .media-settings-rule {
-    background: transparent;
-    border-radius: 0;
-    box-shadow: none;
-    margin: 0;
-    padding: 0;
-}
-.media-capture-settings .media-settings-module .setting-item-name {
-    font-size: var(--font-ui-medium);
-    font-weight: var(--font-normal);
-}
-.media-capture-settings .media-settings-module-header > .setting-item:first-child > .setting-item-info > .setting-item-name,
-.media-capture-settings .media-settings-module .setting-item-heading .setting-item-name {
-    font-size: var(--font-ui-medium);
-    font-weight: var(--font-semibold);
-}
-.media-capture-settings .media-settings-module .setting-item-description { font-size: var(--font-ui-small); }
-.media-capture-settings .media-settings-module > .media-rule-settings { margin: 8px 0 0; padding: 0; }
-.media-capture-settings .media-settings-module .media-settings-section-heading { padding: 0; margin: 18px 0 8px; }
-.media-capture-settings .media-settings-module > .media-rule-settings > .media-settings-section-heading:first-of-type { margin-top: 8px; }
-.media-capture-settings .media-settings-rule > .media-rule-settings { margin: 0; padding: 0 0 10px; }
-.media-capture-settings .media-rule-settings > summary { cursor: pointer; color: var(--text-muted); padding: 4px 0; font-size: var(--font-ui-small); }
-.media-capture-settings .media-rule-settings[open] > summary { padding-bottom: 8px; }
-.media-capture-settings .media-rule-settings .setting-item { align-items: flex-start; }
-.media-capture-settings .media-rule-settings textarea { width: 100%; min-height: 160px; resize: vertical; font-family: var(--font-monospace); font-size: var(--font-smaller); }
-.media-capture-settings .media-rule-settings .setting-item:has(textarea) { flex-direction: column; gap: 10px; }
-.media-capture-settings .media-rule-settings .setting-item:has(textarea) .setting-item-control { width: 100%; }
-.media-capture-settings .media-settings-panel input[type="text"], .media-capture-settings .media-settings-panel input[type="password"] { width: 240px; max-width: 100%; }
+/* Obsidian supplies the settings layout and navigation. */
+.media-settings-template.setting-item { flex-direction: column; align-items: stretch; gap: 10px; }
+.media-settings-template textarea { width: 100%; min-height: 160px; resize: vertical; font-family: var(--font-monospace); }
+.media-settings-service .setting-item-control { flex-wrap: wrap; }
+.media-settings-service input { min-width: 0; max-width: 100%; }
 .media-capture-settings .media-settings-note { color: var(--text-faint); font-size: var(--font-ui-smaller); margin-block: 16px 24px; }
-.media-capture-settings .media-settings-custom-credentials { border-top: 1px solid var(--background-modifier-border); padding-top: 16px; }
-.media-capture-settings .media-settings-custom-credentials > summary { cursor: pointer; color: var(--text-muted); }
 @media (max-width: 600px) {
-    .media-capture-settings .media-settings-tab { flex: 1 1 40%; text-align: center; }
-    .media-capture-settings .setting-item:has(input[type="text"], input[type="password"], textarea, select) { flex-direction: column; align-items: stretch; gap: 10px; }
-    .media-capture-settings .setting-item-control { justify-content: flex-start; flex-wrap: wrap; }
-    .media-capture-settings .media-settings-panel input[type="text"], .media-capture-settings .media-settings-panel input[type="password"] { width: 100%; }
-    .media-capture-settings .media-settings-service .setting-item-control { flex-wrap: nowrap; }
-    .media-capture-settings .media-settings-service input { flex: 1; min-width: 0; }
+    .media-settings-service.setting-item { flex-direction: column; align-items: stretch; gap: 10px; }
+    .media-settings-service .setting-item-control { justify-content: flex-start; }
+    .media-settings-service input { flex: 1; }
 }
 
 /* Guides remain compact and use the same type scale as settings. */
@@ -149,13 +87,15 @@
     padding: 12px;
     border-radius: var(--radius-m);
     margin: 4px auto 12px;
-    width: fit-content;
+    box-sizing: border-box;
+    width: 244px;
+    max-width: 100%;
 }
 .media-douban-qr-frame[hidden] { display: none; }
-.media-douban-qr-image { display: block; width: 220px; height: 220px; image-rendering: pixelated; }
+.media-douban-qr-image { display: block; width: 100%; max-width: 220px; height: auto; aspect-ratio: 1; image-rendering: pixelated; }
 .media-douban-login-status { text-align: center; margin-block: 0 4px; }
 .media-douban-login-status.is-error { color: var(--text-error); }
 .media-douban-login .media-capture-actions { justify-content: center; width: 100%; margin-top: 12px; }
-.media-weread-otp-row { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 10px 0 12px; width: 100%; }
+.media-weread-otp-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 10px 0 12px; width: 100%; }
 .media-weread-otp-row[hidden] { display: none; }
-.media-weread-otp-input { width: 140px; text-align: center; letter-spacing: 0.2em; font-family: var(--font-monospace); }
+.media-weread-otp-input { width: 140px; max-width: 100%; text-align: center; letter-spacing: 0.2em; font-family: var(--font-monospace); }

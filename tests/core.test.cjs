@@ -567,3 +567,14 @@ test('podcast parsing has no old work-state or leading-date fallback', () => {
     assert.equal(recordDate('- 2026-11-03 [Episode](<https://example.com>)'), '');
     assert.equal(recordDate('<!-- media-date: 2026-11-03 -->'), '2026-11-03');
 });
+
+test('mobile entry point bundles with only host APIs and no lookbehind syntax',()=>{
+    const root=path.resolve(__dirname,'..');
+    assert.equal(JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8')).isDesktopOnly,false);
+    const out=buildSync({entryPoints:[path.join(root,'src/main.ts')],bundle:true,format:'cjs',
+        platform:'browser',target:'es2021',external:['obsidian','@codemirror/view','@codemirror/state'],write:false});
+    const code=out.outputFiles[0].text;
+    assert.doesNotMatch(code, /\(\?<[!=]/);
+    const dependencies=new Set([...code.matchAll(/require\("([^"]+)"\)/g)].map(m=>m[1]));
+    for(const name of dependencies) assert(['obsidian','@codemirror/view','@codemirror/state'].includes(name),name);
+});

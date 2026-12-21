@@ -10,4 +10,6 @@
 
 Beim Entfernen des Hakens bleibt das Protokoll erhalten. Erneutes Abschließen aktualisiert die Uhrzeit. Die Vorlage wird nur beim Erstellen einer Tagesnotiz angewendet.
 
+Öffne diese Seite unter macOS oder auf einem anderen Desktop-System in einem separaten Fenster und hake die Aufgabe ab. Prüfe im Hauptfenster, ob die heutige Tagesnotiz genau einen Eintrag für diese Aufgabe enthält.
+
 [[Capture Sample/de/Starten|Zurück zur Übersicht]]

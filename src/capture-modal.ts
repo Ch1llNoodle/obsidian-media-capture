@@ -41,6 +41,10 @@ export class CaptureModal extends Modal {
         help.createEl('p', { text: t('支持豆瓣播客、小宇宙、Apple Podcasts 单集，以及 YouTube 和 Bilibili 视频。Apple Podcasts 链接需要包含 i 参数；Bilibili 短链先在浏览器打开，再复制完整地址。') });
         help.createEl('p', { text: t('获取信息失败时可以手动填写标题再保存；没有封面也能保存记录。') });
         this.urlInput = field(t("播客或视频分享链接"));
+        this.urlInput.inputMode = 'url';
+        this.urlInput.autocapitalize = 'off';
+        this.urlInput.spellcheck = false;
+        this.urlInput.setAttribute('autocorrect', 'off');
         this.urlInput.placeholder = t("粘贴播客或视频分享链接");
         this.contentEl.createEl('button', { text: t("获取媒体信息") }).addEventListener('click', () => { void this.fetchInfo(); });
         this.showInput = field(t("节目／频道（可留空）"));

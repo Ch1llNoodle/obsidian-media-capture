@@ -133,11 +133,19 @@ function attachSource(line: string, source: RecommendationSource, reason: string
     return `${body.trimEnd()} ${markup}${block}`;
 }
 
+// WebKit versions without regex lookbehind must still be able to parse the plugin.
+function* workLinks(line: string): Generator<RegExpMatchArray> {
+    for (const match of line.matchAll(/\[((?:\\.|[^\]])+)\]\(<?(https?:\/\/[^)>\s]+)>?\)/g)) {
+        const previous = line[(match.index ?? 0) - 1];
+        if (previous !== '!' && previous !== '\\') yield match;
+    }
+}
+
 export function recommendationIndex(text: string, item: Pick<RecommendationItem, 'url' | 'kind'>): number {
     const canonical = recommendationUrl(item.url, item.kind).url;
     const lines = text.split(/\r?\n/);
-    return lines.findIndex(line => line.startsWith('- ') && [...line.matchAll(/(?<![!\\])\[(?:\\.|[^\]])+\]\(<?(https?:\/\/[^)>\s]+)>?\)/g)].some(match => {
-        try { return recommendationUrl(match[1] ?? '', item.kind).url === canonical; } catch { return false; }
+    return lines.findIndex(line => line.startsWith('- ') && [...workLinks(line)].some(match => {
+        try { return recommendationUrl(match[2] ?? '', item.kind).url === canonical; } catch { return false; }
     }));
 }
 
@@ -170,7 +178,7 @@ export function catalogWorks(text: string, path: string, preferred: Recommendati
         const type = /<!-- douban-type:\s*(\w+)\s*-->/.exec(line)?.[1];
         const kind = recommendationKinds.find(kind => kind === type) ?? preferred;
         const body = line.split('<!-- media-sources:start -->')[0] ?? '';
-        for (const link of body.matchAll(/(?<![!\\])\[((?:\\.|[^\]])+)\]\(<?(https?:\/\/[^)>\s]+)>?\)/g)) {
+        for (const link of workLinks(body)) {
             try {
                 const identity = recommendationUrl(link[2] ?? '', kind);
                 const title = (link[1] ?? '').replace(/\\([\\[\]*_`])/g, '$1').trim();

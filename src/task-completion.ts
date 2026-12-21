@@ -27,11 +27,12 @@ export class TaskCompletionSession extends Component {
     private readonly logPaths = new Map<string, Set<string>>();
     private queue: Promise<void> = Promise.resolve();
     private stopped = false;
+    private readonly windows = new Map<Document, Component>();
     constructor(private readonly plugin: Plugin, private readonly config: () => Readonly<CaptureSettingsData>) { super(); }
     override onload(): void {
         this.plugin.app.workspace.onLayoutReady(() => { void this.start().catch(error => this.report(error)); });
     }
-    override onunload(): void { this.stopped = true; this.snapshots.clear(); this.editorChanges.clear(); this.logPaths.clear(); }
+    override onunload(): void { this.stopped = true; this.windows.clear(); this.snapshots.clear(); this.editorChanges.clear(); this.logPaths.clear(); }
     private report(error: unknown): void {
         if (this.stopped) return;
         console.error('Media Capture task log:', error);
@@ -60,14 +61,29 @@ export class TaskCompletionSession extends Component {
             }));
         }
         if (this.stopped) return;
-        this.registerDomEvent(document, 'click', event => {
-            const input = event.target;
-            if (!(input instanceof HTMLInputElement) || input.type !== 'checkbox' || !input.checked) return;
-            if (!input.closest('.task-list-item, .HyperMD-task-line')) return;
-            if (input.closest('.metadata-container, .modal, .block-language-dataviewjs, [data-rewarder-ignore]')) return;
-            const file = workspace.getActiveFile();
-            if (file) this.editorChanges.set(file.path, Date.now() + 5000);
-        }, { capture: true });
+        const watch = (doc: Document) => {
+            if (this.windows.has(doc)) return;
+            const Input = doc.defaultView?.HTMLInputElement;
+            if (!Input) return;
+            const listener = this.addChild(new Component());
+            this.windows.set(doc, listener);
+            listener.registerDomEvent(doc, 'click', event => {
+                const input = event.target;
+                if (!(input instanceof Input) || input.type !== 'checkbox' || !input.checked) return;
+                if (!input.closest('.task-list-item, .HyperMD-task-line')) return;
+                if (input.closest('.metadata-container, .modal, .block-language-dataviewjs, [data-rewarder-ignore]')) return;
+                const file = workspace.getActiveFile();
+                if (file) this.editorChanges.set(file.path, Date.now() + 5000);
+            }, { capture: true });
+        };
+        watch(workspace.rootSplit.doc);
+        workspace.iterateAllLeaves(leaf => { watch(leaf.getContainer().doc); });
+        this.registerEvent(workspace.on('window-open', win => watch(win.doc)));
+        this.registerEvent(workspace.on('window-close', win => {
+            const listener = this.windows.get(win.doc);
+            if (listener) this.removeChild(listener);
+            this.windows.delete(win.doc);
+        }));
         this.registerEvent(workspace.on('editor-change', (_editor, view) => {
             if (view.file) this.editorChanges.set(view.file.path, Date.now() + 5000);
         }));

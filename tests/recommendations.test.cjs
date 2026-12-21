@@ -259,3 +259,16 @@ test('GitHub links are saved once beneath the episode and preserve work associat
     }
     assert.equal(f.content.get(source.path), saved);
 });
+
+test('media and work links exclude adjacent cover images and escaped links without lookbehind',()=>{
+    const api=load();
+    const episode='https://www.douban.com/podcast_episode/123';
+    assert.equal(api.entryIdentity('![cover](<'+episode+'>)'),null);
+    assert.equal(api.entryIdentity('![cover](<'+episode+'>)[节目](<'+episode+'>)').title,'节目');
+    const ignored='- ![cover](<'+film.url+'>)\\[quoted](<'+film.url+'>)';
+    assert.equal(api.recommendationIndex(ignored,film),-1);
+    assert.equal(api.catalogWorks(ignored,'Films.md','movie').length,0);
+    const text=ignored+'[电影](<'+film.url+'>)';
+    assert.equal(api.recommendationIndex(text,film),0);
+    assert.equal(api.catalogWorks(text,'Films.md','movie')[0].title,'电影');
+});

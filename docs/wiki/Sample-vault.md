@@ -9,6 +9,12 @@ The sample vault provides ready-to-use interactive pages and templates so you ca
 3. Open `Capture Sample/Start.md` and choose **English**, **简体中文**, **Français**, **日本語** (`Capture Sample/ja/はじめに.md`), or **Deutsch** (`Capture Sample/de/Starten.md`). Each language includes instructions, interactive controls, status messages, and Daily templates.
 4. Enable the modules listed on the pages you want to try and fill in only their required credentials.
 
+## Try settings search
+
+1. Search Obsidian settings for **Common presets**. Open the result to inspect the layouts without clicking **Apply preset**.
+2. Search for **Cover folder**. The field is disabled when **Save local covers** is off.
+3. Search for **TMDB**. If **Series tracking** is off, the result takes you to its toggle.
+
 ## Optional two-device check
 
 Keep keys and passphrases out of sample notes. Configure [credential sync](Service-connections.md) in Media Capture → **Services**.

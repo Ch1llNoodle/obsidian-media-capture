@@ -4,6 +4,8 @@
 
 #### 简体中文
 
+Media Capture 0.26.0 要求 **Obsidian 1.13.0** 或更高版本。 可先在起始页练习设置搜索，无需账号或 Dataview。
+
 示例页无需填写密钥或口令。跨设备使用时请在 Media Capture 的 **服务连接** 中配置凭证同步。
 
 下载仓库 ZIP 后，将 sample 中的整个 **Capture Sample** 文件夹复制到笔记库根目录，打开 **Start.md** 选择语言。保留目录名称、scripts 和 assets；运动示例的人体图已包含在内。
@@ -13,6 +15,8 @@
 示例数据保存在 Capture Sample 内，媒体采集和任务记录沿用已有设置。日期使用 Asia/Shanghai，切换语言共用追踪数据。
 
 #### English
+
+Media Capture 0.26.0 requires **Obsidian 1.13.0** or later. Try settings search on the start page without an account or Dataview.
 
 Keep keys and passphrases out of sample notes. Configure credential sync in Media Capture → **Services**.
 
@@ -24,6 +28,8 @@ Sample data stays under Capture Sample; media capture and task logging use your 
 
 #### Français
 
+Media Capture 0.26.0 nécessite **Obsidian 1.13.0** ou une version ultérieure. La page de démarrage propose un exercice de recherche sans compte ni Dataview.
+
 Gardez les clés et phrases secrètes hors des notes exemples. Configurez la synchronisation dans Media Capture → **Services**.
 
 Téléchargez le ZIP du dépôt, copiez tout le dossier **Capture Sample** depuis sample à la racine du coffre et ouvrez **Start.md** pour choisir une langue. Conservez le nom du dossier, scripts et assets ; les schémas corporels de l’exemple Sport sont inclus.
@@ -34,6 +40,8 @@ Les données exemples restent dans Capture Sample ; médias et tâches suivent v
 
 #### 日本語
 
+Media Capture 0.26.0 には **Obsidian 1.13.0** 以降が必要です。 開始ページでアカウントや Dataview を使わずに設定の検索を試せます。
+
 サンプルノートに鍵やパスフレーズを書き込まず、Media Capture の **サービス接続** で認証情報の同期を設定してください。
 
 リポジトリの ZIP をダウンロードし、sample 内の **Capture Sample** フォルダごと保管庫のルートへコピーして **Start.md** を開き、言語を選択してください。フォルダ名と scripts・assets はそのまま保持します。運動サンプルの人体図も同梱されています。
@@ -43,6 +51,8 @@ Les données exemples restent dans Capture Sample ; médias et tâches suivent v
 サンプルデータは Capture Sample 内に保存され、メディア取得とタスク記録は既存の設定を引き継ぎます。日付は Asia/Shanghai を使用し、言語を切り替えても記録データは共有されます。
 
 #### Deutsch
+
+Media Capture 0.26.0 erfordert **Obsidian 1.13.0** oder neuer. Auf der Startseite kannst du die Suche in den Einstellungen ohne Konto oder Dataview ausprobieren.
 
 Trage keine Schlüssel oder Passphrasen in Beispielnotizen ein. Konfiguriere die Synchronisierung in Media Capture → **Dienste**.
 

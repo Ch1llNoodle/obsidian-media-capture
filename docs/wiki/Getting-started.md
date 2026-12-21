@@ -1,6 +1,6 @@
 > **English** · [简体中文](Getting-started-zh-CN.md) · [Français](Getting-started-fr.md) · [日本語](Getting-started-ja.md) · [Deutsch](Getting-started-de.md)
 
-Requires **Obsidian 1.11.4** or later.
+Media Capture 0.26.0 requires **Obsidian 1.13.0** or later.
 
 ## Installation
 
@@ -35,7 +35,8 @@ Requires **Obsidian 1.11.4** or later.
 
 - **Customize output:** See [Saving layouts](Save-layouts.md) to switch from a shared log to individual notes or per-show files.
 - **Log completed tasks:** Configure Obsidian’s core **Daily notes** plugin first, enable **Task completion log**, then complete an ordinary Markdown task and open today’s Daily note.
-- **In-app help:** Settings open on **Features** by default. The help icon beside the title and the **Open getting started guide** command are always available.
+- Search Obsidian settings for **Cover folder**, **Credential sync** or **Common presets** to open the corresponding page. If series tracking is off, searching for TMDB takes you to its feature toggle.
+- **In-app help:** The help icon beside the title and the **Open getting started guide** command are always available.
 
 > [!NOTE]
 > Mobile capture and external playback still require testing on your actual device.

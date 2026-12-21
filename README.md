@@ -7,7 +7,7 @@ Save podcasts from **Douban**, **Xiaoyuzhou**, and **Apple Podcasts**, and video
 
 #### Installation
 
-Requires **Obsidian 1.11.4** or later.
+Media Capture 0.26.0 requires **Obsidian 1.13.0** or later.
 
 - **BRAT (recommended):** Install and enable [BRAT](https://github.com/TfTHacker/obsidian42-brat), add `Ch1llNoodle/obsidian-media-capture`, select a published release, then enable **Media Capture**.
 - **Manual:** Download `main.js`, `manifest.json`, and `styles.css` from [Releases](https://github.com/Ch1llNoodle/obsidian-media-capture/releases), place them in `<Vault>/.obsidian/plugins/media-capture/`, then enable the plugin in **Settings → Community plugins**.
@@ -24,7 +24,9 @@ Requires **Obsidian 1.11.4** or later.
 > [!TIP]
 > Core media capture needs **no service credentials**. Use an episode link for Apple Podcasts (with the `i` parameter) and expand Bilibili short links first. Enter a title manually if fetching fails; a missing cover does not prevent saving.
 
-Configure [saving layouts](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Save-layouts) under **Features → Media capture → Feature settings**. Select the help icon beside the settings title anytime to open the in-app guide.
+Configure [saving layouts](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Save-layouts) under **Features → Feature settings**. Select the help icon beside the settings title anytime to open the in-app guide.
+
+Search Obsidian settings for **Cover folder**, **Credential sync** or **Common presets** to open the corresponding page. If series tracking is off, searching for TMDB takes you to its feature toggle.
 
 #### Features & sample vault
 
@@ -44,7 +46,7 @@ Enter [service credentials](https://github.com/Ch1llNoodle/obsidian-media-captur
 
 #### Sync credentials across devices
 
-Update all devices to Media Capture 0.25.0 or later. New credentials stay on this device by default.
+Encrypted sync is available from 0.25.0. Use the same plugin version on all devices. New credentials stay on this device by default.
 
 1. On the device with the most complete credentials, open **Services → Enable encrypted sync**. Set and confirm a unique passphrase of at least 12 characters.
 2. Sync `.obsidian/plugins/media-capture/data.json`. Once the file arrives, open **Services → Unlock credentials** on each other device and enter the same passphrase.
@@ -55,7 +57,7 @@ The plugin encrypts credentials with AES-256-GCM. Local secret storage remembers
 
 - **Local files:** `data.json` stores settings; `records.json` stores captured metadata and output indexes. Keep both when syncing devices, and remove credentials before sharing configuration. Sample tracking data stays inside `Capture Sample`.
 - **Network requests:** Capture and cover repair contact media platforms, public directories, and image services. Enabled search, sync, and Daily sources contact their respective providers. DeepSeek receives the template’s prompt; Douban collection requests use a login cookie; optional WeRead highlight sync uses its API key. **The plugin contains no telemetry.** See the [User Guide](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki) for provider details and troubleshooting.
-- **Languages & platforms:** The UI follows Obsidian’s language (Simplified Chinese, English, French, Japanese, and German — `zh`, `en`, `fr`, `ja`, `de`). The plugin can be enabled on desktop and mobile; mobile interaction and playback compatibility still need device testing.
+- **Languages & platforms:** The UI follows Obsidian’s language (Simplified Chinese, English, French, Japanese, and German — `zh`, `en`, `fr`, `ja`, `de`). The plugin runs on desktop and mobile. Tests using Chromium and WebKit on Windows with a simulated Obsidian host covered capture and QR forms at widths from 320 to 1280 pixels and unlocking credentials across engines. Sign-in, file sync and playback still need device testing on Android, iOS and macOS.
 
 #### Development
 

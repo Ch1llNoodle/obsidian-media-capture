@@ -33,7 +33,7 @@ Après avoir activé un module ou sélectionné une source quotidienne, ouvrez *
 
 ### Synchronisation des identifiants
 
-Installez Media Capture 0.25.0 ou une version ultérieure sur chaque appareil. Par défaut, les nouveaux identifiants restent sur cet appareil.
+La synchronisation chiffrée est disponible depuis la version 0.25.0. Utilisez la même version du plugin sur tous les appareils. Par défaut, les nouveaux identifiants restent sur cet appareil.
 
 1. Sur l’appareil où les identifiants sont les plus complets, ouvrez **Services → Activer la synchronisation chiffrée**. Créez et confirmez une phrase secrète unique de 12 caractères minimum.
 2. Synchronisez `.obsidian/plugins/media-capture/data.json`. Une fois le fichier reçu, choisissez **Services → Déverrouiller les identifiants** sur les autres appareils et saisissez la même phrase.

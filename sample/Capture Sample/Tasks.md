@@ -10,4 +10,6 @@
 
 Unchecking keeps the completion log. Completing it again updates its time. The template is applied only when a Daily note is created.
 
+On macOS or another desktop system, try checking the task in a pop-out window. Return to the main window and verify that today’s daily note has one entry for that task.
+
 [[Capture Sample/Start|Back to sample guide]]

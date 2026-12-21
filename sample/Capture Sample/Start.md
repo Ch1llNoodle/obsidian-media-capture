@@ -10,6 +10,12 @@ Copy all of Capture Sample to your vault root, keep its name, and open this page
 2. Paste a podcast episode or full YouTube/Bilibili video link and fetch its information.
 3. Review the destination shown below the form and choose Save and open. No API key or Dataview is needed for media capture.
 
+#### Try settings search
+
+1. Search Obsidian settings for **Common presets**. Open the result to inspect the layouts without clicking **Apply preset**.
+2. Search for **Cover folder**. The field is disabled when **Save local covers** is off.
+3. Search for **TMDB**. If **Series tracking** is off, the result takes you to its toggle.
+
 #### Optional two-device check
 
 1. On the device with the most complete credentials, open **Services → Enable encrypted sync**. Set and confirm a unique passphrase of at least 12 characters.

@@ -1,6 +1,6 @@
 > [English](Getting-started.md) · [简体中文](Getting-started-zh-CN.md) · **Français** · [日本語](Getting-started-ja.md) · [Deutsch](Getting-started-de.md)
 
-Nécessite **Obsidian 1.11.4** ou ultérieur.
+Media Capture 0.26.0 nécessite **Obsidian 1.13.0** ou une version ultérieure.
 
 ## Installation
 
@@ -35,7 +35,8 @@ Nécessite **Obsidian 1.11.4** ou ultérieur.
 
 - **Personnaliser la sortie :** consultez [Modes d’enregistrement](Save-layouts-fr.md) pour passer en notes individuelles ou par émission.
 - **Journaliser les tâches :** configurez d’abord les **Notes quotidiennes** principales, activez **Journal des tâches**, puis terminez une tâche Markdown ordinaire et ouvrez la note du jour.
-- **Aide intégrée :** les paramètres s’ouvrent sur **Fonctions**. L’icône d’aide près du titre et la commande d’ouverture du guide restent toujours accessibles.
+- Recherchez **Dossier des couvertures**, **Synchronisation des identifiants** ou **Préréglages courants** dans les paramètres d’Obsidian pour ouvrir la page correspondante. Si le suivi des séries est désactivé, la recherche TMDB mène à son interrupteur.
+- **Aide intégrée :** L’icône d’aide près du titre et la commande d’ouverture du guide restent toujours accessibles.
 
 > [!NOTE]
 > La capture mobile et la lecture externe restent à vérifier sur votre appareil.

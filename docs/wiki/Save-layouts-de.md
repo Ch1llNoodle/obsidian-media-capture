@@ -1,6 +1,6 @@
 > [English](Save-layouts.md) · [简体中文](Save-layouts-zh-CN.md) · [Français](Save-layouts-fr.md) · [日本語](Save-layouts-ja.md) · **Deutsch**
 
-Öffne **Einstellungen → Media Capture → Funktionen → Medien erfassen → Funktionseinstellungen**, wähle eine Vorlage aus und klicke auf **Vorlage anwenden**.
+Öffne **Einstellungen → Media Capture → Funktionen → Funktionseinstellungen**, wähle eine Voreinstellung aus und klicke auf **Voreinstellung anwenden**.
 
 > [!NOTE]
 > Vorlagen deaktivieren eigene Regeln und behalten ihre Einstellungen und Dateien. Aktiviere die Regeln bei Bedarf erneut.

@@ -4,6 +4,8 @@
 
 | Symptom | Was zu prüfen ist |
 | --- | --- |
+| **Cover-Ordner fehlt** | Aktiviere die **Medienerfassung** und dann **Cover lokal speichern**, um den Ordner zu ändern. |
+| **Web Crypto ist nicht verfügbar** | Aktualisiere das Betriebssystem und Obsidian und versuche es erneut. Behalte die vorhandene Datei `data.json` und die Passphrase. |
 | **Keine Schaltfläche zum Entsperren** | Siehst du noch **Verschlüsselte Synchronisierung aktivieren**, prüfe den Synchronisierungsumfang für den Plugin-Ordner. Lade das Plugin nach Empfang der Datei neu, ohne eine zweite Passphrase anzulegen. |
 | **Falsche Passphrase oder beschädigte Daten** | Prüfe auch Leerzeichen am Anfang und Ende der Passphrase. Behalte die aktuelle Datei und vergleiche die Version von `data.json` vor der Wiederherstellung mit einem entsperrten Gerät. |
 | **Keine Schaltflächen auf Beispielseiten** | Installiere und aktiviere **Dataview**, schalte **Enable JavaScript Queries** ein, wechsle in die **Leseansicht** und belasse das vollständige Verzeichnis `Capture Sample/scripts` intakt. |

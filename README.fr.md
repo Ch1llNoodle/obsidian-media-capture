@@ -7,7 +7,7 @@ Enregistrez en Markdown les podcasts de **Douban**, **Xiaoyuzhou** et **Apple Po
 
 #### Installation
 
-Nécessite **Obsidian 1.11.4** ou ultérieur.
+Media Capture 0.26.0 nécessite **Obsidian 1.13.0** ou une version ultérieure.
 
 - **BRAT (recommandé) :** installez et activez [BRAT](https://github.com/TfTHacker/obsidian42-brat), ajoutez `Ch1llNoodle/obsidian-media-capture`, choisissez une version publiée, puis activez **Media Capture**.
 - **Manuelle :** téléchargez `main.js`, `manifest.json` et `styles.css` depuis les [versions publiées](https://github.com/Ch1llNoodle/obsidian-media-capture/releases), placez-les dans `<Coffre>/.obsidian/plugins/media-capture/`, puis activez le plugin dans **Paramètres → Plugins communautaires**.
@@ -24,7 +24,9 @@ Nécessite **Obsidian 1.11.4** ou ultérieur.
 > [!TIP]
 > La capture de base ne nécessite **aucun identifiant de service**. Utilisez un lien d’épisode Apple Podcasts (avec le paramètre `i`) et développez d’abord les liens courts Bilibili. Si la récupération échoue, saisissez un titre ; une couverture manquante n’empêche pas l’enregistrement.
 
-Configurez les [modes d’enregistrement](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Save-layouts-fr) dans **Fonctions → Capture de médias → Réglages de la fonction**. L’icône d’aide près du titre ouvre le guide intégré.
+Configurez les [modes d’enregistrement](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Save-layouts-fr) dans **Fonctions → Réglages de la fonction**. L’icône d’aide près du titre ouvre le guide intégré.
+
+Recherchez **Dossier des couvertures**, **Synchronisation des identifiants** ou **Préréglages courants** dans les paramètres d’Obsidian pour ouvrir la page correspondante. Si le suivi des séries est désactivé, la recherche TMDB mène à son interrupteur.
 
 #### Fonctions et exemples
 
@@ -44,7 +46,7 @@ Renseignez les [identifiants](https://github.com/Ch1llNoodle/obsidian-media-capt
 
 #### Synchronisation des identifiants
 
-Installez Media Capture 0.25.0 ou une version ultérieure sur chaque appareil. Par défaut, les nouveaux identifiants restent sur cet appareil.
+La synchronisation chiffrée est disponible depuis la version 0.25.0. Utilisez la même version du plugin sur tous les appareils. Par défaut, les nouveaux identifiants restent sur cet appareil.
 
 1. Sur l’appareil où les identifiants sont les plus complets, ouvrez **Services → Activer la synchronisation chiffrée**. Créez et confirmez une phrase secrète unique de 12 caractères minimum.
 2. Synchronisez `.obsidian/plugins/media-capture/data.json`. Une fois le fichier reçu, choisissez **Services → Déverrouiller les identifiants** sur les autres appareils et saisissez la même phrase.
@@ -55,7 +57,7 @@ Le plugin chiffre les identifiants avec AES-256-GCM. Le stockage local des secre
 
 - **Fichiers locaux :** `data.json` contient les paramètres ; `records.json` conserve les métadonnées capturées et l’index des sorties. Synchronisez les deux fichiers entre appareils et retirez les identifiants avant de partager une configuration. Les données exemples restent dans `Capture Sample`.
 - **Requêtes réseau :** la capture et la réparation des couvertures contactent les plateformes, catalogues publics et services d’images. Les recherches, synchronisations et sources activées contactent leurs fournisseurs. DeepSeek reçoit la consigne du modèle ; les requêtes Douban utilisent un cookie de connexion ; la synchronisation facultative des surlignages WeRead utilise sa clé API. **Le plugin ne comporte aucune télémétrie.** Le [Guide utilisateur](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-fr) détaille les services et le dépannage.
-- **Langues et plateformes :** l’interface suit la langue d’Obsidian (chinois simplifié, anglais, français, japonais et allemand — `zh`, `en`, `fr`, `ja`, `de`). Le plugin peut être activé sur ordinateur et mobile ; les interactions mobiles et la lecture restent à tester sur appareil.
+- **Langues et plateformes :** l’interface suit la langue d’Obsidian (chinois simplifié, anglais, français, japonais et allemand — `zh`, `en`, `fr`, `ja`, `de`). Le plugin peut être activé sur ordinateur et mobile. Les tests sous Windows avec Chromium, WebKit et une interface Obsidian simulée couvrent les formulaires de capture et de code QR de 320 à 1280 pixels de large et le déverrouillage entre moteurs. La connexion, la synchronisation des fichiers et la lecture restent à vérifier sur appareils Android, iOS et macOS.
 
 #### Développement
 

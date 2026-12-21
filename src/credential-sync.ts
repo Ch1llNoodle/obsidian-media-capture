@@ -46,6 +46,7 @@ export class CredentialSession {
     ) {}
 
     static async unlock(passphrase: string, sealed: SealedCredentials | undefined, initial: Credential[]) {
+        if (typeof crypto === 'undefined' || !crypto.subtle) throw new Error(t('当前环境无法使用 Web Crypto，无法启用或解锁凭证同步。请更新系统和 Obsidian 后重试。'));
         if (!sealed && passphrase.trim().length < 12) throw new Error(t('同步口令至少需要 12 个字符。'));
         const salt = sealed ? decode(sealed.salt) : crypto.getRandomValues(new Uint8Array(16));
         const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveBits']);

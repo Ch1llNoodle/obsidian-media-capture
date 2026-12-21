@@ -4,6 +4,8 @@
 
 | Symptom | What to check |
 | --- | --- |
+| **Cover folder is missing** | Enable **Media capture**. Turn on **Save local covers** to edit the folder. |
+| **Web Crypto is unavailable** | Update your system and Obsidian, then retry. Keep the existing `data.json` and passphrase. |
 | **No unlock button on the second device** | If you still see **Enable encrypted sync**, check that your sync tool includes the plugin settings folder. Reload the plugin after the file arrives. Avoid creating a second passphrase. |
 | **Incorrect passphrase or damaged credentials** | Check the passphrase, including leading and trailing spaces. Keep the current file and compare the version of `data.json` with an unlocked device before restoring a backup. |
 | **No buttons on sample pages** | Install and enable **Dataview**, turn on **Enable JavaScript Queries**, switch to **Reading view**, and keep the full `Capture Sample/scripts` directory intact. |

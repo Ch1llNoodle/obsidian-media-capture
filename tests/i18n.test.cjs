@@ -6,12 +6,12 @@ const vm = require('node:vm');
 const ts = require('typescript');
 const {buildSync} = require('esbuild');
 const root = path.resolve(__dirname, '..');
-test('release metadata requires the Obsidian version that provides SecretStorage',()=>{
+test('release metadata requires the Obsidian version that provides declarative settings',()=>{
     const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8'));
     const minimum=manifest.minAppVersion.split('.').map(Number);
-    const required=[1,11,4];
+    const required=[1,13,0];
     const difference=minimum.map((value,index)=>value-required[index]).find(value=>value!==0)??0;
-    assert(difference>=0,'SecretStorage requires Obsidian 1.11.4');
+    assert(difference>=0,'getSettingDefinitions requires Obsidian 1.13.0');
     const versions=JSON.parse(fs.readFileSync(path.join(root,'versions.json'),'utf8'));
     assert.equal(versions[manifest.version],manifest.minAppVersion);
 });
@@ -85,8 +85,9 @@ test('substitution preserves user text and template variables without a second t
     }
 });
 
+const starts={zh:'zh-CN/开始使用',en:'Start',fr:'fr/Demarrer',de:'de/Starten',ja:'ja/はじめに'};
+
 test('credential sync guides use the actual controls in all five languages',()=>{
-    const starts={zh:'zh-CN/开始使用',en:'Start',fr:'fr/Demarrer',de:'de/Starten',ja:'ja/はじめに'};
     for(const [language,start] of Object.entries(starts)){
         const suffix=language==='en'?'':language==='zh'?'zh-CN':language;
         const paths=[
@@ -99,6 +100,23 @@ test('credential sync guides use the actual controls in all five languages',()=>
             assert(text.includes('.obsidian/plugins/media-capture/data.json'),file);
             const controls=['服务连接','启用加密同步','解锁凭证'];
             if(file!==paths[0]) controls.push('校验登录状态','校验 Key');
+            for(const key of controls) assert(text.includes(translate(language,key)),file+' / '+key);
+        }
+    }
+});
+
+test('settings search examples match the minimum version and localized controls',()=>{
+    const {minAppVersion}=require('../manifest.json');
+    for(const [language,start] of Object.entries(starts)){
+        const suffix=language==='en'?'':language==='zh'?'zh-CN':language;
+        const wiki=name=>'docs/wiki/'+name+(suffix?'-'+suffix:'')+'.md';
+        const guides=['README'+(suffix?'.'+suffix:'')+'.md',wiki('Getting-started')];
+        const samples=[wiki('Sample-vault'),'sample/Capture Sample/'+start+'.md'];
+        for(const file of [...guides,...samples]){
+            const text=fs.readFileSync(path.join(root,file),'utf8');
+            if(guides.includes(file)) assert(text.includes('Obsidian '+minAppVersion),file);
+            const controls=['常用预设','封面目录','TMDB'];
+            if(samples.includes(file)) controls.push('保存本地封面','应用预设','剧集记录');
             for(const key of controls) assert(text.includes(translate(language,key)),file+' / '+key);
         }
     }

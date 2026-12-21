@@ -33,7 +33,7 @@
 
 ### Zugangsdaten auf mehreren Geräten
 
-Aktualisiere alle Geräte auf Media Capture 0.25.0 oder neuer. Neue Zugangsdaten bleiben standardmäßig auf diesem Gerät.
+Die verschlüsselte Synchronisierung ist ab 0.25.0 verfügbar. Verwende auf allen Geräten dieselbe Plugin-Version. Neue Zugangsdaten bleiben standardmäßig auf diesem Gerät.
 
 1. Öffne auf dem Gerät mit den vollständigsten Zugangsdaten **Dienste → Verschlüsselte Synchronisierung aktivieren**. Wähle und bestätige eine eigene Passphrase mit mindestens 12 Zeichen.
 2. Synchronisiere `.obsidian/plugins/media-capture/data.json`. Wähle nach dem Empfang auf den anderen Geräten **Dienste → Zugangsdaten entsperren** und gib dieselbe Passphrase ein.

@@ -1,8 +1,8 @@
 {
 	"id": "media-capture",
 	"name": "Media Capture",
-	"version": "0.25.0",
-	"minAppVersion": "1.11.4",
+	"version": "0.26.0",
+	"minAppVersion": "1.13.0",
 	"description": "Capture podcasts and videos with Markdown templates and configurable write rules.",
 	"author": "Ch1llNoodle",
 	"isDesktopOnly": false

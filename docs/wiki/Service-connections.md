@@ -33,7 +33,7 @@ After enabling a module or selecting a Daily source, open **Settings → Media C
 
 ### Sync credentials across devices
 
-Update all devices to Media Capture 0.25.0 or later. New credentials stay on this device by default.
+Encrypted sync is available from 0.25.0. Use the same plugin version on all devices. New credentials stay on this device by default.
 
 1. On the device with the most complete credentials, open **Services → Enable encrypted sync**. Set and confirm a unique passphrase of at least 12 characters.
 2. Sync `.obsidian/plugins/media-capture/data.json`. Once the file arrives, open **Services → Unlock credentials** on each other device and enter the same passphrase.

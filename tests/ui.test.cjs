@@ -57,7 +57,7 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
         async loadData() { return this.data; }
         async saveData(value) { this.data = value; }
         addRibbonIcon(icon,label,click) { this.ribbon={icon,label,click}; }
-        addSettingTab(tab) { this.settingsTab = tab; }
+        addSettingTab(tab) { this.settingsTab = tab; tab.update(); }
         addCommand(command) { commands.push(command); }
         registerEvent() {}
         register() {}
@@ -107,6 +107,47 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
             callback(component); return this;
         }
     }
+    // Exercise the native page tree. Registration indexes definitions but does not render child pages.
+    class PluginSettingTab {
+        containerEl = element();
+        path = [];
+        update() {
+            this.settingItems = this.getSettingDefinitions();
+            this.containerEl.empty();
+            const draw = (items, depth = 0) => {
+                for (const def of items) {
+                    if (def.type === 'group') {
+                        if (depth === this.path.length) for (const button of def.extraButtons ?? []) new Setting(this.containerEl).addExtraButton(button);
+                        draw(def.items,depth);
+                    } else if (def.type === 'page') {
+                        if (depth === this.path.length) this.containerEl.createEl('button',{text:def.name,click:()=>this.open(...this.path,def.name)});
+                        else if (this.path[depth] === def.name) draw(def.items,depth+1);
+                    } else if (depth === this.path.length) {
+                        const row=new Setting(this.containerEl).setName(def.name).setDesc(def.desc);
+                        def.render?.(row);
+                    }
+                }
+            };
+            draw(this.settingItems);
+        }
+        open(...path) {
+            this.path=path;
+            this.update();
+            assert(this.containerEl.children.length,'missing settings page '+path.join(' / '));
+        }
+        find(term) {
+            const results=[];
+            function walk(items,path) {
+                for(const def of items){
+                    if(def.type==='page') walk(def.items,[...path,def.name]);
+                    else if(def.type==='group') walk(def.items,path);
+                    else if(def.searchable!==false && [def.name,...(def.aliases??[])].includes(term)) results.push({path,name:def.name});
+                }
+            }
+            walk(this.settingItems,[]);
+            return results;
+        }
+    }
     const sandbox = { crypto:require('node:crypto').webcrypto, TextEncoder, TextDecoder, atob, btoa, module: { exports: {} }, URL, URLSearchParams, Uint8Array, Date, console,
         require: name => {
             if (name === '@codemirror/view') return {
@@ -117,7 +158,7 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
             assert.equal(name, 'obsidian');
             return { Component: class {}, getLanguage: () => language, editorInfoField: editorInfo, editorLivePreviewField: livePreviewInfo, Plugin, Modal,
                 FuzzySuggestModal: class extends Modal { setPlaceholder() {} onOpen() {} }, MarkdownRenderChild, Notice: class {},
-                PluginSettingTab: class { constructor() { this.containerEl = element(); } },
+                PluginSettingTab,
                 parseYaml: yaml.load, stringifyYaml: yaml.dump,
                 Setting, normalizePath: p => p, requestUrl: async () => { throw new Error('Unexpected request'); } };
         } };
@@ -134,10 +175,24 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
     assert.equal(plugin.fetchStudyProgress, undefined);
     assert.equal(plugin.searchPlaces, undefined);
     assert.equal(plugin.searchTv, undefined);
-    plugin.settingsTab.display();
-    const tab = name => all(plugin.settingsTab.containerEl).find(node => node.role === 'tab' && node.text === label(name));
-    assert.equal(all(plugin.settingsTab.containerEl).filter(node=>node.role==='tab').length,3);
-    assert.equal(tab('功能')['aria-selected'],'true');
+    const settings=plugin.settingsTab;
+    const openPage=(...names)=>settings.open(...names.map(label));
+    const search=key=>settings.find(label(key));
+    assert.equal(settings.settingItems[0].items.filter(item=>item.type==='page').length,3);
+    assert.deepEqual(search('封面目录')[0].path,[label('功能'),label('功能设置')]);
+    assert.deepEqual(search('补全封面')[0].path,[label('维护')]);
+    assert.deepEqual(search('启用加密同步')[0].path,[label('服务连接')]);
+    assert.equal(search('任务记录标题').length,0);
+    settings.open(...search('封面目录')[0].path);
+    const folderRow=()=>all(settings.containerEl).find(node=>node.name===label('封面目录'));
+    const coverToggle=()=>all(settings.containerEl).find(node=>node.name===label('保存本地封面')).children.find(node=>node.type==='checkbox');
+    assert.equal(folderRow().disabled,true);
+    await coverToggle().change(true);
+    assert.equal(folderRow().disabled,false);
+    await coverToggle().change(false);
+    settings.open();
+    assert.equal(search('TMDB')[0].name,label('剧集记录'));
+    assert(!JSON.stringify(settings.getSettingDefinitions()).includes('test-secret'));
     assert(!all(plugin.settingsTab.containerEl).some(node=>node.name===label('记录会保存在哪里')));
     assert(!all(plugin.settingsTab.containerEl).some(node=>node.text===label('怎么使用')));
     const helpButton=all(plugin.settingsTab.containerEl).find(node=>node.tooltip===label('打开使用指南'));
@@ -159,12 +214,12 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
     assert(all(modals.at(-1).contentEl).some(node=>node.text===label('保存并打开')));
     modals.pop().close();
     assert.equal(files.size,countBeforeGuide,'opening guidance or capture does not create files');
-    tab('服务连接').click();
+    openPage('服务连接');
     assert.equal(all(plugin.settingsTab.containerEl).filter(node=>node.type==='password').length,0);
-    tab('功能').click();
+    openPage('功能');
     const moduleToggle = name => all(plugin.settingsTab.containerEl).find(node => node.name === label(name)).children.find(node=>node.type==='checkbox');
     await moduleToggle('豆瓣同步').change(true);
-    tab('服务连接').click();
+    openPage('服务连接');
     assert.equal(all(plugin.settingsTab.containerEl).filter(node => node.type === 'password').length, 0, 'Douban uses QR login rather than a cookie text box');
     const qrButton = all(plugin.settingsTab.containerEl).find(node => node.text === label('扫码登录'));
     assert(qrButton, 'Douban row provides QR sign-in button');
@@ -173,7 +228,7 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
     assert(all(qrModal.contentEl).some(node => node.text === label('豆瓣扫码登录')));
     qrModal.close();
     await plugin.service.saveSettings({ ...plugin.service.config, credentials: [...plugin.service.config.credentials, { name: 'doubanCookie', value: 'dbcl2="42:sample"' }] });
-    plugin.settingsTab.display();
+    settings.update();
     assert.equal(all(plugin.settingsTab.containerEl).filter(node => node.type === 'password').length, 0);
     assert(all(plugin.settingsTab.containerEl).some(node => node.text === label('重新登录')));
     assert(all(plugin.settingsTab.containerEl).some(node => node.text === label('校验登录状态')));
@@ -183,9 +238,17 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
     await signOutButton.click();
     assert.equal(plugin.getCredential('doubanCookie'), '');
     assert(all(plugin.settingsTab.containerEl).some(node => node.text === label('扫码登录')));
-    tab('功能').click(); await moduleToggle('豆瓣同步').change(false);
+    openPage('功能'); await moduleToggle('豆瓣同步').change(false);
     await moduleToggle('剧集记录').change(true);
-    tab('服务连接').click();
+    const savedRead=app.secretStorage.getSecret;
+    app.secretStorage.getSecret=()=>{throw Error('indexing must not access local secrets');};
+    assert(!JSON.stringify(settings.getSettingDefinitions()).includes('test-secret'));
+    app.secretStorage.getSecret=savedRead;
+    assert.equal(search('TMDB').length,1);
+    assert.deepEqual(search('TMDB')[0].path,[label('服务连接')]);
+    openPage('功能','配置服务连接');
+    assert(all(settings.containerEl).some(node=>node.name===label('TMDB')));
+    openPage('服务连接');
     const credentialInputs = all(plugin.settingsTab.containerEl).filter(node=>node.type==='password');
     assert.equal(credentialInputs.length,2);
     assert.equal(credentialInputs[0].autocomplete,'off');
@@ -195,34 +258,37 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
     const yt = credentialInputs[1];
     yt.value='yt-key';yt.change();await new Promise(resolve=>setImmediate(resolve));
     assert.equal(plugin.getCredential('youtubeApiKey'),'yt-key');
-    tab('功能').click();
+    openPage('功能');
     await moduleToggle('剧集记录').change(false);
-    tab('服务连接').click();
+    openPage('服务连接');
     assert.equal(all(plugin.settingsTab.containerEl).filter(node=>node.type==='password').length,0);
     assert.equal(plugin.getCredential('tmdbToken'),'tv-token');
-    tab('功能').click();
+    openPage('功能');
     assert(!all(plugin.settingsTab.containerEl).some(node=>node.name===label('任务记录标题')));
     await moduleToggle('任务完成记录').change(true);
+    assert.equal(search('任务记录标题').length,1);
     assert(all(plugin.settingsTab.containerEl).some(node=>node.name===label('任务记录标题')));
     await moduleToggle('任务完成记录').change(false);
-    tab('功能').keydown({key:'ArrowRight',preventDefault(){}});
-    assert.equal(tab('服务连接')['aria-selected'],'true');
-    tab('维护').click();
+    assert.equal(search('任务记录标题').length,0);
+    assert.deepEqual(search('凭证同步')[0].path,[label('服务连接')]);
+    openPage('维护');
     assert(all(plugin.settingsTab.containerEl).some(node=>node.text===label('补全封面')&&node.disabled));
-    tab('功能').click();
+    openPage('功能');
     await moduleToggle('地点记录').change(true);
     await moduleToggle('日记信息').change(true);
     const weather = all(plugin.settingsTab.containerEl).find(node=>node.name===label('天气')).children.find(node=>node.tag==='select');
     await weather.change('amap');
-    tab('服务连接').click();
+    openPage('服务连接');
     assert.equal(all(plugin.settingsTab.containerEl).filter(node=>node.type==='password').length,1,'shared Amap credential appears once');
-    tab('功能').click();await moduleToggle('地点记录').change(false);
-    tab('服务连接').click();assert.equal(all(plugin.settingsTab.containerEl).filter(node=>node.type==='password').length,1);
-    tab('功能').click();await moduleToggle('日记信息').change(false);
+    openPage('功能');await moduleToggle('地点记录').change(false);
+    openPage('服务连接');assert.equal(all(plugin.settingsTab.containerEl).filter(node=>node.type==='password').length,1);
+    openPage('功能');await moduleToggle('日记信息').change(false);
     await moduleToggle('媒体采集').change(false);
-    tab('维护').click();assert(!all(plugin.settingsTab.containerEl).some(node=>node.text===label('补全封面')));
+    assert.equal(search('封面目录').length,0);
+    assert.equal(search('补全封面').length,0);
+    openPage('维护');assert(!all(plugin.settingsTab.containerEl).some(node=>node.text===label('补全封面')));
     assert.equal(commands.find(command=>command.id==='capture-media').checkCallback(true),false);
-    tab('功能').click();await moduleToggle('媒体采集').change(true);
+    openPage('功能');await moduleToggle('媒体采集').change(true);
     assert.equal(commands.find(command=>command.id==='capture-media').checkCallback(true),true);
     assert.equal(commands.length, 7);
     assert.equal(plugin.supportsRecommendations, true);
@@ -315,12 +381,13 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
     const noteDialog = modals.at(-1);
     await noteDialog.save();
     assert(files.has('Media/另一个节目/单集.md'));
-    plugin.settingsTab.display();
-    tab('功能').click();
-    const noteSettings = all(plugin.settingsTab.containerEl).find(node => node['data-rule-id'] === 'notes');
-    noteSettings.open = true; noteSettings.toggle();
-    tab('服务连接').click(); tab('功能').click();
-    assert.equal(all(plugin.settingsTab.containerEl).find(node => node['data-rule-id'] === 'notes').open, true);
+    settings.update();
+    openPage('功能');
+    const rulePaths=search('文件路径模板');
+    assert.equal(rulePaths.length,3);
+    assert.equal(new Set(rulePaths.map(entry=>entry.path.at(-1))).size,3);
+    settings.open(...rulePaths[1].path);
+    const noteSettings=settings.containerEl;
     const nameInput = all(noteSettings).find(node => node.name === label('名称')).children.find(node => node.tag === 'input');
     const folderInput = all(noteSettings).find(node => node.name === label('目录')).children.find(node => node.tag === 'input');
     nameInput.value = 'Episode notes'; nameInput.change();
@@ -374,7 +441,7 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
         modules: { ...config.modules, series: true, study: true, places: true, daily: true },
         dailySources: { ...config.dailySources, location: 'tencent', greeting: 'deepseek', poetry: 'jinrishici' },
     });
-    tab('服务连接').click();
+    openPage('服务连接');
     const manualServices = [
         ['TMDB', 'tmdbToken'], ['YouTube', 'youtubeApiKey'], ['墨墨背单词', 'maimemoToken'],
         ['高德地图', 'amapKey'], ['腾讯地图', 'tencentMapKey'], ['DeepSeek', 'deepseekKey'], ['今日诗词', 'jinrishiciToken'],
@@ -405,19 +472,27 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
     assert(plugin.data.settings.credentialSync);
     assert.equal(plugin.getCredential('tmdbToken'),'test-tmdbToken');
     assert(!JSON.stringify(plugin.data).includes('test-'));
-    plugin.settingsTab.containerEl.isConnected=true;
+    const savedGetter=app.secretStorage.getSecret;
+    app.secretStorage.getSecret=()=>{throw Error('search must not read credentials');};
+    const index=JSON.stringify(settings.getSettingDefinitions());
+    assert(!index.includes('test-tmdbToken') && !index.includes(plugin.data.settings.credentialSync.ciphertext));
+    app.secretStorage.getSecret=savedGetter;
     const previous=JSON.stringify(plugin.data);
     await plugin.service.setCredential('tmdbToken','updated');
     plugin.data=JSON.parse(previous);
     await plugin.onExternalSettingsChange();
     assert.equal(plugin.getCredential('tmdbToken'),'test-tmdbToken');
     assert(all(plugin.settingsTab.containerEl).some(node=>node.value==='test-tmdbToken'));
-    tab('功能').click();
-    const log=all(plugin.settingsTab.containerEl).find(node=>node['data-rule-id']==='catalog');
-    assert(!all(log).some(node=>node.name===label('写入方式')));
+    openPage('功能');
+    settings.open(...search('文件路径模板')[0].path);
+    assert(!all(settings.containerEl).some(node=>node.name===label('写入方式')));
+    openPage('功能','功能设置');
     const extra={...plugin.service.config.writeRules[1],id:'extra',folder:'Custom',enabled:true};
     await plugin.service.updateSettings(current=>({writeRules:[...current.writeRules,extra]}));
-    plugin.settingsTab.display();
+    settings.update();
+    assert.equal(search('文件路径模板').length,4);
+    assert.equal(search('移除此规则').length,1);
+    assert(!JSON.stringify(settings.settingItems).includes('Changed {{title}}'));
     const preset=all(plugin.settingsTab.containerEl).find(node=>node.name===label('常用预设'));
     preset.children.find(node=>node.tag==='select').change('both');
     preset.children.find(node=>node.tag==='button').click();
@@ -428,4 +503,22 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
     plugin.onunload();
     assert.equal(plugin.service.unloaded, true);
     assert.throws(() => plugin.getCredential('example'), /Media Capture/);
+
+    const other=new sandbox.module.exports.default();
+    const deviceKeys=new Map();
+    other.app={...app,secretStorage:{getSecret:key=>deviceKeys.get(key)??null,setSecret:(key,value)=>deviceKeys.set(key,value)}};
+    other.data=JSON.parse(previous);
+    await other.onload();
+    const locked=other.settingsTab;
+    assert.equal(locked.find(label('TMDB')).length,1);
+    assert.equal(locked.find(label('TMDB'))[0].name,label('凭证同步'));
+    locked.open(...locked.find(label('TMDB'))[0].path);
+    assert(!all(locked.containerEl).some(node=>node.type==='password'));
+    all(locked.containerEl).find(node=>node.text===label('解锁凭证')).click();
+    const unlock=modals.at(-1).contentEl;
+    all(unlock).find(node=>node.type==='password').value='test-only passphrase';
+    await all(unlock).find(node=>node.tag==='button' && node.text===label('解锁凭证')).click();
+    assert.equal(locked.find(label('TMDB'))[0].name,label('TMDB'));
+    assert.equal(other.getCredential('tmdbToken'),'test-tmdbToken');
+    other.onunload();
 });

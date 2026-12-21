@@ -48,10 +48,10 @@ export default class MediaCapture extends Plugin {
             this.records.services.validateWereadKey,
         );
         this.addSettingTab(this.captureSettings);
-        this.addCommand({ id: 'getting-started', name: t('打开使用指南'), callback: () => new CaptureGuideModal(this.service).open() });
+        this.addCommand({ id: 'getting-started', name: t('打开使用指南'), callback: () => new CaptureGuideModal(this.service, () => this.captureSettings?.update()).open() });
         this.addRibbonIcon('plus', t('采集媒体'), () => {
             if (this.service.config.modules.media) new CaptureModal(this.service).open();
-            else new CaptureGuideModal(this.service).open();
+            else new CaptureGuideModal(this.service, () => this.captureSettings?.update()).open();
         });
         registerRecommendationUI(this, this.service);
         this.addMediaCommand({
@@ -99,8 +99,8 @@ export default class MediaCapture extends Plugin {
         const previous = this.service.settings;
         try {
             await this.service.reloadSettings();
-            if (!this.service.unloaded && previous !== this.service.settings && this.captureSettings.containerEl.isConnected) {
-                this.captureSettings.display();
+            if (!this.service.unloaded && previous !== this.service.settings) {
+                this.captureSettings.update();
             }
         } catch (error) {
             const missing = t('收到缺少加密凭证的设置，已跳过。请从已启用加密同步的设备恢复 data.json。');

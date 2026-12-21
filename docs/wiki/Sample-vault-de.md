@@ -9,6 +9,12 @@ Der Beispiel-Vault bietet einsatzbereite interaktive Seiten und Vorlagen, mit de
 3. Öffne `Capture Sample/Start.md` und wähle **Deutsch** (`Capture Sample/de/Starten.md`), **English**, **简体中文**, **Français** oder **日本語** (`Capture Sample/ja/はじめに.md`). Jede Sprache enthält Anleitungen, interaktive Bedienelemente, Statusmeldungen und Tagesnotiz-Vorlagen.
 4. Aktiviere die auf den gewünschten Beispielseiten genannten Module und trage nur deren erforderliche Zugangsdaten ein.
 
+## Suche in den Einstellungen ausprobieren
+
+1. Suche in den Obsidian-Einstellungen nach **Häufige Voreinstellungen**. Öffne den Treffer und sieh dir die Optionen an, ohne auf **Voreinstellung anwenden** zu klicken.
+2. Suche nach **Cover-Ordner**. Das Feld ist gesperrt, wenn **Cover lokal speichern** deaktiviert ist.
+3. Suche nach **TMDB**. Ist die **Serienverfolgung** deaktiviert, führt der Treffer zu ihrem Schalter.
+
 ## Optionaler Test mit zwei Geräten
 
 Trage keine Schlüssel oder Passphrasen in Beispielnotizen ein. Konfiguriere [die Synchronisierung](Service-connections-de.md) in Media Capture → **Dienste**.

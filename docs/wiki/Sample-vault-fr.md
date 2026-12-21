@@ -9,6 +9,12 @@ Le coffre exemple fournit des pages interactives et modèles prêts à l’emplo
 3. Ouvrez `Capture Sample/Start.md` et choisissez **Français**, **English**, **简体中文**, **日本語** (`Capture Sample/ja/はじめに.md`) ou **Deutsch** (`Capture Sample/de/Starten.md`). Chaque langue inclut instructions, contrôles interactifs, messages d’état et modèles quotidiens.
 4. Activez les modules indiqués sur les pages que vous souhaitez essayer et renseignez uniquement leurs identifiants.
 
+## Tester la recherche dans les paramètres
+
+1. Dans les paramètres d’Obsidian, recherchez **Préréglages courants**. Ouvrez le résultat pour consulter les options sans cliquer sur **Appliquer le préréglage**.
+2. Recherchez **Dossier des couvertures**. Le champ est grisé si **Enregistrer les couvertures localement** est désactivé.
+3. Recherchez **TMDB**. Si **Suivi des séries** est désactivé, le résultat mène à son interrupteur.
+
 ## Vérification facultative sur deux appareils
 
 Gardez les clés et phrases secrètes hors des notes exemples. Configurez [la synchronisation](Service-connections-fr.md) dans Media Capture → **Services**.

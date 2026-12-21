@@ -10,6 +10,12 @@ Copiez tout le dossier Capture Sample à la racine du coffre, conservez son nom 
 2. Collez un lien d’épisode ou de vidéo YouTube/Bilibili complète et récupérez les informations.
 3. Vérifiez la destination sous le formulaire et choisissez Enregistrer et ouvrir. Aucune clé API ni Dataview nécessaire pour la capture.
 
+#### Tester la recherche dans les paramètres
+
+1. Dans les paramètres d’Obsidian, recherchez **Préréglages courants**. Ouvrez le résultat pour consulter les options sans cliquer sur **Appliquer le préréglage**.
+2. Recherchez **Dossier des couvertures**. Le champ est grisé si **Enregistrer les couvertures localement** est désactivé.
+3. Recherchez **TMDB**. Si **Suivi des séries** est désactivé, le résultat mène à son interrupteur.
+
 #### Vérification facultative sur deux appareils
 
 1. Sur l’appareil où les identifiants sont les plus complets, ouvrez **Services → Activer la synchronisation chiffrée**. Créez et confirmez une phrase secrète unique de 12 caractères minimum.

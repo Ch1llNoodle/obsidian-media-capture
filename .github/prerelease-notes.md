@@ -1,8 +1,10 @@
-### Media Capture 0.25.0
+### Media Capture 0.26.0
 
-Requires Obsidian 1.11.4 or later. Update all devices before enabling encrypted credential sync.
+Requires Obsidian 1.13.0 or later.
 
-- Open **Services → Enable encrypted sync** on one device. Choose a unique passphrase of at least 12 characters and keep it safe.
-- Sync the plugin’s data.json. On each other device, select **Unlock credentials** and enter the same passphrase once. Changes and removals sync with plugin settings.
-- Previous backups may contain unencrypted credentials. Keep those files private.
-- Settings reload when Obsidian reports external changes. Conflicting capture record edits are protected from stale writes.
+- Find Media Capture options in Obsidian settings search. Try “Cover folder”, “Credential sync” or “Common presets”.
+- Open a result to edit the setting on its native subpage. Search results follow enabled features, daily sources and write rules.
+- Search indexing does not read stored credentials or include private template contents.
+- Capture and QR forms wrap on narrow screens. Task logging listens for checkbox clicks in desktop pop-out windows.
+- The sample vault includes a settings search exercise and a desktop task logging check in five languages.
+- Chromium and WebKit checks used a simulated Obsidian host on Windows. Sign-in, file sync and playback still need testing on Android, iOS and macOS devices.

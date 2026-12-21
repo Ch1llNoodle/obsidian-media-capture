@@ -12,7 +12,15 @@ function fixture() {
     const config = { modules: {tasks: true}, taskLogHeading: '## Notes' };
     let failWrite = '';
     const clock = () => ({ format: format => format === 'HH:mm' ? '14:30' : format === 'YYYY/MM/YYYY-MM-DD' ? '2026/11/2026-11-16' : '2026-11-16' });
-    class Component { registerEvent() {} registerDomEvent() {} }
+    class Component {
+        registerEvent() {}
+        addChild(child) { return child; }
+        removeChild(child) { child.cleanup(); }
+        registerDomEvent(doc, type, handler) {
+            doc.listeners.add(handler);
+            this.cleanup=()=>doc.listeners.delete(handler);
+        }
+    }
     const context = { module: { exports: {} }, console, require: () => ({ Component, Notice: class {}, moment: clock, normalizePath: value => value, getLanguage: () => 'en' }) };
     vm.runInNewContext(bundle, context);
     const api = context.module.exports;
@@ -110,4 +118,33 @@ test('identical block IDs in different files keep separate logs', async () => {
     assert.match(content.get(yesterday.path), /Projects\/B/);
     assert.match(content.get(today.path), /Projects\/C/);
     assert.match(content.get(today.path), /Projects\/A/);
+});
+
+test('desktop task clicks use each window’s input constructor and release closed documents',async()=>{
+    const {app,session,add}=fixture();
+    const source=add('A.md','- [ ] A');
+    const events=new Map();
+    const doc=()=>({listeners:new Set(), defaultView:{HTMLInputElement:class {
+        type='checkbox';
+        checked=true;
+        closest(selector){return selector.startsWith('.task-list-item')?this:null;}
+    }}});
+    const main=doc(), existing=doc(), later=doc();
+    app.workspace={
+        rootSplit:{doc:main},getActiveFile:()=>source,
+        iterateAllLeaves:fn=>[main,existing,existing].forEach(d=>fn({getContainer:()=>({doc:d})})),
+        on:(name,fn)=>events.set(name,fn),
+    };
+    app.vault.on=()=>{};
+    await session.start();
+    events.get('window-open')({doc:later});
+    for(const target of [main,existing,later]){
+        assert.equal(target.listeners.size,1);
+        session.editorChanges.clear();
+        for(const fn of target.listeners) fn({target:new target.defaultView.HTMLInputElement()});
+        assert(session.editorChanges.has(source.path));
+    }
+    events.get('window-close')({doc:later});
+    assert.equal(later.listeners.size,0);
+    assert.equal(main.listeners.size,1);
 });

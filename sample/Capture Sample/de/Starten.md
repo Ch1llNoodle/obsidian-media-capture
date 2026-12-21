@@ -10,6 +10,12 @@ Kopiere den gesamten Ordner Capture Sample in das Stammverzeichnis deines Vaults
 2. Füge einen Podcast-Folgenlink oder einen vollständigen YouTube-/Bilibili-Videolink ein und rufe die Informationen ab.
 3. Prüfe das unten angezeigte Ziel und wähle Speichern und öffnen. Für die Medienaufnahme werden weder API-Schlüssel noch Dataview benötigt.
 
+#### Suche in den Einstellungen ausprobieren
+
+1. Suche in den Obsidian-Einstellungen nach **Häufige Voreinstellungen**. Öffne den Treffer und sieh dir die Optionen an, ohne auf **Voreinstellung anwenden** zu klicken.
+2. Suche nach **Cover-Ordner**. Das Feld ist gesperrt, wenn **Cover lokal speichern** deaktiviert ist.
+3. Suche nach **TMDB**. Ist die **Serienverfolgung** deaktiviert, führt der Treffer zu ihrem Schalter.
+
 #### Optionaler Test mit zwei Geräten
 
 1. Öffne auf dem Gerät mit den vollständigsten Zugangsdaten **Dienste → Verschlüsselte Synchronisierung aktivieren**. Wähle und bestätige eine eigene Passphrase mit mindestens 12 Zeichen.

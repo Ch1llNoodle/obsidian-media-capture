@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const path = require('node:path');
 const {buildSync} = require('esbuild');
-const source = buildSync({stdin:{contents:"export {validateSettings} from './src/settings';export * from './src/credentials';",resolveDir:path.resolve(__dirname,'..'),loader:'ts'},bundle:true,format:'cjs',platform:'browser',external:['obsidian'],write:false}).outputFiles[0].text;
+const source = buildSync({stdin:{contents:"export {validateSettings} from './src/settings';export * from './src/credentials';export {CredentialSession} from './src/credential-sync';",resolveDir:path.resolve(__dirname,'..'),loader:'ts'},bundle:true,format:'cjs',platform:'browser',external:['obsidian'],write:false}).outputFiles[0].text;
 const context = {module:{exports:{}},URL,URLSearchParams,require:()=>({getLanguage: () => 'zh', normalizePath:value=>value})};
 vm.runInNewContext(source,context);
 const {validateSettings} = context.module.exports;
@@ -65,4 +65,10 @@ test('local credentials stay out of settings, migrate explicitly and roll back o
     assert.equal(service.config.credentials.length,0);
     await saveCredential(app,service,'tmdbToken','');
     assert.equal(get(),'');
+});
+
+test('a host missing Web Crypto reports a capability error before saving or decrypting',async()=>{
+    const {CredentialSession}=context.module.exports;
+    await assert.rejects(CredentialSession.unlock('test-only passphrase',undefined,[]),/Web Crypto/);
+    await assert.rejects(CredentialSession.unlock('test-only passphrase',{version:1},[]),/Web Crypto/);
 });

@@ -4,6 +4,8 @@
 
 | Symptôme | Vérifications |
 | --- | --- |
+| **Dossier des couvertures introuvable** | Activez **Capture de médias**, puis **Enregistrer les couvertures localement** pour modifier le dossier. |
+| **Web Crypto indisponible** | Mettez à jour le système et Obsidian, puis réessayez. Conservez le fichier `data.json` et la phrase secrète. |
 | **Bouton de déverrouillage absent** | Si **Activer la synchronisation chiffrée** apparaît encore, vérifiez que votre outil synchronise le dossier des paramètres du plugin. Rechargez le plugin après réception du fichier. Évitez de créer une seconde phrase secrète. |
 | **Phrase incorrecte ou données endommagées** | Vérifiez la phrase et les espaces en début ou fin. Conservez le fichier actuel et comparez la version de `data.json` avec celle d’un appareil déverrouillé avant toute restauration. |
 | **Aucun bouton sur les pages exemples** | Installez et activez **Dataview**, activez **Enable JavaScript Queries**, passez en **mode Lecture** et conservez tout le dossier `Capture Sample/scripts`. |

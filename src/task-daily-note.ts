@@ -27,7 +27,7 @@ export async function taskDailyNote(app: App): Promise<{ file: TFile; folder: st
         content = await app.vault.read(template);
         content = content.replace(/\{\{(date|time)(?::([^}]+))?\}\}/g, (_match, kind: string, custom: string | undefined) =>
             date.format(custom || (kind === 'date' ? 'YYYY-MM-DD' : 'HH:mm')));
-        content = content.replace(/\{\{title\}\}/g, path.split('/').at(-1)!.slice(0, -3));
+        content = content.replace(/\{\{title\}\}/g, path.slice(path.lastIndexOf('/') + 1, -3));
     }
     const parent = path.slice(0, path.lastIndexOf('/'));
     if (path.includes('/')) await ensureFolder(app.vault, parent);

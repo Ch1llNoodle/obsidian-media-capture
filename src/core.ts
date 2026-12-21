@@ -70,7 +70,7 @@ function markdownText(value: string): string {
 }
 
 function entryIdentity(line: string): (Episode & { title: string }) | null {
-    const link = /(?<!!)\[((?:\\.|[^\]])+)\]\(<(https:\/\/[^>]+)>\)/.exec(line);
+    const link = /(?:^|[^!])\[((?:\\.|[^\]])+)\]\(<(https:\/\/[^>]+)>\)/.exec(line);
     if (!link) return null;
     try {
         const episode = episodeUrl(link[2] ?? "");
