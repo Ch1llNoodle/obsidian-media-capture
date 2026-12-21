@@ -211,7 +211,12 @@
     "示例日期": "Example day",
     "今天": "Today",
     "身份冲突，已跳过 {0} 本书。": "Skipped {0} ambiguous books.",
-    "豆瓣收藏": "Douban collection"
+    "豆瓣收藏": "Douban collection",
+    "仅保留当前语言": "Keep only this language",
+    "将其他语言示例（{0} 个文件）移至回收站？": "Move other language examples ({0} files) to trash?",
+    "确认移至回收站": "Move to trash",
+    "取消": "Cancel",
+    "已将其他语言示例（{0} 个文件）移至回收站。": "Moved other language examples ({0} files) to trash."
   },
   "fr": {
     "阅读（分钟）": "Lecture (min)",
@@ -425,7 +430,12 @@
     "示例日期": "Jour exemple",
     "今天": "Aujourd’hui",
     "身份冲突，已跳过 {0} 本书。": "Livres ambigus ignorés : {0}.",
-    "豆瓣收藏": "Collection Douban"
+    "豆瓣收藏": "Collection Douban",
+    "仅保留当前语言": "Garder uniquement cette langue",
+    "将其他语言示例（{0} 个文件）移至回收站？": "Déplacer les autres langues ({0} fichiers) vers la corbeille ?",
+    "确认移至回收站": "Déplacer vers la corbeille",
+    "取消": "Annuler",
+    "已将其他语言示例（{0} 个文件）移至回收站。": "Autres langues déplacées vers la corbeille ({0} fichiers)."
   },
   "ja": {
     "阅读（分钟）": "読書（分）",
@@ -639,7 +649,12 @@
     "示例日期": "サンプル日",
     "今天": "今日",
     "身份冲突，已跳过 {0} 本书。": "識別できない {0} 冊を除外しました。",
-    "豆瓣收藏": "豆瓣コレクション"
+    "豆瓣收藏": "豆瓣コレクション",
+    "仅保留当前语言": "この言語のみ残す",
+    "将其他语言示例（{0} 个文件）移至回收站？": "他の言語のサンプル（{0} ファイル）をゴミ箱へ移動しますか？",
+    "确认移至回收站": "ゴミ箱へ移動",
+    "取消": "キャンセル",
+    "已将其他语言示例（{0} 个文件）移至回收站。": "他の言語のサンプル（{0} ファイル）をゴミ箱へ移動しました。"
   },
   "de": {
     "阅读（分钟）": "Lesen (Min.)",
@@ -853,6 +868,11 @@
     "示例日期": "Beispieltag",
     "今天": "Heute",
     "身份冲突，已跳过 {0} 本书。": "{0} mehrdeutige Bücher übersprungen.",
-    "豆瓣收藏": "Douban-Sammlung"
+    "豆瓣收藏": "Douban-Sammlung",
+    "仅保留当前语言": "Nur diese Sprache behalten",
+    "将其他语言示例（{0} 个文件）移至回收站？": "Andere Sprachbeispiele ({0} Dateien) in den Papierkorb verschieben?",
+    "确认移至回收站": "In den Papierkorb",
+    "取消": "Abbrechen",
+    "已将其他语言示例（{0} 个文件）移至回收站。": "Andere Sprachbeispiele ({0} Dateien) in den Papierkorb verschoben."
   }
 }

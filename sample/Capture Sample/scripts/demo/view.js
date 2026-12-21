@@ -144,7 +144,7 @@ await(async () => {
     }
     try {
         if (kind === 'desk') {
-            await dv.view(base+'/scripts/desk', {base, root, records, t, today, folder, ensureDay, diaryPath, action, status});
+            await dv.view(base+'/scripts/desk', {base, root, records, t, locale, today, folder, ensureDay, diaryPath, action, status});
         }
         else if (kind === 'reading') {
             const store = records.reading(`${base}/data/reading.json`);

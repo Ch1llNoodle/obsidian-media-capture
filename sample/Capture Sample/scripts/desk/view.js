@@ -1,11 +1,64 @@
 // Dataview view. Only explicit actions write to the example folder.
 await (async () => {
-    const { base, root, records, t, today, folder, ensureDay, diaryPath, action, status } = input;
+    const { base, root, records, t, locale = 'zh', today, folder, ensureDay, diaryPath, action, status } = input;
     const desk = root.createDiv({ cls: 'cs-desk' });
     const nav = desk.createDiv({ cls: 'cs-nav' });
     const tabsEl = nav.createDiv({ cls: 'cs-tabs' });
     const dates = nav.createDiv({ cls: 'cs-dates' });
+    const langBar = desk.createDiv({ cls: 'cs-lang' });
     const body = desk.createDiv({ cls: 'cs-body' });
+    const localeSpec = {
+        zh: {
+            templates: base + '/zh-CN/templates',
+            folders: [base + '/zh-CN/templates', base + '/zh-CN'],
+            files: [
+                'zh-CN/工作台.md', 'zh-CN/开始使用.md', 'zh-CN/阅读记录.md', 'zh-CN/剧集记录.md',
+                'zh-CN/课程记录.md', 'zh-CN/地点记录.md', 'zh-CN/运动记录.md', 'zh-CN/学习同步.md',
+                'zh-CN/豆瓣收藏.md', 'zh-CN/任务记录.md', 'zh-CN/日记来源.md',
+                'zh-CN/templates/Daily.md', 'zh-CN/templates/Task Daily.md',
+            ],
+        },
+        en: {
+            templates: base + '/templates',
+            folders: [base + '/templates'],
+            files: [
+                'Workbench.md', 'Start.md', 'Reading.md', 'Series.md',
+                'Courses.md', 'Places.md', 'Exercise.md', 'Study.md',
+                'Douban.md', 'Tasks.md', 'Daily-sources.md',
+                'templates/Daily.md', 'templates/Task Daily.md',
+            ],
+        },
+        fr: {
+            templates: base + '/fr/templates',
+            folders: [base + '/fr/templates', base + '/fr'],
+            files: [
+                'fr/Bureau.md', 'fr/Demarrer.md', 'fr/Lecture.md', 'fr/Series.md',
+                'fr/Cours.md', 'fr/Lieux.md', 'fr/Sport.md', 'fr/Etudes.md',
+                'fr/Douban.md', 'fr/Tasks.md', 'fr/Daily-sources.md',
+                'fr/templates/Daily.md', 'fr/templates/Task Daily.md',
+            ],
+        },
+        ja: {
+            templates: base + '/ja/templates',
+            folders: [base + '/ja/templates', base + '/ja'],
+            files: [
+                'ja/ワークスペース.md', 'ja/はじめに.md', 'ja/読書記録.md', 'ja/シリーズ記録.md',
+                'ja/コース記録.md', 'ja/場所記録.md', 'ja/運動記録.md', 'ja/学習同期.md',
+                'ja/Douban.md', 'ja/タスク記録.md', 'ja/デイリーソース.md',
+                'ja/templates/Daily.md', 'ja/templates/Task Daily.md',
+            ],
+        },
+        de: {
+            templates: base + '/de/templates',
+            folders: [base + '/de/templates', base + '/de'],
+            files: [
+                'de/Arbeitsbereich.md', 'de/Starten.md', 'de/Lesen.md', 'de/Serien.md',
+                'de/Kurse.md', 'de/Orte.md', 'de/Training.md', 'de/Lernen.md',
+                'de/Douban.md', 'de/Aufgaben.md', 'de/Daily-Quellen.md',
+                'de/templates/Daily.md', 'de/templates/Task Daily.md',
+            ],
+        },
+    };
     const icons = {
         now: 'M3 6l2 2 4-4M3 16l2 2 4-4M12 6h9M12 16h9',
         data: 'M5 3h14v18H5zM9 3v18M12 8h4M12 12h4',
@@ -452,6 +505,102 @@ await (async () => {
         action(filters,t('筛选'),render);
         await render();
     }
+    const otherLocaleFiles = () => {
+        const list = [];
+        for (const [lang, spec] of Object.entries(localeSpec)) {
+            if (lang === locale) continue;
+            for (const rel of spec.files) {
+                const file = at(base + '/' + rel);
+                if (file && !Array.isArray(file.children)) list.push(file);
+            }
+        }
+        return list;
+    };
+    const trash = async item => {
+        if (typeof app.fileManager?.trashFile === 'function') await app.fileManager.trashFile(item);
+        else if (typeof app.vault.trash === 'function') await app.vault.trash(item, false);
+        else if (typeof app.vault.delete === 'function') await app.vault.delete(item);
+    };
+    const syncTemplateConfig = async targetTemplates => {
+        const cfgDir = app.vault.configDir;
+        const knownTemplates = new Set(Object.values(localeSpec).map(s => s.templates));
+        const isKnown = dir => typeof dir === 'string' && knownTemplates.has(dir.replace(/\/+$/, ''));
+        const adapter = app.vault.adapter;
+        const patchJson = async (rel, mutate) => {
+            if (!cfgDir || !adapter?.exists || !adapter?.read || !adapter?.write) return;
+            const full = cfgDir + '/' + rel;
+            try {
+                if (!(await adapter.exists(full))) return;
+                const data = JSON.parse(await adapter.read(full));
+                if (!data || typeof data !== 'object' || !mutate(data)) return;
+                await adapter.write(full, JSON.stringify(data, null, 2) + '\n');
+            } catch { /* ignore absent or unreadable config */ }
+        };
+        await patchJson('daily-notes.json', data => {
+            if (typeof data.template !== 'string') return false;
+            const slash = data.template.lastIndexOf('/');
+            if (slash < 0 || !isKnown(data.template.slice(0, slash))) return false;
+            const next = targetTemplates + data.template.slice(slash);
+            if (data.template === next) return false;
+            data.template = next;
+            return true;
+        });
+        const dailyOpts = app.internalPlugins?.getPluginById?.('daily-notes')?.instance?.options;
+        if (dailyOpts && typeof dailyOpts.template === 'string') {
+            const slash = dailyOpts.template.lastIndexOf('/');
+            if (slash >= 0 && isKnown(dailyOpts.template.slice(0, slash))) {
+                dailyOpts.template = targetTemplates + dailyOpts.template.slice(slash);
+            }
+        }
+        await patchJson('plugins/templater-obsidian/data.json', data => {
+            if (!isKnown(data.templates_folder) || data.templates_folder === targetTemplates) return false;
+            data.templates_folder = targetTemplates;
+            return true;
+        });
+        const templater = app.plugins?.plugins?.['templater-obsidian'];
+        if (templater?.settings && isKnown(templater.settings.templates_folder)) {
+            templater.settings.templates_folder = targetTemplates;
+        }
+    };
+    let confirmingCleanup = false;
+    function renderLangCleanup() {
+        langBar.empty();
+        const targets = otherLocaleFiles();
+        if (!targets.length || !localeSpec[locale]) return;
+        if (!confirmingCleanup) {
+            action(langBar, t('仅保留当前语言'), () => {
+                confirmingCleanup = true;
+                renderLangCleanup();
+            });
+            return;
+        }
+        text(langBar, t('将其他语言示例（{0} 个文件）移至回收站？', targets.length));
+        action(langBar, t('确认移至回收站'), async () => {
+            const existing = otherLocaleFiles();
+            let removed = 0;
+            for (const file of existing) {
+                await trash(file);
+                removed++;
+            }
+            for (const [lang, spec] of Object.entries(localeSpec)) {
+                if (lang === locale) continue;
+                for (const dirPath of spec.folders) {
+                    const dir = at(dirPath);
+                    if (dir && Array.isArray(dir.children) && dir.children.length === 0) {
+                        await trash(dir);
+                    }
+                }
+            }
+            await syncTemplateConfig(localeSpec[locale].templates);
+            confirmingCleanup = false;
+            renderLangCleanup();
+            status.textContent = t('已将其他语言示例（{0} 个文件）移至回收站。', removed);
+        });
+        action(langBar, t('取消'), () => {
+            confirmingCleanup = false;
+            renderLangCleanup();
+        });
+    }
     const screens = {diary,review,works,knowledge};
     let section='diary';
     const tabs=new Map();
@@ -472,5 +621,6 @@ await (async () => {
         action(dates,t(label),async()=>{selected.value=getDate();await refresh();});
     }
     selected.addEventListener('change',refresh);
+    renderLangCleanup();
     await refresh();
 })();

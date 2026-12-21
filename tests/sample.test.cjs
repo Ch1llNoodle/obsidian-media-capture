@@ -761,3 +761,89 @@ test('sample workbench uses the same generic fields and activities in every loca
     assert(all(root).some(n=>n.text?.includes('合计 25')));
     assert.equal(f.requests(),0);
 });
+
+test('sample workbench trashes other language examples on confirmation and silently updates sample template config', async()=>{
+    const f=deskFixture();
+    const manifestFiles=fs.readFileSync(path.join(sample,'../../scripts/sample-files.txt'),'utf8').trim().split(/\r?\n/);
+    for (const rel of manifestFiles) {
+        const full='Capture Sample/'+rel;
+        if (!f.files.has(full)) f.files.set(full,'sample:'+rel);
+    }
+    f.files.set('Capture Sample/fr/Personal.md','user note');
+    const folders=new Set(['Capture Sample/zh-CN','Capture Sample/zh-CN/templates','Capture Sample/templates',
+        'Capture Sample/fr','Capture Sample/fr/templates','Capture Sample/ja','Capture Sample/ja/templates',
+        'Capture Sample/de','Capture Sample/de/templates']);
+    const trashed=[];
+    const configFiles=new Map([
+        ['.obsidian/daily-notes.json', JSON.stringify({ folder:'Capture Sample/daily', format:'YYYY-MM-DD', template:'Capture Sample/zh-CN/templates/Task Daily', autorun:false }, null, 2)+'\n'],
+        ['.obsidian/plugins/templater-obsidian/data.json', JSON.stringify({ templates_folder:'Capture Sample/zh-CN/templates', trigger_on_file_creation:false }, null, 2)+'\n'],
+    ]);
+    const dailyOpts={ template:'Capture Sample/zh-CN/templates/Task Daily' };
+    const templaterPlugin={ settings:{ templates_folder:'Capture Sample/zh-CN/templates' } };
+    f.app.vault.configDir='.obsidian';
+    f.app.internalPlugins={ getPluginById: id => id==='daily-notes' ? { instance:{ options: dailyOpts } } : null };
+    f.app.plugins.plugins['templater-obsidian']=templaterPlugin;
+    const origRead=f.app.vault.adapter.read;
+    f.app.vault.adapter={
+        exists: async p => configFiles.has(p),
+        read: async p => configFiles.has(p) ? configFiles.get(p) : origRead(p),
+        write: async (p, text) => { configFiles.set(p, text); },
+    };
+    const origGet=f.app.vault.getAbstractFileByPath;
+    f.app.vault.getAbstractFileByPath=p=>{
+        if (folders.has(p)) {
+            const prefix=p+'/';
+            const children=[...[...f.files.keys()].filter(k=>k.startsWith(prefix)), ...[...folders].filter(k=>k.startsWith(prefix))];
+            return { path:p, children };
+        }
+        return origGet(p);
+    };
+    f.app.fileManager.trashFile=async item=>{
+        trashed.push(item.path);
+        if (Array.isArray(item.children)) folders.delete(item.path);
+        else f.files.delete(item.path);
+    };
+    const root=await f.view('desk','en');
+    assert(f.button(root,'Keep only this language'));
+    await f.button(root,'Keep only this language').click();
+    assert(all(root).some(n=>n.text==='Move other language examples (52 files) to trash?'));
+    await f.button(root,'Cancel').click();
+    assert.equal(trashed.length,0);
+    await f.button(root,'Keep only this language').click();
+    await f.button(root,'Move to trash').click();
+    assert.equal(trashed.filter(p=>p.endsWith('.md')).length,52);
+    assert(!f.files.has('Capture Sample/zh-CN/工作台.md'));
+    assert(!f.files.has('Capture Sample/ja/ワークスペース.md'));
+    assert(!f.files.has('Capture Sample/de/Arbeitsbereich.md'));
+    assert(!folders.has('Capture Sample/zh-CN'));
+    assert(!folders.has('Capture Sample/ja'));
+    assert(!folders.has('Capture Sample/de'));
+    assert(f.files.has('Capture Sample/fr/Personal.md'));
+    assert(folders.has('Capture Sample/fr'));
+    assert(f.files.has('Capture Sample/Workbench.md'));
+    assert(f.files.has('Capture Sample/templates/Task Daily.md'));
+    assert(f.files.has('Capture Sample/Places.base'));
+    assert(f.files.has('Capture Sample/reading/Orbit.md'));
+    assert.equal(JSON.parse(configFiles.get('.obsidian/daily-notes.json')).template,'Capture Sample/templates/Task Daily');
+    assert.equal(JSON.parse(configFiles.get('.obsidian/plugins/templater-obsidian/data.json')).templates_folder,'Capture Sample/templates');
+    assert.equal(dailyOpts.template,'Capture Sample/templates/Task Daily');
+    assert.equal(templaterPlugin.settings.templates_folder,'Capture Sample/templates');
+    assert(!f.button(root,'Keep only this language'));
+    assert.equal(all(root).find(n=>n.attr?.role==='status').textContent,'Moved other language examples (52 files) to trash.');
+
+    // Personal vault template configs outside Capture Sample remain untouched.
+    const f2=deskFixture();
+    f2.files.set('Capture Sample/Workbench.md','en');
+    const personalDaily=JSON.stringify({ template:'Template/Daily' }, null, 2)+'\n';
+    const personalTemplater=JSON.stringify({ templates_folder:'Template' }, null, 2)+'\n';
+    const cfg2=new Map([['.obsidian/daily-notes.json', personalDaily], ['.obsidian/plugins/templater-obsidian/data.json', personalTemplater]]);
+    f2.app.vault.configDir='.obsidian';
+    const origRead2=f2.app.vault.adapter.read;
+    f2.app.vault.adapter={ exists: async p=>cfg2.has(p), read: async p=>cfg2.has(p)?cfg2.get(p):origRead2(p), write: async (p,text)=>{cfg2.set(p,text);} };
+    f2.app.fileManager.trashFile=async item=>{ f2.files.delete(item.path); };
+    const root2=await f2.view('desk','zh');
+    await f2.button(root2,'仅保留当前语言').click();
+    await f2.button(root2,'确认移至回收站').click();
+    assert.equal(cfg2.get('.obsidian/daily-notes.json'), personalDaily);
+    assert.equal(cfg2.get('.obsidian/plugins/templater-obsidian/data.json'), personalTemplater);
+});
