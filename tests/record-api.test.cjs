@@ -184,12 +184,14 @@ test('stripBookEditionSuffix toggle cleans WeRead notebook titles and cleanBookT
     }, { wereadApiKey: 'wrk-synthetic-token' });
 
     assert.equal(config.stripBookEditionSuffix, false);
+    assert.equal(config.includeBookCredits, false);
     assert.equal(records.cleanBookTitle('大唐气象（全三册）'), '大唐气象（全三册）');
     const rawBooks = await records.services.fetchWereadNotebooks();
     assert.equal(rawBooks[0].title, '大唐气象（全三册）');
-    assert.equal(rawBooks[0].author, '渤海小吏');
+    assert.equal(rawBooks[0].author, '');
 
     config.stripBookEditionSuffix = true;
+    config.includeBookCredits = true;
     assert.equal(records.cleanBookTitle('大唐气象（精装版）（全三册）'), '大唐气象');
     assert.equal(records.cleanBookTitle('（全三册）'), '（全三册）');
     const cleanedBooks = await records.services.fetchWereadNotebooks();

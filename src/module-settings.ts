@@ -79,6 +79,7 @@ export function moduleSettings(service: CaptureService, refresh: () => void) {
         }
         if (id === 'reading' || (id === 'douban' && !config.modules.reading)) optional.push({ type: 'group', heading: t(module.name), items: [
             toggle('stripBookEditionSuffix', '自动移除书名版本后缀', '同步微信读书与豆瓣图书时，自动去掉末尾如（全三册）、（精装版）等版本括号后缀。'),
+            toggle('includeBookCredits', '获取图书作者与译者', '同步微信读书与豆瓣图书时，返回作者及译者信息（供读书笔记属性自动补全）。'),
         ] });
         if (id === 'tasks') optional.push({ type: 'group', heading: t(module.name), items: [
             text('taskLogHeading', '任务记录标题', '写入完成记录的 Markdown 标题，例如 ## 📝 Notes。'),

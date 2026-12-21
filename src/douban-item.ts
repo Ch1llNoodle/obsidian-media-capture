@@ -77,7 +77,7 @@ export function doubanCover(raw: string): string {
     return url && /(^|\.)doubanio\.com$/.test(new URL(url).hostname) ? url : '';
 }
 
-function extractDoubanBookAuthor(html: string): string {
+function extractJsonLdNames(html: string, field: 'author' | 'translator'): string {
     for (const match of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
         try {
             const parsed: unknown = JSON.parse(match[1] ?? '');
@@ -86,8 +86,8 @@ function extractDoubanBookAuthor(html: string): string {
                 if (!entry || typeof entry !== 'object') continue;
                 const record = entry as Record<string, unknown>;
                 if (record['@type'] !== 'Book') continue;
-                const rawAuthor = record.author;
-                const list = Array.isArray(rawAuthor) ? rawAuthor : rawAuthor ? [rawAuthor] : [];
+                const raw = record[field];
+                const list = Array.isArray(raw) ? raw : raw ? [raw] : [];
                 const names = list
                     .map(item => typeof item === 'string' ? plain(item) : item && typeof item === 'object' && typeof (item as Record<string, unknown>).name === 'string' ? plain((item as Record<string, unknown>).name as string) : '')
                     .filter(Boolean);
@@ -95,16 +95,29 @@ function extractDoubanBookAuthor(html: string): string {
             }
         } catch { /* Ignore malformed JSON-LD blocks and fall back to #info. */ }
     }
+    return '';
+}
+
+function extractDoubanInfoField(html: string, label: string): string {
     const info = /<div[^>]+id=["']info["'][^>]*>([\s\S]*?)<\/div>/i.exec(html)?.[1] ?? '';
-    const slice = /作者\s*[:：]?\s*<\/span>([\s\S]*?)<br\b/i.exec(info)?.[1]
-        ?? /作者\s*[:：]\s*([\s\S]*?)<br\b/i.exec(info)?.[1]
+    if (!info) return '';
+    const slice = new RegExp(`${label}\\s*[:：]?\\s*<\\/span>\\s*[:：]?([\\s\\S]*?)<br\\b`, 'i').exec(info)?.[1]
+        ?? new RegExp(`${label}\\s*[:：]([\\s\\S]*?)<br\\b`, 'i').exec(info)?.[1]
         ?? '';
     if (!slice) return '';
     const linkNames = [...slice.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)]
         .map(match => plain(match[1]).replace(/\s+/g, ' ').trim())
         .filter(Boolean);
     if (linkNames.length) return linkNames.join(' / ');
-    return plain(slice).replace(/\s+/g, ' ').trim();
+    return plain(slice).replace(/^[:：\s]+/, '').replace(/\s+/g, ' ').trim();
+}
+
+function extractDoubanBookAuthor(html: string): string {
+    return extractJsonLdNames(html, 'author') || extractDoubanInfoField(html, '作者');
+}
+
+function extractDoubanBookTranslator(html: string): string {
+    return extractJsonLdNames(html, 'translator') || extractDoubanInfoField(html, '译者');
 }
 
 export async function fetchDoubanItem(input: string, cookie: string) {
@@ -126,7 +139,16 @@ export async function fetchDoubanItem(input: string, cookie: string) {
         /<span\b[^>]*class=["'][^"']*pub-date[^"']*["'][^>]*>\s*(\d{4}-\d{2}-\d{2})/i.exec(html)?.[1]) : '';
     const poster = /<img\b(?=[^>]*(?:rel=["']v:image["']|id=["']avatar["']))[^>]*\bsrc=["']([^"']+)/i.exec(html)?.[1];
     const author = kind === 'book' ? extractDoubanBookAuthor(html) : '';
-    return { ...item, kind, title, cover: doubanCover(meta.get('og:image') || decode(poster)), date, ...(author ? { author } : {}) };
+    const translator = kind === 'book' ? extractDoubanBookTranslator(html) : '';
+    return {
+        ...item,
+        kind,
+        title,
+        cover: doubanCover(meta.get('og:image') || decode(poster)),
+        date,
+        ...(author ? { author } : {}),
+        ...(translator ? { translator } : {}),
+    };
 }
 
 export async function searchDouban(query: string) {

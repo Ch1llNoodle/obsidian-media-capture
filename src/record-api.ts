@@ -41,8 +41,14 @@ export class CaptureRecords {
             const folder = options.imageFolder;
             if (folder !== undefined) vaultPath(folder, '', this.app.vault.configDir);
             const item = await fetchDoubanItem(url, this.credential('doubanCookie'));
-            if (item.kind === 'book' && this.config().stripBookEditionSuffix) {
-                item.title = stripBookEditionSuffix(item.title);
+            if (item.kind === 'book') {
+                if (this.config().stripBookEditionSuffix) {
+                    item.title = stripBookEditionSuffix(item.title);
+                }
+                if (!this.config().includeBookCredits) {
+                    delete item.author;
+                    delete item.translator;
+                }
             }
             if (folder && item.cover) {
                 item.cover = await cacheCover(this.app, item.cover, folder, item.title, [], [], this.guard('douban'));
@@ -58,8 +64,14 @@ export class CaptureRecords {
         validateWereadKey: (key?: string) => this.use('reading', () => this.clients.weread.validateWereadKey(key ?? this.credential('wereadApiKey', true))),
         fetchWereadNotebooks: () => this.use('reading', async () => {
             const books = await this.clients.weread.fetchWereadNotebooks(this.credential('wereadApiKey', true));
-            if (!this.config().stripBookEditionSuffix) return books;
-            return books.map(book => ({ ...book, title: stripBookEditionSuffix(book.title) }));
+            const strip = this.config().stripBookEditionSuffix;
+            const keepCredits = this.config().includeBookCredits;
+            if (!strip && keepCredits) return books;
+            return books.map(book => ({
+                ...book,
+                title: strip ? stripBookEditionSuffix(book.title) : book.title,
+                author: keepCredits ? book.author : '',
+            }));
         }),
         fetchWereadHighlights: (bookId: string) => this.use('reading', () => this.clients.weread.fetchWereadHighlights(this.credential('wereadApiKey', true), bookId)),
         searchPlaces: (keyword: string, city = '') => this.use('places', () => this.clients.places.searchPlaces(this.credential('amapKey'), keyword, city)),
@@ -81,6 +93,10 @@ export class CaptureRecords {
         this.active();
         const text = String(title ?? '').trim();
         return this.config().stripBookEditionSuffix ? stripBookEditionSuffix(text) : text;
+    }
+    bookCreditsEnabled(): boolean {
+        this.active();
+        return Boolean(this.config().includeBookCredits);
     }
     moduleEnabled(id: ModuleId): boolean {
         this.active();
@@ -136,6 +152,7 @@ export class CaptureRecords {
                 ...options,
                 cookie: options.cookie ?? this.credential('doubanCookie'),
                 stripBookEditionSuffix: options.stripBookEditionSuffix ?? this.config().stripBookEditionSuffix,
+                includeBookCredits: options.includeBookCredits ?? this.config().includeBookCredits,
             }, active);
             active();
             const file = this.app.vault.getFileByPath(options.path);

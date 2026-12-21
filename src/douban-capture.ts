@@ -8,7 +8,7 @@ import { ensureFolder } from './storage';
 export interface DoubanEntry { id: string; url: string; title: string; date: string; image: string; author?: string; state?: string; label?: string; cover?: string }
 export interface OldRow { image?: string; title?: string; line: string }
 export type DoubanSyncKind = 'book' | 'movie' | 'teleplay' | 'music' | 'theater' | 'game';
-export interface DoubanSyncOptions { kind: DoubanSyncKind; path: string; catalogs: {path: string; type?: string}[]; imageFolder: string; cookie?: string; stripBookEditionSuffix?: boolean; onProgress?: (message: string) => void }
+export interface DoubanSyncOptions { kind: DoubanSyncKind; path: string; catalogs: {path: string; type?: string}[]; imageFolder: string; cookie?: string; stripBookEditionSuffix?: boolean; includeBookCredits?: boolean; onProgress?: (message: string) => void }
 
 const ITEM_SHOW_SPLIT = /<div\b[^>]*\bclass=["'](?:[^"']*\s)?item-show(?:\s[^"']*)?["'][^>]*>/i;
 const GRID_ITEM_SPLIT = /<(?:div|li)\b[^>]*\bclass=["'](?:[^"']*\s)?(?:item|subject-item)(?:\s[^"']*)?["'][^>]*>/i;
@@ -245,8 +245,10 @@ export async function collectDouban(app: App, options: DoubanSyncOptions, active
         await ensureFolder(app.vault, options.imageFolder);
         let remoteCovers = 0;
         const stripEdition = kind === 'book' && options.stripBookEditionSuffix === true;
+        const keepCredits = kind === 'book' && options.includeBookCredits === true;
         for (const [index, row] of entries.entries()) {
             options.onProgress?.(`整理封面 ${index + 1}/${entries.length}…`);
+            if (!keepCredits) delete row.author;
             if (stripEdition) row.title = stripBookEditionSuffix(row.title);
             const old = oldRows.get(row.id);
             if (old?.title) row.label = stripEdition ? stripBookEditionSuffix(old.title) : old.title;

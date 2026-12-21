@@ -264,7 +264,7 @@ test('fetchDoubanItem and syncDouban extract book author and optionally strip ed
             return {
                 status: 200,
                 text: '<title>失控（全人类的最终命运和结局） (豆瓣)</title><meta property="og:title" content="失控（全人类的最终命运和结局）"><meta property="og:url" content="https://book.douban.com/subject/36000002/">'
-                    + '<div id="info"><span class="pl">作者:</span> <a href="/author/1/">[美] 凯文·凯利</a><br/><span class="pl">出版社:</span> 新星出版社<br/></div>',
+                    + '<div id="info"><span><span class="pl"> 作者</span>: <a href="/author/1/">[美] 凯文·凯利</a></span><br/><span><span class="pl"> 译者</span>: <a href="/t/1/">东西文库</a> / <a href="/t/2/">张行舟</a></span><br/><span class="pl">出版社:</span> 新星出版社<br/></div>',
             };
         }
         if (url.includes('book.douban.com/people/42/do?')) {
@@ -281,20 +281,26 @@ test('fetchDoubanItem and syncDouban extract book author and optionally strip ed
         throw new Error('Unexpected URL: ' + url);
     }, { doubanCookie: 'dbcl2="42:sample"' });
 
-    // Default: stripBookEditionSuffix is false — keeps original title, still extracts author.
+    // Default: both stripBookEditionSuffix and includeBookCredits are false.
+    assert.equal(records.bookCreditsEnabled(), false);
     const rawBook = await records.services.fetchDoubanItem('https://book.douban.com/subject/36000001/');
     assert.equal(rawBook.title, '大唐气象（全三册）');
-    assert.equal(rawBook.author, '渤海小吏');
+    assert.equal(rawBook.author, undefined);
+    assert.equal(rawBook.translator, undefined);
 
-    // Enabled: strips edition/volume suffixes, preserves genuine subtitle, extracts #info fallback author.
+    // Enabled: strips edition/volume suffixes, preserves genuine subtitle, extracts author & translator.
     config.stripBookEditionSuffix = true;
+    config.includeBookCredits = true;
+    assert.equal(records.bookCreditsEnabled(), true);
     const cleanedBook = await records.services.fetchDoubanItem('https://book.douban.com/subject/36000001/');
     assert.equal(cleanedBook.title, '大唐气象');
     assert.equal(cleanedBook.author, '渤海小吏');
+    assert.equal(cleanedBook.translator, undefined);
 
     const subtitleBook = await records.services.fetchDoubanItem('https://book.douban.com/subject/36000002/');
     assert.equal(subtitleBook.title, '失控（全人类的最终命运和结局）');
     assert.equal(subtitleBook.author, '[美] 凯文·凯利');
+    assert.equal(subtitleBook.translator, '东西文库 / 张行舟');
 
     let capturedResult;
     await records.syncDouban(

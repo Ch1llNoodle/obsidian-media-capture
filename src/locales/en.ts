@@ -541,5 +541,7 @@ export const en = {
     "校验 Key": "Verify key",
     "微信读书 API Key 有效。": "Your WeRead API key is valid.",
     "自动移除书名版本后缀": "Strip book edition suffixes",
-    "同步微信读书与豆瓣图书时，自动去掉末尾如（全三册）、（精装版）等版本括号后缀。": "Automatically remove trailing edition or volume suffixes such as (3-Volume Set) or (Hardcover) when syncing WeRead and Douban books."
+    "同步微信读书与豆瓣图书时，自动去掉末尾如（全三册）、（精装版）等版本括号后缀。": "Automatically remove trailing edition or volume suffixes such as (3-Volume Set) or (Hardcover) when syncing WeRead and Douban books.",
+    "获取图书作者与译者": "Include book author and translator",
+    "同步微信读书与豆瓣图书时，返回作者及译者信息（供读书笔记属性自动补全）。": "Return author and translator metadata when syncing WeRead and Douban books for book note properties."
 } as const;

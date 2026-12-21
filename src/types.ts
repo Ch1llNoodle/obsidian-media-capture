@@ -55,6 +55,7 @@ export interface CapturePreferences {
     dailySources: DailySourceSettings;
     taskLogHeading: string;
     stripBookEditionSuffix: boolean;
+    includeBookCredits: boolean;
     writeRules: WriteRule[];
     videoCatalogPath: string;
     playbackIntegration: boolean;
