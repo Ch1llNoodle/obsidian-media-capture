@@ -1,6 +1,7 @@
 import { stripBookEditionSuffix } from './book-title';
 import { markdownText } from './markdown';
-import { requestUrl, type App, type TFile, type RequestUrlParam } from 'obsidian';
+import { request as send } from './request';
+import { type App, type TFile, type RequestUrlParam } from 'obsidian';
 import { checkPage, doubanCover, doubanRequest, loginError, screenType, validateDoubanLogin } from './douban-item';
 import { cacheCover } from './covers';
 import { decode } from './metadata-helpers';
@@ -117,7 +118,7 @@ export async function collectDouban(app: App, options: DoubanSyncOptions, active
     const sourceDomain = isScreen ? 'movie' : kind;
     const states = isTheater ? ['collect', 'wish'] : ['collect', 'do', 'wish'];
     const notePath = options.path;
-    const userId = await validateDoubanLogin(cookie);
+    const userId = await validateDoubanLogin(cookie, active);
     active();
     const pageUrl = (state: string, start: number, mode: 'grid' | 'list') => isTheater
         ? `https://www.douban.com/location/people/${userId}/drama/${state}?start=${start}&sort=time&rating=all&filter=all&mode=${mode}`
@@ -126,7 +127,7 @@ export async function collectDouban(app: App, options: DoubanSyncOptions, active
             : `https://${sourceDomain}.douban.com/people/${userId}/${state}?start=${start}&sort=time&rating=all&filter=all&mode=${mode}`;
     const requireFile = (path: string): TFile => { const file = app.vault.getFileByPath(path); if (!file) throw new Error(`找不到记录页：${path}`); return file; };
     const file = requireFile(notePath);
-    const request = async (parameters: RequestUrlParam) => { active(); const response = parameters.headers?.Cookie ? await doubanRequest(parameters.url, cookie) : await requestUrl(parameters); active(); return response; };
+    const request = async (parameters: RequestUrlParam) => { active(); const response = parameters.headers?.Cookie ? await doubanRequest(parameters.url, cookie, active) : await send(parameters, active); active(); return response; };
         const before = await app.vault.read(file);
         const begin = "<!-- douban:start -->", end = "<!-- douban:end -->";
         if (!before.includes(begin) || !before.includes(end)) throw new Error("记录页缺少同步区域标记。");

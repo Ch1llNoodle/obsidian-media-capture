@@ -12,7 +12,7 @@ export * from './src/write-rules';
 export * from './src/note-format'; export * from './src/core'; export * from './src/settings';`, resolveDir: path.resolve(__dirname, '..'), loader: 'ts' },
     bundle: true, platform: 'browser', format: 'cjs', target: 'es2021', external: ['obsidian'], write: false }).outputFiles[0].text;
 let imageResponse = null, imageRequests = 0;
-const sandbox = { module: { exports: {} }, URL, URLSearchParams, Uint8Array, Date, console, require: () => ({getLanguage: () => 'zh',
+const sandbox = { window: {setTimeout, clearTimeout}, module: { exports: {} }, URL, URLSearchParams, Uint8Array, Date, console, require: () => ({getLanguage: () => 'zh',
     parseYaml: yaml.parse, stringifyYaml: yaml.stringify, normalizePath: p => p.replace(/\\/g, '/'),
     requestUrl: async () => { if (imageResponse) { imageRequests++; return imageResponse; } throw new Error('offline'); }, Modal: class {}, Notice: class {},
 }) };
@@ -56,8 +56,6 @@ function fixture(options = {}) {
     const service = new CaptureService(plugin);
     service.loadData = async () => data;
     service.saveData = async value => { data = value; };
-    const saveSettings = service.saveSettings.bind(service);
-    service.saveSettings = options => saveSettings(validateSettings(options));
     return { service, plugin, files, contents, properties, events, updated, add, header, data: () => data, writes: () => writes };
 }
 
@@ -109,7 +107,7 @@ test('renamed and moved notes reopen by identity and retain handwritten content'
     file.path = 'Elsewhere/改名.md'; f.files.set(file.path, file); f.contents.set(file.path, original);
     f.events.get('rename')(file, first.notePath);
     await f.service.dataQueue;
-    await f.service.saveSettings({ ...f.service.config, notesTemplate: 'replacement', notesTemplateFile: 'missing.md' });
+    await f.service.updateSettings(current => validateSettings({ ...current, notesTemplate: 'replacement', notesTemplateFile: 'missing.md' }));
     const second = await f.service.capture({ ...item, title: '不同名称' });
     assert.equal(second.notePath, file.path); assert.equal(second.noteCreated, false);
     assert.equal(f.contents.get(file.path), original);
@@ -282,7 +280,7 @@ test('retroactive template changes are explicit, previewable, selected, and back
     const second = await f.service.capture({ ...item, id: '456', url: 'https://www.douban.com/podcast_episode/456', title: '节目 · 另一集' });
     const original = f.contents.get(first.notePath) + '\n手写内容'; f.contents.set(first.notePath, original);
     const other = f.contents.get(second.notePath);
-    await f.service.saveSettings({ ...f.service.config, notesTemplate: '### Changed {{title}}\n{{published}} / {{listened}} / {{currentDate}}\n{{description}}' });
+    await f.service.updateSettings(current => validateSettings({ ...current, notesTemplate: '### Changed {{title}}\n{{published}} / {{listened}} / {{currentDate}}\n{{description}}' }));
     assert.equal(f.contents.get(first.notePath), original, 'saving settings alone changes no notes');
     const plans = await prepareNoteRefresh(f.service);
     const plan = plans.find(p => p.path === first.notePath);
@@ -302,7 +300,7 @@ test('metadata snapshots retain original dates and description after reload and 
     const originalValues = f.service.notes.values('douban-123');
     const file = f.files.get(first.notePath); f.files.delete(first.notePath);
     f.files.set('Elsewhere/renamed.md', file); f.contents.set('Elsewhere/renamed.md', f.contents.get(first.notePath)); file.path = 'Elsewhere/renamed.md';
-    await f.service.initialize(); await f.service.saveSettings({ ...f.service.config, notesTemplate: '{{description}} {{currentDate}} {{listened}}' });
+    await f.service.initialize(); await f.service.updateSettings(current => validateSettings({ ...current, notesTemplate: '{{description}} {{currentDate}} {{listened}}' }));
     const plan = (await prepareNoteRefresh(f.service)).find(p => p.path === file.path);
     assert.equal(plan.error, ''); assert.equal(plan.values.currentdate, originalValues.currentdate);
     assert(plan.replacement.includes('captured description')); assert(plan.replacement.includes('2026-11-03'));
@@ -315,7 +313,7 @@ test('per-file errors include the path and stage and allow other notes to procee
     const plans = await prepareNoteRefresh(f.service);
     assert(plans.find(p => p.path === 'Bad.md').error.includes('恢复单集信息失败'));
     assert(plans.find(p => p.path === 'Bad.md').error.includes('Missing captured metadata'));
-    await f.service.saveSettings({ ...f.service.config, notesTemplate: 'Updated {{title}}' });
+    await f.service.updateSettings(current => validateSettings({ ...current, notesTemplate: 'Updated {{title}}' }));
     const results = await applyNoteRefresh(f.service, await prepareNoteRefresh(f.service));
     assert.equal(results.find(r => r.path === 'Bad.md').status, 'failed');
     assert.equal(results.find(r => r.path !== 'Bad.md').status, 'updated');
@@ -331,7 +329,7 @@ test('invalid template aborts preview before any write and identifies its source
 test('edits after preview or during backup are preserved and reported', async () => {
     for (const duringBackup of [false, true]) {
         const f = fixture({ preset: 'note' }); await f.service.initialize(); const note = await f.service.capture(item);
-        await f.service.saveSettings({ ...f.service.config, notesTemplate: 'Updated {{title}}' });
+        await f.service.updateSettings(current => validateSettings({ ...current, notesTemplate: 'Updated {{title}}' }));
         const [plan] = await prepareNoteRefresh(f.service);
         const userEdit = plan.original + '\nnew edit';
         if (duringBackup) {
@@ -347,7 +345,7 @@ test('edits after preview or during backup are preserved and reported', async ()
 test('backup failure prevents overwrite, replacement failure retains a recoverable backup', async () => {
     for (const failBackup of [true, false]) {
         const f = fixture({ preset: 'note' }); await f.service.initialize(); const note = await f.service.capture(item);
-        await f.service.saveSettings({ ...f.service.config, notesTemplate: 'Updated {{title}}' });
+        await f.service.updateSettings(current => validateSettings({ ...current, notesTemplate: 'Updated {{title}}' }));
         const [plan] = await prepareNoteRefresh(f.service);
         if (failBackup) f.service.app.vault.create = async () => { throw new Error('quota exceeded'); };
         else f.service.app.vault.process = async () => { throw new Error('read only'); };
@@ -371,7 +369,7 @@ const { presetRules } = sandbox.module.exports;
 async function configure(f, preset, patch = rule => rule) {
     await f.service.initialize();
     const rules = presetRules(f.service.config, preset).map(patch);
-    await f.service.saveSettings({ ...f.service.config, writeRules: rules });
+    await f.service.updateSettings(current => validateSettings({ ...current, writeRules: rules }));
     return rules;
 }
 
@@ -400,7 +398,7 @@ test('the same template variables render in a row, a full note, and an appended 
 test('multiple create rules reuse separate identities and template updates do not treat them as duplicate notes', async () => {
     const f = fixture(); const rules = await configure(f, 'note');
     const primary = rules.find(rule => rule.id === 'notes');
-    await f.service.saveSettings({ ...f.service.config, writeRules: [...rules, { ...primary, id: 'archive', name: 'Archive', folder: 'Archive' }] });
+    await f.service.updateSettings(current => validateSettings({ ...current, writeRules: [...rules, { ...primary, id: 'archive', name: 'Archive', folder: 'Archive' }] }));
     await f.service.capture(item); await f.service.capture(item);
     assert.equal(f.header('Archive/节目/单集.md').media_capture_rule, 'archive');
     assert.equal((await prepareNoteRefresh(f.service)).filter(plan => plan.error).length, 0);
@@ -410,7 +408,7 @@ test('multiple create rules reuse separate identities and template updates do no
 test('conflicting destinations and invalid rule fields fail before writing any output', async () => {
     const f = fixture(); const rules = await configure(f, 'both');
     const note = rules.find(rule => rule.id === 'notes');
-    await f.service.saveSettings({ ...f.service.config, writeRules: [...rules, { ...note, id: 'duplicate', name: 'Duplicate' }] });
+    await f.service.updateSettings(current => validateSettings({ ...current, writeRules: [...rules, { ...note, id: 'duplicate', name: 'Duplicate' }] }));
     await assert.rejects(f.service.capture(item), /多条规则指向同一个文件/);
     assert.equal(f.writes(), 0);
     for (const patch of [{ folder: '../outside' }, { pathTemplate: '{{description}}.md' }, { coverWidth: 0 }, { id: 'invalid:id' }]) {
@@ -432,7 +430,7 @@ test('retroactive append template updates back up once per file and preserve tex
     const f = fixture(); await configure(f, 'show'); await f.service.capture(item);
     await f.service.capture({ ...item, id: '456', url: 'https://www.douban.com/podcast_episode/456', title: '节目 · 另一集' });
     const p = 'Media/节目.md'; f.contents.set(p, f.contents.get(p) + '\n手写摘抄'); const original = f.contents.get(p);
-    await f.service.saveSettings({ ...f.service.config, writeRules: f.service.config.writeRules.map(rule => rule.id === 'show' ? { ...rule, template: '#### Updated {{title}}\n{{link}}' } : rule) });
+    await f.service.updateSettings(current => validateSettings({ ...current, writeRules: f.service.config.writeRules.map(rule => rule.id === 'show' ? { ...rule, template: '#### Updated {{title}}\n{{link}}' } : rule) }));
     const plans = await prepareNoteRefresh(f.service); assert.equal(plans.length, 1); assert.equal(plans[0].error, '');
     const [result] = await applyNoteRefresh(f.service, plans);
     assert.equal(result.status, 'updated'); assert.equal(f.contents.get(result.backupPath), original);
@@ -444,7 +442,7 @@ test('retroactive append template updates back up once per file and preserve tex
 test('retroactive catalog templates preserve work children, quotations, and episode note links', async () => {
     const f = fixture(); await configure(f, 'both'); await f.service.capture(item);
     f.contents.set('Podcasts.md', f.contents.get('Podcasts.md') + '\n  - 手写子项\n\n#### Quotes\n\n摘抄');
-    await f.service.saveSettings({ ...f.service.config, writeRules: f.service.config.writeRules.map(rule => rule.id === 'catalog' ? { ...rule, template: '- {{link}} / {{published}}' } : rule) });
+    await f.service.updateSettings(current => validateSettings({ ...current, writeRules: f.service.config.writeRules.map(rule => rule.id === 'catalog' ? { ...rule, template: '- {{link}} / {{published}}' } : rule) }));
     const plan = (await prepareNoteRefresh(f.service)).find(plan => plan.path === 'Podcasts.md');
     assert.equal(plan.error, ''); await applyNoteRefresh(f.service, [plan]);
     const log = f.contents.get('Podcasts.md');

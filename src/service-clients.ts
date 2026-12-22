@@ -1,25 +1,19 @@
 import type { RequestUrlParam } from 'obsidian';
-import { isUnknownArray } from './validation';
+import { isUnknownArray, record } from './validation';
 import { createPlaylistClient } from './playlist-client';
 import { createWereadClient } from './weread-client';
 export type ServiceRequest = (options: RequestUrlParam) => Promise<{ status: number; json: unknown; text?: string }>;
-export function createServiceClients(requestUrl: ServiceRequest) {
+export function createServiceClients(send: (options: RequestUrlParam, module: 'study' | 'series' | 'places' | 'reading') => ReturnType<ServiceRequest>) {
 const study = (() => {
-    function isRecord(value: unknown): value is Record<string, unknown> {
-      return typeof value === "object" && value !== null && !Array.isArray(value);
-    }
-    function record(value: unknown): Record<string, unknown> {
-      return isRecord(value) ? value : {};
-    }
     async function requestMaimemo(token: string, operation: string, body: Record<string, unknown>) {
       if (!token) throw new Error("请在 Capture 的服务连接中填写墨墨 Token。");
-      const request = () => requestUrl({
+      const request = () => send({
         url: `https://open.maimemo.com/open/api/v1/memo/study/${operation}`,
         method: "POST",
         throw: false,
         headers: { Authorization: `Bearer ${token}`, Accept: "application/json", "Content-Type": "application/json" },
         body: JSON.stringify(body)
-      });
+      }, 'study');
       let response;
       try {
         response = await request();
@@ -69,6 +63,7 @@ const study = (() => {
 })();
 
 const tv = (() => {
+    const requestUrl: ServiceRequest = options => send(options, 'series');
     function object(value: unknown): Record<string, unknown> {
       if (!value || typeof value !== "object" || isUnknownArray(value)) throw new Error("TMDB 返回格式无效。");
       return value as Record<string, unknown>;
@@ -124,6 +119,7 @@ const tv = (() => {
 })();
 
 const places = (() => {
+    const requestUrl: ServiceRequest = options => send(options, 'places');
     const text = (value: unknown) => typeof value === "string" ? value : "";
     function object(value: unknown): Record<string, unknown> {
       if (!value || typeof value !== "object" || isUnknownArray(value)) throw new Error("高德返回格式无效。");
@@ -188,8 +184,8 @@ const places = (() => {
     return { gcjToWgs, searchPlaces, suggestPlaces };
 })();
 
-const playlist = createPlaylistClient(requestUrl);
-const weread = createWereadClient(requestUrl);
+const playlist = createPlaylistClient(options => send(options, 'series'));
+const weread = createWereadClient(options => send(options, 'reading'));
 
 return { study, tv, places, playlist, weread };
 

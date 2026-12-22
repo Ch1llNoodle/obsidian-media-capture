@@ -1,4 +1,4 @@
-import { requestUrl } from 'obsidian';
+import { request } from './request';
 import { isRecord } from './validation';
 import { t } from './i18n';
 import { decode, plain, publicationDate, safeCover } from './metadata-helpers';
@@ -16,15 +16,16 @@ export function cookieAccount(cookie: string): string {
     return (id[1] ?? id[2])!;
 }
 
-export async function doubanRequest(url: string, cookie = '') {
+export async function doubanRequest(url: string, cookie = '', active: () => void = () => {}) {
     const headers: Record<string, string> = {
         Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
     };
     if (cookie) headers.Cookie = cookie;
     try {
-        return await requestUrl({ url, headers, throw: false });
+        return await request({ url, headers, throw: false }, active);
     } catch {
+        active();
         throw new Error(t('无法连接豆瓣，请稍后重试。'));
     }
 }
@@ -36,9 +37,9 @@ export function checkPage(status: number, html: string): void {
     }
 }
 
-export async function validateDoubanLogin(cookie: string): Promise<string> {
+export async function validateDoubanLogin(cookie: string, active: () => void = () => {}): Promise<string> {
     const id = cookieAccount(cookie);
-    const response = await doubanRequest('https://book.douban.com/', cookie);
+    const response = await doubanRequest('https://book.douban.com/', cookie, active);
     checkPage(response.status, response.text);
     if (!/class=["'][^"']*\bnav-user-account\b/i.test(response.text)) throw loginError();
     return id;
@@ -116,9 +117,9 @@ function extractDoubanInfoField(html: string, label: string): string {
     return plain(slice).replace(/^[:：\s]+/, '').replace(/\s+/g, ' ').trim();
 }
 
-export async function fetchDoubanItem(input: string, cookie: string, includeCredits = true) {
+export async function fetchDoubanItem(input: string, cookie: string, includeCredits = true, active: () => void = () => {}) {
     const item = identity(input);
-    const response = await doubanRequest(item.url, cookie);
+    const response = await doubanRequest(item.url, cookie, active);
     const html = response.text;
     checkPage(response.status, html);
     const failed = () => new Error(t('无法识别豆瓣条目，请核对链接。'));
@@ -146,9 +147,9 @@ export async function fetchDoubanItem(input: string, cookie: string, includeCred
     };
 }
 
-export async function searchDouban(query: string) {
+export async function searchDouban(query: string, active: () => void = () => {}) {
     if (!query.trim()) return [];
-    const response = await doubanRequest('https://www.douban.com/search?q=' + encodeURIComponent(query.trim()));
+    const response = await doubanRequest('https://www.douban.com/search?q=' + encodeURIComponent(query.trim()), '', active);
     checkPage(response.status, response.text);
     const results = new Map<string, { title: string; url: string }>();
     for (const match of response.text.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {

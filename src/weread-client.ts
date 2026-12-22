@@ -1,3 +1,4 @@
+import { pageGuard } from './pagination';
 import type { ServiceRequest } from './service-clients';
 import { isRecord, isUnknownArray } from './validation';
 
@@ -122,15 +123,15 @@ export function createWereadClient(requestUrl: ServiceRequest) {
     async function fetchWereadNotebooks(apiKey: string): Promise<WereadNotebook[]> {
         const result: WereadNotebook[] = [];
         const seenBooks = new Set<string>();
-        const seenCursors = new Set<number>();
+        const advance = pageGuard(MAX_NOTEBOOK_PAGES);
         let lastSort: number | undefined;
 
-        for (let pageIndex = 0; pageIndex < MAX_NOTEBOOK_PAGES; pageIndex++) {
+        for (;;) {
             const params: Record<string, unknown> = { count: NOTEBOOK_PAGE_SIZE };
             if (lastSort !== undefined) params.lastSort = lastSort;
             const page = await call(apiKey, '/user/notebooks', params);
             const books = isUnknownArray(page.books) ? page.books : [];
-            if (!books.length) break;
+
 
             for (const item of books) {
                 if (!isRecord(item)) continue;
@@ -154,8 +155,7 @@ export function createWereadClient(requestUrl: ServiceRequest) {
             if (Number(page.hasMore) !== 1) break;
             const lastItem = books[books.length - 1];
             const nextCursor = isRecord(lastItem) ? num(lastItem.sort, NaN) : NaN;
-            if (!Number.isFinite(nextCursor) || seenCursors.has(nextCursor)) break;
-            seenCursors.add(nextCursor);
+            advance(nextCursor, books.length);
             lastSort = nextCursor;
         }
         return result;
@@ -163,21 +163,24 @@ export function createWereadClient(requestUrl: ServiceRequest) {
 
     async function fetchAllReviews(apiKey: string, bookId: string): Promise<Record<string, unknown>[]> {
         const reviews: Record<string, unknown>[] = [];
-        const seenSyncKeys = new Set<number>();
+        const seen = new Set<string>();
+        const advance = pageGuard(MAX_REVIEW_PAGES);
         let syncKey = 0;
 
-        for (let pageIndex = 0; pageIndex < MAX_REVIEW_PAGES; pageIndex++) {
+        for (;;) {
             const page = await call(apiKey, '/review/list/mine', { bookid: bookId, synckey: syncKey });
             const batch = isUnknownArray(page.reviews) ? page.reviews : [];
             for (const entry of batch) {
                 if (!isRecord(entry)) continue;
                 const inner = isRecord(entry.review) ? entry.review : entry;
-                reviews.push({ ...inner, reviewId: text(inner.reviewId) || text(entry.reviewId) });
+                const reviewId = text(inner.reviewId) || text(entry.reviewId);
+                if (reviewId && seen.has(reviewId)) continue;
+                if (reviewId) seen.add(reviewId);
+                reviews.push({ ...inner, reviewId });
             }
-            if (Number(page.hasMore) !== 1 || !batch.length) break;
+            if (Number(page.hasMore) !== 1) break;
             const nextKey = num(page.synckey, NaN);
-            if (!Number.isFinite(nextKey) || nextKey === syncKey || seenSyncKeys.has(nextKey)) break;
-            seenSyncKeys.add(nextKey);
+            advance(nextKey, batch.length);
             syncKey = nextKey;
         }
         return reviews;

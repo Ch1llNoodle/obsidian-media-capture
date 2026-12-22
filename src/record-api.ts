@@ -1,9 +1,10 @@
+import { request } from './request';
 import { stripBookEditionSuffix } from './book-title';
 import { markdownText } from './markdown';
 import { safeName, vaultPath } from './vault-path';
 import { requireModule, dailySourceDefinitions, type ModuleId } from './modules';
 import type { CaptureSettingsData } from './types';
-import { getFrontMatterInfo, parseYaml, requestUrl, type App } from 'obsidian';
+import { getFrontMatterInfo, parseYaml, type App } from 'obsidian';
 import { createServiceClients, type Place } from './service-clients';
 import { createReadingStore } from './reading-records';
 import { createSeriesStore } from './series-records';
@@ -34,20 +35,20 @@ function stringMap(value: unknown): Record<string, string[]> {
 export class CaptureRecords {
     readonly markdownText = markdownText;
     readonly safeName = safeName;
-    private readonly clients = createServiceClients(requestUrl);
+    private readonly clients = createServiceClients((options, id) => request(options, this.guard(id)));
     readonly services = {
-        validateDoubanLogin: (cookie?: string) => this.use('douban', () => validateDoubanLogin(cookie ?? this.credential('doubanCookie'))),
+        validateDoubanLogin: (cookie?: string) => this.use('douban', () => validateDoubanLogin(cookie ?? this.credential('doubanCookie'), this.guard('douban'))),
         fetchDoubanItem: (url: string, options: { imageFolder?: string } = {}) => this.use('douban', async () => {
             const folder = options.imageFolder;
             if (folder !== undefined) vaultPath(folder, '', this.app.vault.configDir);
-            const item = await fetchDoubanItem(url, this.credential('doubanCookie'), this.bookCreditsEnabled());
+            const item = await fetchDoubanItem(url, this.credential('doubanCookie'), this.bookCreditsEnabled(), this.guard('douban'));
             if (item.kind === 'book') item.title = this.cleanBookTitle(item.title);
             if (folder && item.cover) {
                 item.cover = await cacheCover(this.app, item.cover, folder, item.title, [], [], this.guard('douban'));
             }
             return item;
         }),
-        searchDouban: (query: string) => this.use('douban', () => searchDouban(query)),
+        searchDouban: (query: string) => this.use('douban', () => searchDouban(query, this.guard('douban'))),
         fetchStudyProgress: () => this.use('study', () => this.clients.study.fetchStudyProgress(this.credential('maimemoToken', true))),
         searchTv: (query: string) => this.use('series', () => this.clients.tv.searchTv(this.credential('tmdbToken', true), query)),
         tvSeasons: (id: number) => this.use('series', () => this.clients.tv.tvSeasons(this.credential('tmdbToken', true), id)),
@@ -104,7 +105,8 @@ export class CaptureRecords {
     private guard(id: ModuleId): () => void { return () => { this.active(); requireModule(this.config(), id); }; }
     private async use<T>(id: ModuleId, operation: () => Promise<T>): Promise<T> {
         const guard = this.guard(id); guard();
-        const result = await operation(); guard(); return result;
+        try { return await operation(); }
+        finally { guard(); }
     }
     private credential(name: string, bearer = false): string {
         this.active();

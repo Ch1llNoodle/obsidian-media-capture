@@ -27,7 +27,8 @@ export async function readArtwork(bytes: ArrayBuffer): Promise<Artwork | null> {
             image.onerror = () => reject(new Error(t("Image decode failed")));
             image.src = url;
         });
-        if (!image.naturalWidth || !image.naturalHeight) return null;
+        if (!image.naturalWidth || !image.naturalHeight || image.naturalWidth > 8192 || image.naturalHeight > 8192
+            || image.naturalWidth * image.naturalHeight > 24000000) return null;
         const canvas = createEl('canvas');
         canvas.width = canvas.height = 32;
         const context = canvas.getContext('2d');

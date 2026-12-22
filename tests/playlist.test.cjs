@@ -132,3 +132,18 @@ test('YouTube API key failure reports a clear error', async () => {
         /YouTube API Key 无效或配额不足/
     );
 });
+
+test('playlist pagination rejects repeated tokens and incomplete results, deduplicates item ids',async()=>{
+    const link='https://www.youtube.com/playlist?list=PLrw6a1wE39_tb2fErI4-WkMbsvGQk9_UB';
+    for(const scenario of ['loop','limit','ok']){
+        let calls=0;
+        const api=load(async()=>{
+            calls++;
+            const item={id:'a',snippet:{title:'Entry'}};
+            return {status:200,json:{items:[item],nextPageToken:scenario==='loop'?'same':scenario==='ok'&&calls===3?'':String(calls)}};
+        });
+        if(scenario==='ok')assert.equal((await api.fetchPlaylist(link,'test')).episodes.length,1);
+        else await assert.rejects(api.fetchPlaylist(link,'test'),/分页/);
+        assert.equal(calls,scenario==='limit'?21:3);
+    }
+});

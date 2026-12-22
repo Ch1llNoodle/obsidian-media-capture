@@ -1,10 +1,14 @@
 import { t } from './i18n';
-import { requestUrl, type App, type RequestUrlParam } from 'obsidian';
+import type { App, RequestUrlParam } from 'obsidian';
+import { request } from './request';
 import { safeCover } from './metadata-helpers';
 import { safeName, vaultPath } from './vault-path';
 import { ensureFolder, isVaultFile } from './storage';
 import { errorMessage } from './validation';
 import { readArtwork, sameArtwork } from './artwork';
+
+const maxBytes = 10 * 1024 * 1024;
+let pending = 0;
 
 export async function cacheCover(app: App, input: string, folder: string, stem: string, candidates: readonly string[] = [], showCandidates: readonly string[] = [], active: () => void = () => {}): Promise<string> {
     active();
@@ -15,9 +19,13 @@ export async function cacheCover(app: App, input: string, folder: string, stem: 
     const options: RequestUrlParam = { url, throw: false };
     if (new URL(url).hostname.endsWith('.doubanio.com')) options.headers = { Referer: 'https://www.douban.com/' };
     let response;
-    try { response = await requestUrl(options); }
+    if (pending >= 4) throw new Error(t('Image decode timed out'));
+    pending++;
+    try { response = await request(options, active); }
     catch (error) { throw new Error(t("下载封面失败：{0}", errorMessage(error))); }
+    finally { pending--; }
     if (response.status !== 200) throw new Error(t("下载封面失败：图片服务器返回 HTTP {0}", response.status));
+    if (Number(response.headers?.['content-length']) > maxBytes || response.arrayBuffer.byteLength > maxBytes) throw new Error(t("封面超过 10 MB，未保存"));
     const bytes = new Uint8Array(response.arrayBuffer);
     const extension = bytes[0] === 0xff && bytes[1] === 0xd8 ? 'jpg'
         : bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 ? 'png'
@@ -25,14 +33,16 @@ export async function cacheCover(app: App, input: string, folder: string, stem: 
         : /^GIF8[79]a$/.test(String.fromCharCode(...bytes.slice(0, 6))) ? 'gif'
         : String.fromCharCode(...bytes.slice(4, 8)) === 'ftyp' && /^(avif|avis)$/.test(String.fromCharCode(...bytes.slice(8, 12))) ? 'avif' : '';
     if (!extension) throw new Error(t("图片服务器返回了无法识别的图片格式（{0} 字节）", bytes.length));
-    if (bytes.length > 10 * 1024 * 1024) throw new Error(t("封面超过 10 MB，未保存"));
+    const incoming = await readArtwork(response.arrayBuffer);
+    if (typeof Image !== 'undefined' && typeof document !== 'undefined' && !incoming) throw new Error(t('Image decode failed'));
+    active();
     // Reuse reads within this operation only; no persistent artwork cache.
     const images = new Map<string, ArrayBuffer>();
     const readImage = async (path: string): Promise<ArrayBuffer | undefined> => {
         const cached = images.get(path);
         if (cached) return cached;
         const file = app.vault.getAbstractFileByPath(path);
-        if (!isVaultFile(file)) return;
+        if (!isVaultFile(file) || file.stat?.size > maxBytes) return;
         const saved = await app.vault.readBinary(file);
         if (images.size >= 4) images.clear();
         images.set(path, saved);
@@ -52,7 +62,6 @@ export async function cacheCover(app: App, input: string, folder: string, stem: 
         if (candidate.startsWith(folder + '/') && await sameBytes(candidate)) return candidate;
     }
     if (showCandidates.length) {
-        const incoming = await readArtwork(response.arrayBuffer);
         if (incoming) for (const candidate of new Set(showCandidates)) {
             try { vaultPath(candidate, '', app.vault.configDir); } catch { continue; }
             if (!candidate.startsWith(folder + '/')) continue;

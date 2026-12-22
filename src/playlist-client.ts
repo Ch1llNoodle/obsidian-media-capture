@@ -1,3 +1,4 @@
+import { pageGuard } from './pagination';
 import type { RequestUrlParam } from 'obsidian';
 import { isRecord, isUnknownArray } from './validation';
 
@@ -177,8 +178,10 @@ export function createPlaylistClient(requestUrl: PlaylistRequest) {
 
         const episodes: PlaylistEpisode[] = [];
         let pageToken = '';
-        for (let page = 0; page < 20; page++) {
-            const params = new URLSearchParams({ part: 'snippet', maxResults: '50', playlistId: listId, key: apiKey });
+        const advance = pageGuard(20);
+        const seen = new Set<string>();
+        for (;;) {
+            const params = new URLSearchParams({ part: 'id,snippet', maxResults: '50', playlistId: listId, key: apiKey });
             if (pageToken) params.set('pageToken', pageToken);
             const res = await requestUrl({
                 url: `https://www.googleapis.com/youtube/v3/playlistItems?${params.toString()}`,
@@ -192,13 +195,17 @@ export function createPlaylistClient(requestUrl: PlaylistRequest) {
             if (!items) throw new Error('YouTube API 返回格式无效。');
             for (const item of items) {
                 const snippet = isRecord(item) && isRecord(item.snippet) ? item.snippet : null;
-                if (!snippet) continue;
+                if (!snippet || !isRecord(item)) throw new Error('YouTube 播放列表返回格式无效。');
+                const id = text(item.id);
+                if (id && seen.has(id)) continue;
+                if (id) seen.add(id);
                 const name = text(snippet.title);
                 const date = text(snippet.publishedAt).slice(0, 10);
                 episodes.push({ number: episodes.length + 1, name: name || `Episode ${episodes.length + 1}`, date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined });
             }
             pageToken = text(data?.nextPageToken);
             if (!pageToken) break;
+            advance(pageToken, items.length);
         }
         if (!episodes.length) throw new Error('未在 YouTube 播放列表中找到视频，请确认列表为公开或不公开可见。');
         return {

@@ -148,7 +148,7 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
             return results;
         }
     }
-    const sandbox = { crypto:require('node:crypto').webcrypto, TextEncoder, TextDecoder, atob, btoa, module: { exports: {} }, URL, URLSearchParams, Uint8Array, Date, console, createEl: element,
+    const sandbox = { window: {setTimeout, clearTimeout}, crypto:require('node:crypto').webcrypto, TextEncoder, TextDecoder, atob, btoa, module: { exports: {} }, URL, URLSearchParams, Uint8Array, Date, console, createEl: element,
         require: name => {
             if (name === '@codemirror/view') return {
                 WidgetType: class {}, ViewPlugin: { fromClass: cls => ({ cls }) },
@@ -418,7 +418,7 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
     picker.onChooseItem(files.get('Media/另一个节目/单集.md'));
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(plugin.service.config.writeRules.find(rule => rule.id === 'notes').templateFile, 'Media/另一个节目/单集.md');
-    await plugin.service.saveSettings({ ...plugin.service.config, writeRules: plugin.service.config.writeRules.map(rule => rule.id === 'notes' ? { ...rule, templateFile: '', template: 'Changed {{title}}' } : rule) });
+    await plugin.service.updateSettings(current => ({ writeRules: current.writeRules.map(rule => rule.id === 'notes' ? { ...rule, templateFile: '', template: 'Changed {{title}}' } : rule) }));
     commands.find(command => command.id === 'apply-note-template').callback();
     await new Promise(resolve => setImmediate(resolve));
     const refresh = modals.at(-1);
@@ -438,7 +438,7 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
     all(refresh.contentEl).find(node => node.tag === 'button' && node.text === label('查看备份')).click();
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(all(modals.at(-1).contentEl).find(node => node.tag === 'textarea').value, originalNote);
-    await plugin.service.saveSettings({ ...plugin.service.config, writeRules: plugin.service.config.writeRules.map(rule => ({ ...rule, enabled: rule.id === 'show' })) });
+    await plugin.service.updateSettings(current => ({ writeRules: current.writeRules.map(rule => ({ ...rule, enabled: rule.id === 'show' })) }));
     const grouped = await plugin.service.capture({ url: 'https://podcasts.apple.com/us/podcast/id12?i=456', title: '另一个节目 · 单集', id: '456', state: "completed", date: '2026-11-03' });
     const groupText = content.get(grouped.notePath);
     view.visibleRanges = [{ from: 0, to: groupText.length }];
@@ -452,11 +452,10 @@ for (const language of ['zh', 'en', 'fr', 'ja', 'de']) test(`media settings and 
     assert.equal(editor.decorations.filter(range => range.widget).length, 0);
     assert.equal(editor.decorations.filter(range => range.hidden).length, 3, 'show files hide their own management markers in Live Preview');
     const config = plugin.service.config;
-    await plugin.service.saveSettings({
-        ...config,
+    await plugin.service.updateSettings(() => ({
         modules: { ...config.modules, series: true, study: true, places: true, daily: true },
         dailySources: { ...config.dailySources, location: 'tencent', greeting: 'deepseek', poetry: 'jinrishici' },
-    });
+    }));
     openPage('服务连接');
     const manualServices = [
         ['TMDB', 'tmdbToken'], ['YouTube', 'youtubeApiKey'], ['墨墨背单词', 'maimemoToken'],

@@ -1,12 +1,14 @@
 import { t } from './i18n';
-import { requestUrl } from 'obsidian';
+import { request } from './request';
+import type { RequestUrlParam } from 'obsidian';
 import { episodeUrl, metadata } from './core';
 import { fetchAppleLookup } from './apple';
 import { coverUrl } from './metadata-helpers';
 import { errorMessage, record } from './validation';
 import type { EpisodeMetadata } from './types';
 
-export async function fetchMediaMetadata(url: string): Promise<EpisodeMetadata> {
+export async function fetchMediaMetadata(url: string, active: () => void): Promise<EpisodeMetadata> {
+    const requestUrl = (options: RequestUrlParam) => request(options, active);
     const episode = episodeUrl(url);
     if (episode.provider === 'youtube') {
         const endpoint = 'https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(episode.url);

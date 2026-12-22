@@ -12,6 +12,8 @@ const testBundle = buildSync({
 import * as core from "./src/core";
 import * as settings from './src/settings';
 import * as artwork from "./src/artwork";
+import { cacheCover } from "./src/covers";
+import { request } from "./src/request";
 import { captureCover } from "./src/capture-context";
 class TestService extends CaptureService {
     constructor() { super({app:{secretStorage:{getSecret:()=>null}}, loadData: async () => null, saveData: async () => {}}); }
@@ -21,7 +23,7 @@ class TestService extends CaptureService {
     onload() { return this.initialize(); }
 }
 module.exports = TestService;
-module.exports._internals = {...core, ...settings, ...artwork, captureCover, FIXTURE_SETTINGS: settings.validateSettings({...settings.DEFAULT_SETTINGS, writeRules: settings.DEFAULT_SETTINGS.writeRules.map(rule => rule.id === 'catalog' ? {...rule, folder: '', pathTemplate: '追踪/播客.md'} : rule), videoCatalogPath: '追踪/视频.md', imageFolder: '追踪/image', repairOnStartup: true, dailyIntegration: true, dailyFolder: 'daily', dailyProperty: '播客'})};`,
+module.exports._internals = {...core, ...settings, ...artwork, captureCover, cacheCover, request, FIXTURE_SETTINGS: settings.validateSettings({...settings.DEFAULT_SETTINGS, writeRules: settings.DEFAULT_SETTINGS.writeRules.map(rule => rule.id === 'catalog' ? {...rule, folder: '', pathTemplate: '追踪/播客.md'} : rule), videoCatalogPath: '追踪/视频.md', imageFolder: '追踪/image', repairOnStartup: true, dailyIntegration: true, dailyFolder: 'daily', dailyProperty: '播客'})};`,
         resolveDir: path.resolve(__dirname, ".."),
         loader: "ts",
     },
@@ -30,7 +32,7 @@ module.exports._internals = {...core, ...settings, ...artwork, captureCover, FIX
 }).outputFiles[0].text;
 
 function load(request = async () => { throw new Error("offline"); }, browser = {}) {
-    const sandbox = { module: { exports: {} }, URL, URLSearchParams, console, Uint8Array, Date, ...browser,
+    const sandbox = { window: {setTimeout, clearTimeout}, module: { exports: {} }, URL, URLSearchParams, console, Uint8Array, Date, ...browser,
         require: name => {
             assert.equal(name, "obsidian");
             return { getLanguage: () => 'zh', Plugin: class {}, Modal: class {}, Notice: class {}, PluginSettingTab: class {}, Setting: class {}, requestUrl: request, normalizePath: value => value.replace(/\\/g, "/") };
@@ -577,4 +579,20 @@ test('mobile entry point bundles with only host APIs and no lookbehind syntax',(
     assert.doesNotMatch(code, /\(\?<[!=]/);
     const dependencies=new Set([...code.matchAll(/require\("([^"]+)"\)/g)].map(m=>m[1]));
     for(const name of dependencies) assert(['obsidian','@codemirror/view','@codemirror/state'].includes(name),name);
+});
+
+test('cover limits, decode failure and request expiry stop before writing', async () => {
+    const app = {vault:{configDir:'.obsidian'}};
+    const url = 'https://img1.doubanio.com/test.jpg';
+    const bytes = Uint8Array.of(255,216,255,217).buffer;
+    const {cacheCover, request}=load(async()=>({status:200,headers:{'content-length':'11000000'},arrayBuffer:bytes}))._internals;
+    await assert.rejects(cacheCover(app,url,'image','title'),/10 MB/);
+    for(const width of [0,9000,7500]){
+        const browser={document:{}, Blob:class{}, URL:class extends URL{static createObjectURL(){return 'blob:test'} static revokeObjectURL(){}},
+            Image:class{naturalHeight=5000;naturalWidth=width;set src(value){queueMicrotask(()=>width?this.onload():this.onerror());}}};
+        const check=load(async()=>({status:200,arrayBuffer:bytes}),browser)._internals.cacheCover;
+        await assert.rejects(check(app,url,'image','title'),/Image decode failed/);
+    }
+    await assert.rejects(load(()=>new Promise(()=>{}))._internals.request({url},()=>{},5),/timed out/);
+    await assert.rejects(request({url},()=>{throw Error('disabled')}),/disabled/);
 });

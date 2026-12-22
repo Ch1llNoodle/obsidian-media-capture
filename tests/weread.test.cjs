@@ -261,3 +261,10 @@ test('WeRead QR auth starts session, handles OTP and login confirmation, exchang
     assert.equal(modal.closedFlag, true);
     assert(notices.some(msg => msg.includes('获取成功')));
 });
+
+test('WeRead refuses an incomplete notebook list if pagination stalls',async()=>{
+    for(const books of [[],[{book:{bookId:'1',title:'One'},sort:10}]]){
+        const api=clients(async()=>({status:200,json:{hasMore:1,books}})).weread;
+        await assert.rejects(api.fetchWereadNotebooks('test'),/分页/);
+    }
+});

@@ -212,3 +212,17 @@ test('edition cleanup preserves volumes, subtitles, publishers and ordinary word
         assert.equal(records.cleanBookTitle('书（'+suffix+'）'), '书');
     }
 });
+
+test('turning off a module or unloading during a page prevents all further requests', async()=>{
+    for(const mode of ['disable','unload']){
+        let calls=0;
+        const api=fixture(async()=>{
+            calls++;
+            if(mode==='disable') api.config.modules.series=false;
+            else api.dispose();
+            return {status:200,json:{items:[{snippet:{title:'Example'}}],nextPageToken:'next'}};
+        },{youtubeApiKey:'sample'});
+        await assert.rejects(api.records.services.fetchPlaylist('https://www.youtube.com/playlist?list=PLrw6a1wE39_tb2fErI4-WkMbsvGQk9_UB'),/Enable|unloaded/);
+        assert.equal(calls,1);
+    }
+});

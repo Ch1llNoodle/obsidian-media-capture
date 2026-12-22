@@ -124,16 +124,9 @@ export class CaptureService {
             this.settingsChanged();
         });
     }
-    async saveSettings(value: unknown): Promise<void> {
-        const next = validateSettings(value);
-        const before = this.config;
-        const changes = Object.fromEntries(Object.entries(next).filter(([key, field]) =>
-            JSON.stringify(field) !== JSON.stringify(before[key as keyof CaptureSettingsData])));
-        await this.updateSettings(() => changes);
-    }
     fetchMetadata(url: string): Promise<EpisodeMetadata> {
         this.requireMedia();
-        return fetchMediaMetadata(url);
+        return fetchMediaMetadata(url, () => this.requireMedia());
     }
     get catalogPaths(): string[] { return [this.config.catalogPath, this.config.videoCatalogPath].filter(Boolean); }
     isCatalog(path: string | undefined): boolean { return this.config.modules.media && path !== undefined && this.catalogPaths.includes(path); }

@@ -113,8 +113,8 @@ test('overlapping changes preserve both fields and do not access records.json', 
     const read=f.adapter.read;
     f.adapter.read=async p=>{if(p===recordPath) reads++;return read(p);};
     await Promise.all([
-        service.saveSettings({...service.config,downloadCovers:false}),
-        service.saveSettings({...service.config,dailyIntegration:true}),
+        service.updateSettings(()=>({downloadCovers:false})),
+        service.updateSettings(()=>({dailyIntegration:true})),
         service.updateSettings(current=>({modules:{...current.modules,reading:true}})),
         service.updateSettings(current=>({modules:{...current.modules,tasks:true}})),
     ]);
@@ -131,7 +131,7 @@ test('a record received from sync survives a settings change and blocks a stale 
     await service.initialize();
     const external=JSON.stringify({schemaVersion:2,noteIndex:{'notes::douban-123':'Synced.md'}});
     f.files.set(recordPath,external);
-    await service.saveSettings({...service.config,dailyProperty:'activity'});
+    await service.updateSettings(()=>({dailyProperty:'activity'}));
     assert.equal(f.files.get(recordPath),external);
     await assert.rejects(service.updateData({noteIndex:{'notes::douban-123':'Old.md'}}),/records.json/);
     assert.equal(f.files.get(recordPath),external);
