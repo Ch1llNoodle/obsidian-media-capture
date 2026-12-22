@@ -57,8 +57,8 @@
     font-variant-numeric: tabular-nums; color: var(--text-accent); font-size: .92em; padding: 2px 6px; min-height: 25px;
 }
 .cs-summary + .cs-summary { border-top: 1px solid var(--background-modifier-border); padding-top: 6px; margin-top: 10px; }
-.cs-facts { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,68px),1fr)); gap: 7px; padding: 3px 0 6px; }
-.cs-facts div { display: grid; gap: 2px; color: var(--text-muted); font-size: .9em; }
+.cs-facts { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,8.5em),1fr)); gap: 7px; padding: 3px 0 6px; }
+.cs-facts div { display: grid; min-width: 0; overflow-wrap: anywhere; gap: 2px; color: var(--text-muted); font-size: .9em; }
 .cs-facts strong { color: var(--text-normal); font-size: 1.16em; font-weight: 550; font-variant-numeric: tabular-nums; }
 .cs-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 115px),1fr)); gap: 4px 14px; margin-top: 6px; }
 .cs-counts div { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 0; border-top: 1px solid var(--background-modifier-border); color: var(--text-muted); }
