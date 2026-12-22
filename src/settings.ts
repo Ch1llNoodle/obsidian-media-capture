@@ -17,6 +17,7 @@ export const DEFAULT_SETTINGS: Readonly<CaptureSettingsData> = Object.freeze(rul
     modules: defaultModules(),
     dailySources: defaultDailySources(),
     taskLogHeading: '## Notes',
+    skipTodayTaskLog: false,
     stripBookEditionSuffix: false,
     includeBookCredits: false,
     writeRules: defaultRules(),
@@ -49,7 +50,7 @@ export function validateSettings(settings: unknown, configDir = ''): CaptureSett
             result[key] = supplied[key];
         }
     }
-    for (const key of ['downloadCovers', 'repairOnStartup', 'dailyIntegration', 'playbackIntegration', 'stripBookEditionSuffix', 'includeBookCredits'] as const) {
+    for (const key of ['downloadCovers', 'repairOnStartup', 'dailyIntegration', 'playbackIntegration', 'skipTodayTaskLog', 'stripBookEditionSuffix', 'includeBookCredits'] as const) {
         if (supplied[key] !== undefined) {
             if (typeof supplied[key] !== 'boolean') throw new Error(t("Setting {0} must be boolean.", key));
             result[key] = supplied[key];

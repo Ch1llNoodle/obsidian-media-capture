@@ -548,5 +548,7 @@ export const en = {
     "独立笔记": "Separate notes",
     "节目或频道": "Show or channel",
     "编辑": "Edit",
-    "收起": "Collapse"
+    "收起": "Collapse",
+    "跳过当天日记中的任务": "Skip tasks in today’s daily note",
+    "勾选今天日记里的任务时，不再重复写入同一天的完成记录。": "Do not write duplicate completion logs when checking off tasks in today’s daily note."
 } as const;

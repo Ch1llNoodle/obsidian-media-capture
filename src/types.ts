@@ -54,6 +54,7 @@ export interface CapturePreferences {
     modules: ModuleSettings;
     dailySources: DailySourceSettings;
     taskLogHeading: string;
+    skipTodayTaskLog: boolean;
     stripBookEditionSuffix: boolean;
     includeBookCredits: boolean;
     writeRules: WriteRule[];

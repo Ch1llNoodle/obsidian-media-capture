@@ -8,12 +8,18 @@ interface MomentLike {
     format(pattern?: string): string;
 }
 
+interface DailyNoteTarget {
+    path: string;
+    folder: string;
+    date: MomentLike;
+    options: Record<string, unknown>;
+}
+
 export function currentMoment(): MomentLike {
     return (moment as unknown as () => MomentLike)();
 }
 
-/** Daily-note paths and templates belong to the core Daily notes configuration. */
-export async function taskDailyNote(app: App): Promise<{ file: TFile; folder: string }> {
+async function taskDailyNoteTarget(app: App): Promise<DailyNoteTarget> {
     const adapter = app.vault.adapter;
     const config = normalizePath(`${app.vault.configDir}/daily-notes.json`);
     if (!await adapter.exists(config)) throw new Error(t('请先配置 Obsidian 的日记功能。'));
@@ -22,6 +28,17 @@ export async function taskDailyNote(app: App): Promise<{ file: TFile; folder: st
     const date = currentMoment();
     const format = typeof options.format === 'string' && options.format.trim() ? options.format : 'YYYY-MM-DD';
     const path = vaultPath([folder, `${date.format(format)}.md`].filter(Boolean).join('/'), '.md', app.vault.configDir);
+    return { path, folder, date, options };
+}
+
+export async function isTodayTaskDailyNote(app: App, filePath: string): Promise<boolean> {
+    const { path } = await taskDailyNoteTarget(app);
+    return normalizePath(filePath) === path;
+}
+
+/** Daily-note paths and templates belong to the core Daily notes configuration. */
+export async function taskDailyNote(app: App): Promise<{ file: TFile; folder: string }> {
+    const { path, folder, date, options } = await taskDailyNoteTarget(app);
     const existing = app.vault.getAbstractFileByPath(path);
     if (existing) {
         if (!isMarkdownFile(existing)) throw new Error(t('目标不是 Markdown 文件：{0}', path));

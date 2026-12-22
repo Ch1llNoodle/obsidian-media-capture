@@ -550,5 +550,7 @@ export const de: Record<keyof typeof en, string> = {
     "独立笔记": "Einzelne Notizen",
     "节目或频道": "Sendung oder Kanal",
     "编辑": "Bearbeiten",
-    "收起": "Einklappen"
+    "收起": "Einklappen",
+    "跳过当天日记中的任务": "Aufgaben in der heutigen Tagesnotiz überspringen",
+    "勾选今天日记里的任务时，不再重复写入同一天的完成记录。": "Beim Abhaken von Aufgaben in der heutigen Tagesnotiz keinen doppelten Eintrag schreiben."
 };

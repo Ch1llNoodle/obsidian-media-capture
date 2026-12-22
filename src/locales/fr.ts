@@ -550,5 +550,7 @@ export const fr: Record<keyof typeof en, string> = {
     "独立笔记": "Notes séparées",
     "节目或频道": "Émission ou chaîne",
     "编辑": "Modifier",
-    "收起": "Replier"
+    "收起": "Replier",
+    "跳过当天日记中的任务": "Ignorer les tâches de la note du jour",
+    "勾选今天日记里的任务时，不再重复写入同一天的完成记录。": "Ne pas ajouter de doublon lorsque vous cochez une tâche dans la note du jour."
 };

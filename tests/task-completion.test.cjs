@@ -9,7 +9,7 @@ function fixture() {
     const files = new Map();
     const content = new Map();
     const add = (name, text) => { const file = { path: name, basename: name.split('/').at(-1).replace(/\.md$/, ''), extension: 'md' }; files.set(name, file); content.set(name, text); return file; };
-    const config = { modules: {tasks: true}, taskLogHeading: '## Notes' };
+    const config = { modules: {tasks: true}, taskLogHeading: '## Notes', skipTodayTaskLog: false };
     let failWrite = '';
     const clock = () => ({ format: format => format === 'HH:mm' ? '14:30' : format === 'YYYY/MM/YYYY-MM-DD' ? '2026/11/2026-11-16' : '2026-11-16' });
     class Component {
@@ -40,6 +40,9 @@ function fixture() {
 test('optional task logging defaults off, validates heading and has one removable session', () => {
     const { api, plugin, config } = fixture();
     assert.equal(api.validateSettings({}).modules.tasks, false);
+    assert.equal(api.validateSettings({}).skipTodayTaskLog, false);
+    assert.equal(api.validateSettings({ skipTodayTaskLog: true }).skipTodayTaskLog, true);
+    assert.throws(() => api.validateSettings({ skipTodayTaskLog: 'yes' }), /boolean/);
     assert.throws(() => api.validateSettings({ taskLogHeading: 'text' }), /Markdown/);
     config.modules.tasks = false;
     const feature = new api.TaskCompletionLog(plugin, () => config);
@@ -147,4 +150,109 @@ test('desktop task clicks use each window’s input constructor and release clos
     events.get('window-close')({doc:later});
     assert.equal(later.listeners.size,0);
     assert.equal(main.listeners.size,1);
+});
+
+test('skipTodayTaskLog skips tasks in today’s daily note while still logging previous daily notes and other files', async () => {
+    const { session, content, config, add } = fixture();
+    const today = add('Journal/2026/11/2026-11-16.md', '## Notes\n- [x] Same day task ✅ 2026-11-16');
+    session.snapshots.set(today.path, '## Notes\n- [ ] Same day task');
+
+    // Enabled: checking a task in today's daily note neither adds a block ID nor logs a duplicate line.
+    config.skipTodayTaskLog = true;
+    await session.changed(today, true);
+    assert.equal(content.get(today.path), '## Notes\n- [x] Same day task ✅ 2026-11-16');
+    await session.record(today, { id: '', key: 'same day task', line: 1, state: 'x', text: 'Same day task' });
+    assert.equal(content.get(today.path), '## Notes\n- [x] Same day task ✅ 2026-11-16');
+
+    // Still logs tasks checked off in yesterday's daily note or other vault notes.
+    const yesterday = add('Journal/2026/11/2026-11-15.md', '- [x] Carryover task ✅ 2026-11-16');
+    session.snapshots.set(yesterday.path, '- [ ] Carryover task');
+    await session.changed(yesterday, true);
+    assert.match(content.get(yesterday.path), /\^task-/);
+    assert.match(content.get(today.path), /☑️Carryover task \(\[\[Journal\/2026\/11\/2026-11-15#\^task-[\w-]+\|2026-11-15\]\]\) - 14:30/);
+
+    // Disabled (default): checking a task in today's daily note still logs as before.
+    config.skipTodayTaskLog = false;
+    const beforeSecond = content.get(today.path) + '\n- [ ] Logged today task';
+    session.snapshots.set(today.path, beforeSecond);
+    content.set(today.path, content.get(today.path) + '\n- [x] Logged today task');
+    await session.changed(today, true);
+    assert.match(content.get(today.path), /- \[x\] Logged today task \^task-/);
+    assert.match(content.get(today.path), /☑️Logged today task \(\[\[Journal\/2026\/11\/2026-11-16#\^task-[\w-]+\|2026-11-16\]\]\) - 14:30/);
+});
+
+test('cross-file clicks in Tasks queries, embeds and unfocused panes log while dataviewjs remains ignored', async () => {
+    const { app, session, content, config, add } = fixture();
+    config.skipTodayTaskLog = true;
+    const today = add('Journal/2026/11/2026-11-16.md', '## Notes');
+    const yesterday = add('Journal/2026/11/2026-11-15.md', '- [ ] Carryover from Retake');
+    const embedded = add('Journal/weekly/2026-W47.md', '- [ ] Weekly goal');
+    const sidePane = add('Projects/Side.md', '- [ ] Side task');
+    const remote = add('Projects/Remote.md', '- [ ] Remote synced task');
+    const vaultEvents = new Map();
+    const doc = {
+        listeners: new Set(),
+        defaultView: {
+            HTMLInputElement: class {
+                constructor(selectors, embedSrc = null) {
+                    this.type = 'checkbox';
+                    this.checked = true;
+                    this.selectors = selectors;
+                    this.embedSrc = embedSrc;
+                }
+                closest(query) {
+                    const tokens = query.split(',').map(s => s.trim());
+                    if (!tokens.some(token => this.selectors.includes(token))) return null;
+                    if (tokens.includes('.internal-embed') && this.embedSrc) return { getAttribute: name => name === 'src' ? this.embedSrc : null };
+                    return this;
+                }
+            },
+        },
+    };
+    const sideInput = new doc.defaultView.HTMLInputElement(['.task-list-item']);
+    app.metadataCache = {
+        getFirstLinkpathDest: link => link === 'Journal/weekly/2026-W47' ? embedded : null,
+    };
+    app.workspace = {
+        rootSplit: { doc },
+        getActiveFile: () => today,
+        iterateAllLeaves: fn => {
+            fn({ getContainer: () => ({ doc }), view: { file: today, containerEl: { contains: () => false } } });
+            fn({ getContainer: () => ({ doc }), view: { file: sidePane, containerEl: { contains: el => el === sideInput } } });
+        },
+        on: () => {},
+    };
+    app.vault.on = (name, fn) => vaultEvents.set(name, fn);
+    await session.start();
+
+    const dispatchClick = input => { for (const fn of doc.listeners) fn({ target: input }); };
+    const modify = async (file, next) => {
+        content.set(file.path, next);
+        vaultEvents.get('modify')(file);
+        await session.queue;
+    };
+
+    // 1. DataviewJS widget checkbox stays ignored.
+    dispatchClick(new doc.defaultView.HTMLInputElement(['.task-list-item', '.block-language-dataviewjs']));
+    await modify(remote, '- [x] Remote synced task');
+    assert.equal(content.get(today.path), '## Notes');
+
+    // 2. Embedded note checkbox targets only the embedded file (not unrelated remote files).
+    dispatchClick(new doc.defaultView.HTMLInputElement(['.task-list-item', '.internal-embed'], 'Journal/weekly/2026-W47#This Week'));
+    assert.equal(session.crossFileClickUntil, 0);
+    await modify(embedded, '- [x] Weekly goal');
+    assert.match(content.get(embedded.path), /\^task-/);
+    assert.match(content.get(today.path), /☑️Weekly goal \(\[\[Journal\/weekly\/2026-W47#\^task-[\w-]+\|2026-W47\]\]\)/);
+
+    // 3. Unfocused split pane checkbox targets that pane's file directly.
+    dispatchClick(sideInput);
+    await modify(sidePane, '- [x] Side task');
+    assert.match(content.get(sidePane.path), /\^task-/);
+    assert.match(content.get(today.path), /☑️Side task \(\[\[Projects\/Side#\^task-[\w-]+\|Side\]\]\)/);
+
+    // 4. Tasks query block (e.g. Retake) logs the modified source file into today's note.
+    dispatchClick(new doc.defaultView.HTMLInputElement(['.task-list-item', '.block-language-tasks', '.plugin-tasks-list-item']));
+    await modify(yesterday, '- [x] Carryover from Retake ✅ 2026-11-16');
+    assert.match(content.get(yesterday.path), /\^task-/);
+    assert.match(content.get(today.path), /☑️Carryover from Retake \(\[\[Journal\/2026\/11\/2026-11-15#\^task-[\w-]+\|2026-11-15\]\]\)/);
 });

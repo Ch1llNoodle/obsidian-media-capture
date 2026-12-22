@@ -80,6 +80,7 @@ export function moduleSettings(service: CaptureService, refresh: () => void, edi
 
         if (id === 'tasks') optional.push({ type: 'group', heading: t(module.name), items: [
             text('taskLogHeading', '任务记录标题', '写入完成记录的 Markdown 标题，例如 ## 📝 Notes。'),
+            toggle('skipTodayTaskLog', '跳过当天日记中的任务', '勾选今天日记里的任务时，不再重复写入同一天的完成记录。'),
         ] });
         if (id === 'daily') optional.push({
             type: 'group', heading: t(module.name),
