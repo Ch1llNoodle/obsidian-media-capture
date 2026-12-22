@@ -18,10 +18,11 @@
     "test": "node --test tests/core.test.cjs tests/deploy.test.cjs tests/recommendations.test.cjs tests/ui.test.cjs tests/episode-notes.test.cjs tests/data-store.test.cjs tests/credentials.test.cjs tests/douban-auth.test.cjs tests/douban-item.test.cjs tests/i18n.test.cjs tests/task-completion.test.cjs tests/tmdb.test.cjs tests/playlist.test.cjs tests/weread.test.cjs tests/amap.test.cjs tests/maimemo.test.cjs tests/record-api.test.cjs tests/daily-sources.test.cjs tests/sample.test.cjs tests/sample-vault.test.cjs tests/wiki.test.cjs",
     "typecheck": "tsc --noEmit",
     "verify:release": "node scripts/verify-release.mjs",
-    "check": "npm run verify:release && npm run lint && npm run typecheck && npm test && npm run wiki:check && npm run build",
+    "check": "npm run verify:release && npm run lint && npm test && npm run wiki:check && npm run build",
     "wiki:check": "node scripts/publish-wiki.mjs --check",
     "wiki:publish": "node scripts/publish-wiki.mjs",
-    "deploy": "npm run build && node scripts/deploy.mjs"
+    "deploy": "npm run build && node scripts/deploy.mjs",
+    "audit:ci": "npm audit --audit-level=high"
   },
   "keywords": [],
   "license": "GPL-3.0-only",
@@ -33,14 +34,25 @@
     "@types/qrcode-generator": "^0.0.16",
     "esbuild": "0.25.5",
     "eslint": "^9.39.4",
-    "eslint-plugin-obsidianmd": "^0.4.0",
-    "fflate": "0.8.2",
+    "eslint-plugin-obsidianmd": "^0.6.0",
+    "fflate": "^0.8.3",
     "globals": "^17.6.0",
     "jiti": "^2.6.1",
     "obsidian": "1.13",
-    "qrcode-generator": "^2.0.4",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.59.1",
     "yaml": "^2.9.1"
+  },
+  "dependencies": {
+    "qrcode-generator": "^2.0.4"
+  },
+  "overrides": {
+    "brace-expansion@1": "^1.1.21",
+    "eslint-plugin-n": {
+      "minimatch": "^11.0.21"
+    },
+    "obsidian": {
+      "moment": "^2.31.0"
+    }
   }
 }

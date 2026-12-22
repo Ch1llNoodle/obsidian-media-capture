@@ -1,4 +1,4 @@
-import { copyFile, lstat, mkdir, readFile, realpath, rm } from 'node:fs/promises';
+import { copyFile, lstat, mkdir, readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -20,12 +20,7 @@ export async function stageMetadata(manifest, root = projectRoot) {
     const output = releaseDirectory(manifest, root);
     await mkdir(output, { recursive: true });
     await copyFile(path.join(root, 'manifest.json'), path.join(output, 'manifest.json'));
-    try {
-        await copyFile(path.join(root, 'styles.css'), path.join(output, 'styles.css'));
-    } catch (error) {
-        if (error.code !== 'ENOENT') throw error;
-        await rm(path.join(output, 'styles.css'), { force: true });
-    }
+    await copyFile(path.join(root, 'styles.css'), path.join(output, 'styles.css'));
 }
 
 async function inspect(file) {
@@ -58,8 +53,7 @@ export async function deployArtifacts(vaultPath, root = projectRoot) {
         const installed = JSON.parse(await readFile(previous, 'utf8'));
         if (installed.id !== manifest.id) throw new Error('The installed plugin ID does not match the release.');
     }
-    const files = ['main.js', 'manifest.json'];
-    if (await inspect(path.join(source, 'styles.css'))) files.push('styles.css');
+    const files = ['main.js', 'manifest.json', 'styles.css'];
     for (const file of files) {
         const sourceInfo = await inspect(path.join(source, file));
         const targetInfo = await inspect(path.join(destination, file));

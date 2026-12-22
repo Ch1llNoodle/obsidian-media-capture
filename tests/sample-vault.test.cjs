@@ -77,3 +77,20 @@ test('sample views inherit theme colors and do not ship vault-specific styling',
     const settings=source('scripts/sample-vault.mjs');
     assert.doesNotMatch(settings,/accentColor|cssTheme|enabledCssSnippets/);
 });
+
+test('release runs installation and auditing without publish permissions and uses immutable action refs',()=>{
+    const yaml = require('yaml');
+    const workflow=yaml.parse(source('.github/workflows/release.yml'));
+    const {build, release}=workflow.jobs;
+    assert.equal(workflow.permissions.contents,'read');
+    assert.equal(build.permissions,undefined);
+    assert.equal(release.needs,'build');
+    assert(build.steps.some(step=>step.run?.includes('npm run audit:ci')));
+    assert(!release.steps.some(step=>step.run?.includes('npm ')||step.uses?.startsWith('actions/checkout')));
+    for(const job of [build,release,...Object.values(yaml.parse(source('.github/workflows/lint.yml')).jobs)]){
+        for(const step of job.steps) if(step.uses) assert.match(step.uses,/@[a-f0-9]{40}$/);
+    }
+    const pkg=JSON.parse(source('package.json'));
+    assert(pkg.dependencies['qrcode-generator']);
+    assert.equal(pkg.scripts['audit:ci'],'npm audit --audit-level=high');
+});

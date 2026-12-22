@@ -73,8 +73,7 @@ test('构建包仅暂存 manifest 与样式，不包含个人配置', async t =>
     assert.equal(fs.readFileSync(path.join(f.release, 'styles.css'), 'utf8'), 'source styles');
     assert.equal(JSON.parse(fs.readFileSync(path.join(f.release, 'manifest.json'), 'utf8')).version, '0.3.1');
     fs.unlinkSync(path.join(f.repo, 'styles.css'));
-    await stageMetadata(manifest, f.repo);
-    assert(!fs.existsSync(path.join(f.release, 'styles.css')));
+    await assert.rejects(stageMetadata(manifest, f.repo), /ENOENT/);
     fs.writeFileSync(path.join(f.repo, 'manifest.json'), '{"id":"../escape","version":"0.3.1"}');
     await assert.rejects(readManifest(f.repo), /Invalid plugin manifest/);
 });

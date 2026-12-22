@@ -5,18 +5,19 @@ on:
         tags:
             - '*.*.*'
 
+permissions:
+    contents: read
+
 jobs:
-    release:
+    build:
         runs-on: ubuntu-latest
-        permissions:
-            contents: write
-            id-token: write
-            attestations: write
         steps:
-            - uses: actions/checkout@v6
+            - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+              with:
+                  persist-credentials: false
 
             - name: Use Node.js
-              uses: actions/setup-node@v6
+              uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
               with:
                   node-version: 24
                   cache: 'npm'
@@ -25,18 +26,41 @@ jobs:
               run: |
                   node scripts/verify-release.mjs --tag "$GITHUB_REF_NAME" --notes-out "$RUNNER_TEMP/release-notes.md"
                   npm ci
+                  npm audit --omit=dev --audit-level=moderate
+                  npm run audit:ci
                   npm run check
 
             - name: Package ready-to-open sample vault
               run: node scripts/sample-vault.mjs
 
-            - name: Check for optional styles
-              id: styles
-              run: |
-                  [ -f release/media-capture/styles.css ] && echo "exists=true" >> "$GITHUB_OUTPUT" || echo "exists=false" >> "$GITHUB_OUTPUT"
+            - name: Stage verified files
+              run: cp "$RUNNER_TEMP/release-notes.md" release/release-notes.md
+            - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+              with:
+                  name: distribution
+                  if-no-files-found: error
+                  path: |
+                      release/release-notes.md
+                      release/sample.zip
+                      release/media-capture/main.js
+                      release/media-capture/manifest.json
+                      release/media-capture/styles.css
+
+    release:
+        needs: build
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+            id-token: write
+            attestations: write
+        steps:
+            - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+              with:
+                  name: distribution
+                  path: release
 
             - name: Attest release assets
-              uses: actions/attest@v4
+              uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
               with:
                   subject-path: |
                       release/sample.zip
@@ -48,24 +72,9 @@ jobs:
               env:
                   GH_TOKEN: ${{ github.token }}
               run: |
-                  tag="${GITHUB_REF#refs/tags/}"
-                  assets=(release/sample.zip release/media-capture/main.js release/media-capture/manifest.json)
-                  if [ "${{ steps.styles.outputs.exists }}" = "true" ]; then
-                      assets+=(release/media-capture/styles.css)
-                  fi
-
-                  if [[ "$tag" == *-* ]]; then
-                      gh release create "$tag" \
-                        --title="$tag" \
-                        --prerelease \
-                        --latest=false \
-                        --verify-tag \
-                        --notes-file="$RUNNER_TEMP/release-notes.md" \
-                        "${assets[@]}"
-                  else
-                      gh release create "$tag" \
-                        --title="$tag" \
-                        --verify-tag \
-                        --notes-file="$RUNNER_TEMP/release-notes.md" \
-                        "${assets[@]}"
-                  fi
+                  tag="$GITHUB_REF_NAME"
+                  assets=(release/sample.zip release/media-capture/main.js release/media-capture/manifest.json release/media-capture/styles.css)
+                  flags=()
+                  if [[ "$tag" == *-* ]]; then flags+=(--prerelease --latest=false); fi
+                  gh release create "$tag" --repo "$GITHUB_REPOSITORY" --title="$tag" --verify-tag \
+                      --notes-file=release/release-notes.md "${flags[@]}" "${assets[@]}"
