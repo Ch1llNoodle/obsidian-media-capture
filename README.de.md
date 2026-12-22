@@ -12,7 +12,7 @@ Die grundlegende Erfassung von Podcasts und Videos funktioniert ohne Konto, API-
 ##### Integriert (ohne Begleitseiten)
 
 - **Podcast- und Videoerfassung:** Ruft Titel, Show-/Kanal-Metadaten und geprüfte lokale Cover von Xiaoyuzhou, Apple Podcasts, Douban, YouTube und Bilibili ab. Unterstützt ein gemeinsames Protokoll (`Podcasts.md` / `Videos.md`), einzelne Notizen oder eine Datei pro Show/Kanal, benutzerdefinierte Schreibregeln und Markdown-Vorlagen, Werkverknüpfungen, optionale Daily-Links, plattformübergreifende Episoden-Duplikaterkennung, Cover-Reparatur sowie **Vorlage auf vorhandene Einträge anwenden** (mit Vorschau und `.media-capture-backup`-Sicherung). Die Wiedergabe im Vault erfordert einen separat konfigurierten kompatiblen Player.
-- **Aufgabenprotokoll:** Schreibt abgehakte Markdown-Aufgaben mit Quelllink und Zeitstempel gemäß den Kern-Einstellungen für **Tägliche Notizen** in die heutige Notiz. Durch Abwählen bleibt der Eintrag erhalten; erneutes Erledigen aktualisiert den Zeitstempel.
+- **Aufgabenprotokoll:** Schreibt abgehakte Markdown-Aufgaben mit Quelllink und Zeitstempel gemäß den Kern-Einstellungen für **Tägliche Notizen** in die heutige Notiz. Durch Abwählen bleibt der Eintrag erhalten; erneutes Erledigen aktualisiert den Zeitstempel. Mit **Aufgaben in der heutigen Tagesnotiz überspringen** entfallen dort Block-ID und Protokolleintrag. In Tasks- und Dataview-Abfragen muss der angezeigte Text genau einer offenen Aufgabe entsprechen. Bei gleichem Text die Aufgabe in der Originalnotiz abhaken.
 
 ##### Optionale Module
 

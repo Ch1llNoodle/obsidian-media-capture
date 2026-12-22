@@ -2,12 +2,11 @@ import { isMarkdownFile } from './storage';
 import { Component, Notice, type Plugin, type TFile } from 'obsidian';
 import type { CaptureSettingsData } from './types';
 import { completedTasks, insertLog, parseTasks, taskLogTarget, withoutTaskLog, type TaskLine } from './task-completion-model';
-import { currentMoment, isTodayTaskDailyNote, taskDailyNote } from './task-daily-note';
+import { taskDailyNote } from './task-daily-note';
 import { errorMessage } from './validation';
 import { t } from './i18n';
 
-const CROSS_FILE_TASK_SELECTOR = '.block-language-tasks, .plugin-tasks-query-result, .plugin-tasks-list-item, .markdown-embed, .internal-embed, .block-language-dataview';
-const QUERY_TASK_SELECTOR = '.block-language-tasks, .plugin-tasks-query-result, .plugin-tasks-list-item, .block-language-dataview';
+const QUERY_TASK_SELECTOR = '.block-language-tasks, .plugin-tasks-query-result, .block-language-dataview';
 
 /** Optional feature lifecycle; no listeners or vault reads while disabled. */
 export class TaskCompletionLog {
@@ -25,10 +24,10 @@ export class TaskCompletionLog {
 }
 
 export class TaskCompletionSession extends Component {
-    private readonly snapshots = new Map<string, string>();
+    private readonly snapshots = new Map<string, TaskLine[]>();
     private readonly editorChanges = new Map<string, number>();
     private readonly logPaths = new Map<string, Set<string>>();
-    private crossFileClickUntil = 0;
+    private readonly queryClicks = new WeakMap<TaskLine, number>();
     private queue: Promise<void> = Promise.resolve();
     private stopped = false;
     private readonly windows = new Map<Document, Component>();
@@ -38,7 +37,6 @@ export class TaskCompletionSession extends Component {
     }
     override onunload(): void {
         this.stopped = true;
-        this.crossFileClickUntil = 0;
         this.windows.clear();
         this.snapshots.clear();
         this.editorChanges.clear();
@@ -53,13 +51,28 @@ export class TaskCompletionSession extends Component {
         });
         return matched;
     }
+    // Query rows can be rendered without a source link. Never treat a click
+    // as permission to log every other note that happens to sync at the same time.
+    private matchQuery(row: Element, deadline: number): void {
+        const label = row.querySelector(':scope > .tasks-list-text, :scope > input + span, :scope > input + div')?.textContent?.trim();
+        if (!label) return;
+        let match: TaskLine | undefined;
+        for (const tasks of this.snapshots.values()) {
+            for (const task of tasks) {
+                if (/[xX]/.test(task.state) || task.text !== label) continue;
+                if (match) return;
+                match = task;
+            }
+        }
+        if (match) this.queryClicks.set(match, deadline);
+    }
     private report(error: unknown): void {
         if (this.stopped) return;
         console.error('Media Capture task log:', error);
         new Notice(t('任务完成记录失败：{0}', errorMessage(error)));
     }
     private snapshot(path: string, source: string): void {
-        this.snapshots.set(path, parseTasks(source).length ? source : '');
+        this.snapshots.set(path, parseTasks(source));
         if (!source.includes('☑️')) return;
         for (const line of source.split('\n')) {
             const target = taskLogTarget(line);
@@ -93,16 +106,20 @@ export class TaskCompletionSession extends Component {
                 if (!input.closest('.task-list-item, .HyperMD-task-line')) return;
                 if (input.closest('.metadata-container, .modal, .block-language-dataviewjs, [data-rewarder-ignore]')) return;
                 const deadline = Date.now() + 5000;
-                const file = this.clickFile(input) ?? workspace.getActiveFile();
-                if (file) this.editorChanges.set(file.path, deadline);
-                if (input.closest(CROSS_FILE_TASK_SELECTOR)) {
-                    const embedSrc = input.closest('.internal-embed')?.getAttribute('src')?.split('#')[0]?.trim();
-                    const embedded = embedSrc && !input.closest(QUERY_TASK_SELECTOR)
-                        ? this.plugin.app.metadataCache?.getFirstLinkpathDest(embedSrc, file?.path ?? '') ?? null
-                        : null;
-                    if (embedded) this.editorChanges.set(embedded.path, deadline);
-                    else this.crossFileClickUntil = deadline;
+                if (input.closest(QUERY_TASK_SELECTOR)) {
+                    const row = input.closest('.task-list-item');
+                    if (row) this.matchQuery(row, deadline);
+                    return;
                 }
+                const file = this.clickFile(input) ?? workspace.getActiveFile();
+                const embed = input.closest('.internal-embed, .markdown-embed');
+                if (embed) {
+                    const src = embed.getAttribute('src')?.split('#')[0]?.trim();
+                    const target = src && this.plugin.app.metadataCache.getFirstLinkpathDest(src, file?.path ?? '');
+                    if (target) this.editorChanges.set(target.path, deadline);
+                    return;
+                }
+                if (file) this.editorChanges.set(file.path, deadline);
             }, { capture: true });
         };
         watch(workspace.rootSplit.doc);
@@ -119,8 +136,8 @@ export class TaskCompletionSession extends Component {
         this.registerEvent(vault.on('modify', file => {
             if (!isMarkdownFile(file)) return;
             const now = Date.now();
-            const local = now <= (this.editorChanges.get(file.path) || 0) || now <= this.crossFileClickUntil;
-            this.queue = this.queue.then(() => this.changed(file, local)).catch(error => this.report(error));
+            const local = now <= (this.editorChanges.get(file.path) || 0);
+            this.queue = this.queue.then(() => this.changed(file, local, now)).catch(error => this.report(error));
         }));
         this.registerEvent(vault.on('create', file => {
             if (!isMarkdownFile(file)) return;
@@ -141,23 +158,28 @@ export class TaskCompletionSession extends Component {
             if (previous !== undefined) this.snapshots.set(file.path, previous);
         }));
     }
-    async changed(file: TFile, local: boolean): Promise<void> {
+    async changed(file: TFile, local: boolean, eventTime = Date.now()): Promise<void> {
         if (this.stopped) return;
         const before = this.snapshots.get(file.path);
-        const after = await this.plugin.app.vault.read(file);
-        this.snapshot(file.path, after);
-        if (before === undefined || !local) return;
-        const tasks = completedTasks(before, after);
-        if (!tasks.length) return;
-        if (this.config().skipTodayTaskLog && await isTodayTaskDailyNote(this.plugin.app, file.path)) return;
+        const source = await this.plugin.app.vault.read(file);
+        if (this.stopped) return;
+        this.snapshot(file.path, source);
+        if (!before?.length) return;
+        const eligible = local ? before : before.filter(task => eventTime <= (this.queryClicks.get(task) ?? 0));
+        if (!eligible.length) return;
+        const tasks = completedTasks(eligible, this.snapshots.get(file.path)!);
+        if (tasks.length) await this.record(file, tasks);
+    }
+    async record(file: TFile, tasks: TaskLine[]): Promise<void> {
+        if (this.stopped) return;
+        const target = await taskDailyNote(this.plugin.app, this.config().skipTodayTaskLog ? file.path : undefined);
+        if (!target) return;
         for (const task of tasks) {
             if (this.stopped) return;
-            await this.record(file, task);
+            await this.writeEntry(file, task, target.file, target.folder, target.time);
         }
     }
-    async record(file: TFile, task: TaskLine): Promise<void> {
-        if (this.config().skipTodayTaskLog && await isTodayTaskDailyNote(this.plugin.app, file.path)) return;
-        if (this.stopped) return;
+    private async writeEntry(file: TFile, task: TaskLine, daily: TFile, folder: string, time: string): Promise<void> {
         const { vault } = this.plugin.app;
         let id = task.id;
         let found = false;
@@ -170,19 +192,18 @@ export class TaskCompletionSession extends Component {
             const lines = source.split('\n');
             if (!current.id) lines[current.line] = `${lines[current.line]!.trimEnd()} ^${id}`;
             const updated = lines.join('\n');
-            this.snapshots.set(file.path, updated);
+            this.snapshot(file.path, updated);
             return updated;
         });
         if (!found || !id || this.stopped) return;
-        const { file: daily, folder } = await taskDailyNote(this.plugin.app);
         const target = `${file.path.replace(/\.md$/, '')}#^${id}`;
-        const line = `☑️${task.text} ([[${target}|${file.basename}]]) - ${currentMoment().format('HH:mm')}`;
+        const line = `☑️${task.text} ([[${target}|${file.basename}]]) - ${time}`;
         const paths = this.logPaths.get(target) ?? new Set<string>();
         // Save first, so a failed write cannot erase the previous completion.
         await vault.process(daily, source => {
             if (this.stopped) return source;
             const updated = insertLog(withoutTaskLog(source, target), this.config().taskLogHeading, line);
-            this.snapshots.set(daily.path, updated);
+            this.snapshot(daily.path, updated);
             return updated;
         });
         paths.add(daily.path);
@@ -197,7 +218,7 @@ export class TaskCompletionSession extends Component {
             await vault.process(note, source => {
                 if (this.stopped) return source;
                 const updated = withoutTaskLog(source, target);
-                this.snapshots.set(note.path, updated);
+                this.snapshot(note.path, updated);
                 return updated;
             });
             paths.delete(path);

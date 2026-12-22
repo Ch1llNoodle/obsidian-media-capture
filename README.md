@@ -12,7 +12,7 @@ Core podcast and video capture works without an account, API key, Dataview, or T
 ##### Built-in (no companion pages required)
 
 - **Podcast & video capture:** Fetches titles, show/channel metadata, and validated local covers from Xiaoyuzhou, Apple Podcasts, Douban, YouTube, and Bilibili. Supports shared logs (`Podcasts.md` / `Videos.md`), individual notes, or one file per show/channel, customizable write rules and Markdown templates, work associations, optional Daily note links, cross-platform podcast episode deduplication, **Repair missing covers**, and **Apply note template** (with preview and `.media-capture-backup` copies). In-vault playback requires a compatible player configured separately.
-- **Task completion log:** Records completed Markdown tasks with their source link and timestamp into today’s note using core **Daily notes** settings. Unchecking keeps the entry; completing again updates its timestamp.
+- **Task completion log:** Records completed Markdown tasks with their source link and timestamp into today’s note using core **Daily notes** settings. Unchecking keeps the entry; completing again updates its timestamp. Enable **Skip tasks in today’s daily note** to leave tasks in today’s note untouched. For Tasks and Dataview queries, logging requires a unique match between the displayed text and an open task. If two tasks look alike, check the task in its source note.
 
 ##### Optional modules
 

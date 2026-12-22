@@ -8,18 +8,12 @@ interface MomentLike {
     format(pattern?: string): string;
 }
 
-interface DailyNoteTarget {
-    path: string;
-    folder: string;
-    date: MomentLike;
-    options: Record<string, unknown>;
-}
-
-export function currentMoment(): MomentLike {
+function currentMoment(): MomentLike {
     return (moment as unknown as () => MomentLike)();
 }
 
-async function taskDailyNoteTarget(app: App): Promise<DailyNoteTarget> {
+/** Resolve the core Daily notes configuration once per batch, before editing task sources. */
+export async function taskDailyNote(app: App, skipPath?: string): Promise<{ file: TFile; folder: string; time: string } | null> {
     const adapter = app.vault.adapter;
     const config = normalizePath(`${app.vault.configDir}/daily-notes.json`);
     if (!await adapter.exists(config)) throw new Error(t('请先配置 Obsidian 的日记功能。'));
@@ -28,21 +22,12 @@ async function taskDailyNoteTarget(app: App): Promise<DailyNoteTarget> {
     const date = currentMoment();
     const format = typeof options.format === 'string' && options.format.trim() ? options.format : 'YYYY-MM-DD';
     const path = vaultPath([folder, `${date.format(format)}.md`].filter(Boolean).join('/'), '.md', app.vault.configDir);
-    return { path, folder, date, options };
-}
-
-export async function isTodayTaskDailyNote(app: App, filePath: string): Promise<boolean> {
-    const { path } = await taskDailyNoteTarget(app);
-    return normalizePath(filePath) === path;
-}
-
-/** Daily-note paths and templates belong to the core Daily notes configuration. */
-export async function taskDailyNote(app: App): Promise<{ file: TFile; folder: string }> {
-    const { path, folder, date, options } = await taskDailyNoteTarget(app);
+    if (skipPath && normalizePath(skipPath) === path) return null;
+    const time = date.format('HH:mm');
     const existing = app.vault.getAbstractFileByPath(path);
     if (existing) {
         if (!isMarkdownFile(existing)) throw new Error(t('目标不是 Markdown 文件：{0}', path));
-        return { file: existing, folder };
+        return { file: existing, folder, time };
     }
     let content = '';
     if (typeof options.template === 'string' && options.template.trim()) {
@@ -56,10 +41,10 @@ export async function taskDailyNote(app: App): Promise<{ file: TFile; folder: st
     }
     const parent = path.slice(0, path.lastIndexOf('/'));
     if (path.includes('/')) await ensureFolder(app.vault, parent);
-    try { return { file: await app.vault.create(path, content), folder }; }
+    try { return { file: await app.vault.create(path, content), folder, time }; }
     catch (error) {
         const created = app.vault.getAbstractFileByPath(path);
-        if (isMarkdownFile(created)) return { file: created, folder };
+        if (isMarkdownFile(created)) return { file: created, folder, time };
         throw error;
     }
 }

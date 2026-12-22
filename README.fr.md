@@ -12,7 +12,7 @@ La capture de base fonctionne sans compte, sans clé API, ni Dataview ou Templat
 ##### Intégrées (sans pages complémentaires)
 
 - **Capture de podcasts et vidéos :** récupère titres, informations d’émission/chaîne et couvertures locales vérifiées depuis Xiaoyuzhou, Apple Podcasts, Douban, YouTube et Bilibili. Prend en charge un journal partagé (`Podcasts.md` / `Videos.md`), des notes individuelles ou un fichier par émission/chaîne, des règles d’écriture et modèles Markdown personnalisés, les associations d’œuvres, les liens quotidiens facultatifs, la déduplication d’un même épisode de podcast entre plateformes, la réparation des couvertures manquantes et **Appliquer le modèle aux notes existantes** (avec aperçu et sauvegarde `.media-capture-backup`). La lecture dans Obsidian nécessite un lecteur compatible configuré séparément.
-- **Journal des tâches :** enregistre les tâches Markdown cochées avec leur lien source et leur horodatage dans la note du jour selon les réglages des **Notes quotidiennes** principales. Décocher conserve l’entrée ; terminer à nouveau actualise l’heure.
+- **Journal des tâches :** enregistre les tâches Markdown cochées avec leur lien source et leur horodatage dans la note du jour selon les réglages des **Notes quotidiennes** principales. Décocher conserve l’entrée ; terminer à nouveau actualise l’heure. Activez **Ignorer les tâches de la note du jour** pour éviter d’y ajouter un identifiant de bloc ou une entrée. Dans les requêtes Tasks et Dataview, le texte affiché doit correspondre à une seule tâche ouverte. En cas de doublon, cochez la tâche dans la note source.
 
 ##### Modules facultatifs
 

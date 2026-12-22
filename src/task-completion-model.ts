@@ -33,11 +33,10 @@ export function parseTasks(source: string): TaskLine[] {
     return tasks;
 }
 
-export function completedTasks(before: string, after: string): TaskLine[] {
-    const previous = parseTasks(before);
+export function completedTasks(previous: TaskLine[], after: TaskLine[]): TaskLine[] {
     const byId = new Map(previous.filter(item => item.id).map(item => [item.id, item]));
     const byKey = new Map(previous.map(item => [item.key, item]));
-    return parseTasks(after).filter(task => {
+    return after.filter(task => {
         const prior = (task.id ? byId.get(task.id) : undefined) ?? byKey.get(task.key);
         return prior && !/[xX]/.test(prior.state) && /[xX]/.test(task.state);
     });
