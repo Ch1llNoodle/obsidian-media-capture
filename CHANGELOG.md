@@ -2,6 +2,23 @@
 
 All notable changes to Media Capture are documented in this file.
 
+## [1.1.2] - 2026-12-22
+
+### Added
+- Ready-to-open offline `sample.zip` release asset (for Obsidian `1.13.1+`, bundling SHA-256-pinned Dataview, Templater, and Maps alongside Media Capture) with five-language Workbench pages (`zh-CN`, `en`, `fr`, `ja`, `de`) and offline demo data.
+- Safe **Keep only this language** cleanup option in the sample Workbench that verifies SHA-256 digests against packaged pages (`scripts/pages.json`), skips modified user files, and moves only unmodified example pages to local vault trash.
+- Unified request wrapper (`src/request.ts`) with a 15-second timeout and pre/post active module checks, plus shared `pageGuard` pagination validation (`src/pagination.ts`).
+
+### Changed
+- Consolidated sample Douban collection storage into shared `Capture Sample/data/Collection.md`, unified Daily/Templater templates into shared `Capture Sample/templates/`, and modularized sample tracker views into per-module scripts.
+- Moved bundled `qrcode-generator` into `dependencies`, upgraded `fflate` and `eslint-plugin-obsidianmd` with lockfile overrides to resolve all 19 `npm audit` advisories, and enforced runtime and high-severity audits in CI and releases.
+- Split the GitHub release workflow into a read-only `build` job and a least-privilege `release` job with all Actions pinned to immutable commit SHAs, made `styles.css` consistently required, and removed the deprecated `saveSettings()` wrapper.
+
+### Fixed
+- Stopped in-flight paginated service requests (YouTube playlists, WeRead notebooks/reviews, and Douban requests) immediately when a module is disabled or the plugin unloads.
+- Rejected stalled, duplicate, or truncated pagination in YouTube playlists and WeRead sync instead of returning duplicated or incomplete results.
+- Hardened cover image caching with concurrency limits, request and decode timeouts, and maximum image dimension/megapixel bounds before writing to the vault.
+
 ## [1.1.1] - 2026-12-21
 
 ### Added
