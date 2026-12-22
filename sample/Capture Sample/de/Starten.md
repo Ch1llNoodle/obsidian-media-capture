@@ -3,7 +3,7 @@
 > [!tip] [[Capture Sample/de/Arbeitsbereich|Arbeitsbereich öffnen]]
 > Wähle **Beispieltag** und **Rückblick**. Die Woche umfasst 19 gelesene Seiten. Schließe die Aufgabe vom Vortag ab. Öffne unter Werke die Verknüpfung von Signal zu Orbit. Suche unter Wissen nach `optics` und öffne die Notiz in geteilter Ansicht.
 
-[[Capture Sample/Start|English]] · [[Capture Sample/zh-CN/开始使用|简体中文]] · [[Capture Sample/fr/Demarrer|Français]] · [[Capture Sample/ja/はじめに|日本語]] · [[Capture Sample/de/Starten|Deutsch]]
+[[README|Languages]]
 
 Im Beispiel-Vault sind Plugins, Module und Pfade eingerichtet. Die Installationsschritte gelten für die Übernahme in einen anderen Vault.
 

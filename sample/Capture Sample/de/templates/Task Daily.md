@@ -1,3 +1,0 @@
-### Beispiel-Tagesnotiz
-
-## Notes

@@ -1,3 +1,0 @@
-### Note quotidienne exemple
-
-## Notes

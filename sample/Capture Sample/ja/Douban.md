@@ -3,7 +3,7 @@
 [[Capture Sample/ja/ワークスペース|ワークスペース]] [[Capture Sample/ja/はじめに|使い方]]
 
 ```dataviewjs
-await dv.view("Capture Sample/scripts/demo", { module: "douban", lang: "ja", path: dv.current().file.path });
+await dv.view("Capture Sample/scripts/demo", { module: "douban", lang: "ja" });
 ```
 
 > [!info]- 使い方
@@ -13,14 +13,4 @@ await dv.view("Capture Sample/scripts/demo", { module: "douban", lang: "ja", pat
 >
 > 上記のパスは Capture Sample からの相対パスです。
 
-<!-- douban:start -->
-
-<!-- douban:end -->
-
-#### 個別の項目
-
-<!-- douban:items -->
-
-<!-- douban:/items -->
-
-### メモ
+![[Capture Sample/data/Collection]]

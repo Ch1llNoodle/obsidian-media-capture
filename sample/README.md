@@ -19,14 +19,14 @@
 >
 > 示例库已开启 Dataview JavaScript 查询，脚本可以读写笔记。请单独使用这个库，避免将配置覆盖到个人库。若看到代码块，请检查第三方插件是否启用、是否保留了 `.obsidian`，再切换到阅读视图。
 >
-> 需要账号的服务仍要在「服务连接」里登录或填写自己的密钥。同步、搜索、地图瓦片和远程图片可能联网。任务日志与工作台日记共用 `Capture Sample/daily`。默认使用中文日记模板，各语言页面共用数据。
+> 需要账号的服务仍要在「服务连接」里登录或填写自己的密钥。同步、搜索、地图瓦片和远程图片可能联网。任务日志与工作台日记共用 `Capture Sample/daily`。各语言共用日记模板和收藏记录。工作台的「仅保留当前语言」会列出未修改的其他语言页面，确认后将它们移至库内回收站。
 
 > [!note]- English
 > Open the extracted `sample` folder as a vault in Obsidian 1.13.1 or later. Keep the hidden `.obsidian` folder. Allow community plugins only if you trust the included plugins and scripts.
 >
 > Select **Example day → Review** and choose the pages metric. The weekly total is 19. Try journaling, tasks and tracking offline.
 >
-> Dataview JavaScript queries are enabled and scripts can edit notes. Keep this vault separate. If you see code instead of controls, check that community plugins are enabled and open Reading view. Online services need your own credentials. Maps and remote images may contact external servers. All languages share the same data. Daily notes use Chinese templates by default.
+> Dataview JavaScript queries are enabled and scripts can edit notes. Keep this vault separate. If you see code instead of controls, check that community plugins are enabled and open Reading view. Online services need your own credentials. Maps and remote images may contact external servers. All languages share the same data. The workbench lists unchanged pages in other languages before moving them to the vault trash. All languages use the same templates and collection.
 
 > [!note]- Français
 > Ouvrez le dossier `sample` extrait comme coffre dans Obsidian 1.13.1 ou supérieur. Gardez le dossier caché `.obsidian`. Autorisez les extensions uniquement si vous faites confiance aux extensions et aux scripts fournis.

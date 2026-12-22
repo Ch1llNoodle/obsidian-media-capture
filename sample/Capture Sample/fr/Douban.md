@@ -3,7 +3,7 @@
 [[Capture Sample/fr/Bureau|Bureau]] [[Capture Sample/fr/Demarrer|Guide]]
 
 ```dataviewjs
-await dv.view("Capture Sample/scripts/demo", { module: "douban", lang: "fr", path: dv.current().file.path });
+await dv.view("Capture Sample/scripts/demo", { module: "douban", lang: "fr" });
 ```
 
 > [!info]- Mode d’emploi
@@ -13,14 +13,4 @@ await dv.view("Capture Sample/scripts/demo", { module: "douban", lang: "fr", pat
 >
 > Les chemins ci-dessus sont relatifs à Capture Sample.
 
-<!-- douban:start -->
-
-<!-- douban:end -->
-
-#### Entrées individuelles
-
-<!-- douban:items -->
-
-<!-- douban:/items -->
-
-### Notes
+![[Capture Sample/data/Collection]]

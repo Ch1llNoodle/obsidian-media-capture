@@ -2,7 +2,7 @@
 
 [[Capture Sample/de/Arbeitsbereich|Arbeitsbereich]] [[Capture Sample/de/Starten|Anleitung]]
 
-1. Aktiviere das Obsidian-Kern-Plugin Tägliche Notizen und konfiguriere Ordner, Datumsformat und Vorlage. Um dieses Beispiel getrennt zu halten, verwende Capture Sample/daily, YYYY-MM-DD und Capture Sample/de/templates/Task Daily. Bestehende Einstellungen für Tägliche Notizen können ebenfalls beibehalten werden.
+1. Aktiviere das Obsidian-Kern-Plugin Tägliche Notizen und konfiguriere Ordner, Datumsformat und Vorlage. Um dieses Beispiel getrennt zu halten, verwende Capture Sample/daily, YYYY-MM-DD und Capture Sample/templates/Task Daily. Bestehende Einstellungen für Tägliche Notizen können ebenfalls beibehalten werden.
 2. Aktiviere Aufgabenabschluss-Protokoll in Capture. Stelle die Überschrift passend zur Vorlage auf ## Notes ein.
 3. Hake die Aufgabe unten ab und öffne dann die heutige Tagesnotiz. Ihr Text, der Quelllink und die Uhrzeit erscheinen unter Notes.
 

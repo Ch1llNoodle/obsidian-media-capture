@@ -216,7 +216,9 @@
     "将其他语言示例（{0} 个文件）移至回收站？": "Move other language examples ({0} files) to trash?",
     "确认移至回收站": "Move to trash",
     "取消": "Cancel",
-    "已将其他语言示例（{0} 个文件）移至回收站。": "Moved other language examples ({0} files) to trash."
+    "已将其他语言示例（{0} 个文件）移至回收站。": "Moved other language examples ({0} files) to trash.",
+    "查看文件": "View files",
+    "已保留 {0} 个修改过的页面。": "Kept {0} modified pages."
   },
   "fr": {
     "阅读（分钟）": "Lecture (min)",
@@ -435,7 +437,9 @@
     "将其他语言示例（{0} 个文件）移至回收站？": "Déplacer les autres langues ({0} fichiers) vers la corbeille ?",
     "确认移至回收站": "Déplacer vers la corbeille",
     "取消": "Annuler",
-    "已将其他语言示例（{0} 个文件）移至回收站。": "Autres langues déplacées vers la corbeille ({0} fichiers)."
+    "已将其他语言示例（{0} 个文件）移至回收站。": "Autres langues déplacées vers la corbeille ({0} fichiers).",
+    "查看文件": "Voir les fichiers",
+    "已保留 {0} 个修改过的页面。": "{0} pages modifiées conservées."
   },
   "ja": {
     "阅读（分钟）": "読書（分）",
@@ -654,7 +658,9 @@
     "将其他语言示例（{0} 个文件）移至回收站？": "他の言語のサンプル（{0} ファイル）をゴミ箱へ移動しますか？",
     "确认移至回收站": "ゴミ箱へ移動",
     "取消": "キャンセル",
-    "已将其他语言示例（{0} 个文件）移至回收站。": "他の言語のサンプル（{0} ファイル）をゴミ箱へ移動しました。"
+    "已将其他语言示例（{0} 个文件）移至回收站。": "他の言語のサンプル（{0} ファイル）をゴミ箱へ移動しました。",
+    "查看文件": "ファイルを表示",
+    "已保留 {0} 个修改过的页面。": "変更済みの {0} ページを保持しました。"
   },
   "de": {
     "阅读（分钟）": "Lesen (Min.)",
@@ -873,6 +879,8 @@
     "将其他语言示例（{0} 个文件）移至回收站？": "Andere Sprachbeispiele ({0} Dateien) in den Papierkorb verschieben?",
     "确认移至回收站": "In den Papierkorb",
     "取消": "Abbrechen",
-    "已将其他语言示例（{0} 个文件）移至回收站。": "Andere Sprachbeispiele ({0} Dateien) in den Papierkorb verschoben."
+    "已将其他语言示例（{0} 个文件）移至回收站。": "Andere Sprachbeispiele ({0} Dateien) in den Papierkorb verschoben.",
+    "查看文件": "Dateien anzeigen",
+    "已保留 {0} 个修改过的页面。": "{0} geänderte Seiten behalten."
   }
 }

@@ -40,9 +40,8 @@ function fixture(request=async()=>{throw Error('Unexpected request');}) {
     },workspace:{trigger(){},getLeaf:()=>({openFile:async file=>opened.push(file.path)})},metadataCache:{getFileCache:file=>({frontmatter:metadata[file?.path]})},
         fileManager:{processFrontMatter:async(file,change)=>change(metadata[file.path]??={})}};
     const api=attach(app,async options=>{requests++;return request(options);},{tmdbToken:'test',amapKey:'test',maimemoToken:'test',doubanCookie:'dbcl2="1:sample"',wereadApiKey:'wrk-synthetic-sample'});
-    const doubanPaths={en:'Capture Sample/Douban.md',fr:'Capture Sample/fr/Douban.md',ja:'Capture Sample/ja/Douban.md',de:'Capture Sample/de/Douban.md',zh:'Capture Sample/zh-CN/豆瓣收藏.md'};
     const elCalls=[];
-    const view=async (module,lang='zh')=>{const root=element();await run(app,{container:root,paragraph:text=>root.createEl('p',{text}),el:(tag,text,options)=>{elCalls.push({tag,text,options});return (options?.container??root).createEl(tag,{text});},view:async(name,input)=>{const body=fs.readFileSync(path.join(sample,name.slice('Capture Sample/'.length),'view.js'),'utf8');await new AsyncFunction('app','dv','input',body)(app,{container:root},input);}},{module,lang,path:doubanPaths[lang]??doubanPaths.zh});return root;};
+    const view=async (module,lang)=>{const root=element();const dv={container:root,paragraph:text=>root.createEl('p',{text}),el:(tag,text,options)=>{elCalls.push({tag,text,options});return (options?.container??root).createEl(tag,{text});},view:async(name,input)=>{const body=fs.readFileSync(path.join(sample,name.slice('Capture Sample/'.length),'view.js'),'utf8');await new AsyncFunction('app','dv','input',body)(app,dv,input);}};await run(app,dv,{module,lang:lang===null?undefined:lang??'zh'});return root;};
     const button=(root,text)=>all(root).find(node=>node.tag==='button'&&node.text===text);
     const input=(root,name)=>all(root).find(node=>node['aria-label']===name);
     return {...api,app,files,metadata,opened,elCalls,view,button,input,requests:()=>requests};
@@ -64,8 +63,7 @@ test('sample root and omitted language default to English',async()=>{
     assert(fs.existsSync(path.join(sample,'zh-CN','阅读记录.md')));
     assert(!fs.existsSync(path.join(sample,'en')));
     assert(fs.readFileSync(path.join(sample,'templates/Daily.md'),'utf8').includes('Location:'));
-    const f=fixture(),root=element();
-    await run(f.app,{container:root,paragraph:text=>root.createEl('p',{text})},{module:'reading'});
+    const f=fixture(), root=await f.view('reading',null);
     assert(f.input(root,'Book title'));
     assert(f.button(root,'Save reading progress'));
     assert.equal(f.requests(),0);
@@ -114,7 +112,7 @@ test('sample Douban sync preserves text outside its managed region, same-day ord
         if(options.url.includes('doubanio.com')) return {status:404,arrayBuffer:new ArrayBuffer(0)};
         return {status:200,text:'<title>Book collection (0)</title>'};
     });
-    const p='Capture Sample/zh-CN/豆瓣收藏.md',original=fs.readFileSync(path.join(sample,'zh-CN','豆瓣收藏.md'),'utf8');f.files.set(p,original);
+    const p='Capture Sample/data/Collection.md',original=fs.readFileSync(path.join(sample,'data/Collection.md'),'utf8');f.files.set(p,original);
     const root=await f.view('douban');await f.button(root,'同步豆瓣收藏').click();
     const updated=f.files.get(p);
     assert.equal(updated.split('<!-- douban:start -->')[0],original.split('<!-- douban:start -->')[0]);
@@ -149,7 +147,7 @@ test('sample Douban sync supports games and theater collections with synthetic f
         if(options.url.includes('/drama/wish')) return {status:200,text:'<title>Theater</title><div class="nav-user-account"></div><span class="subject-num">1-0&nbsp;/&nbsp;0</span><div class="grid-view"></div>'};
         return {status:200,text:'<title>Empty (0)</title>'};
     });
-    const p='Capture Sample/Douban.md',original=fs.readFileSync(path.join(sample,'Douban.md'),'utf8');f.files.set(p,original);
+    const p='Capture Sample/data/Collection.md',original=fs.readFileSync(path.join(sample,'data/Collection.md'),'utf8');f.files.set(p,original);
     const root=await f.view('douban','en');
     f.input(root,'Collection type').value='game';
     await f.button(root,'Sync Douban collection').click();
@@ -213,9 +211,9 @@ test('sample translations preserve placeholders and translated Daily templates r
     }
     const f=fixture();Object.keys(f.config.dailySources).forEach(key=>{f.config.dailySources[key]='none';});
     for(const lang of ['en','fr','ja','de']) {
-        const template=readDailyTemplate(lang==='en'?'':lang,'templates/Daily.md');
+        const template=readDailyTemplate('templates/Daily.md');
         const render=new AsyncFunction('app','tp','let tR="";'+template+';return tR;');
-        const result=await render(f.app,{file:{title:'2026-11-16'}});
+        const result=await render(f.app,{file:{title:'2026-11-16'},obsidian:{getLanguage:()=>lang}});
         assert(result.includes('## Notes'),lang);
         assert(/[🌑🌒🌓🌔🌕🌖🌗🌘]/u.test(result),`${lang}: expected offline fallback moon`);
         if(lang!=='ja') assert(!/[\u3400-\u9fff]/.test(result),lang);
@@ -282,8 +280,8 @@ test('sample Study replaces counts, preserves activity at zero and retains data 
     }
 });
 
-test('sample Daily source guides point to the template directory of their language',()=>{
-    for(const [page,directory] of [['Daily-sources.md','templates'],['fr/Daily-sources.md','fr/templates'],['ja/デイリーソース.md','ja/templates'],['de/Daily-Quellen.md','de/templates'],['zh-CN/日记来源.md','zh-CN/templates']]) {
+test('sample Daily source guides point to the shared template directory',()=>{
+    for(const [page,directory] of [['Daily-sources.md','templates'],['fr/Daily-sources.md','templates'],['ja/デイリーソース.md','templates'],['de/Daily-Quellen.md','templates'],['zh-CN/日记来源.md','templates']]) {
         assert(fs.readFileSync(path.join(sample,page),'utf8').includes('Capture Sample/'+directory),page);
         assert(fs.existsSync(path.join(sample,directory,'Daily.md')));
     }
@@ -406,8 +404,9 @@ test('sample link import deduplicates and preserves the sample on a blocked resp
         ['fr','fr/Douban','Lien Douban','Ajouter une entrée'], ['ja','ja/Douban','豆瓣の項目リンク','項目を追加'],
         ['de','de/Douban','Douban-Link','Eintrag hinzufügen'],
     ]) {
-        const p = 'Capture Sample/' + note + '.md';
-        const original = fs.readFileSync(path.join(sample, note + '.md'), 'utf8');
+        assert.match(fs.readFileSync(path.join(sample, note + '.md'), 'utf8'), /!\[\[Capture Sample\/data\/Collection\]\]/);
+        const p = 'Capture Sample/data/Collection.md';
+        const original = fs.readFileSync(path.join(sample, 'data/Collection.md'), 'utf8');
         f.files.set(p, original); html = '<h1>Test game</h1>';
         const root = await f.view('douban', lang);
         f.input(root,label).value = 'https://www.douban.com/game/7/';
@@ -514,9 +513,9 @@ test('daily templates keep network data on a single escaped line in every langua
         moon:async()=>null,greeting:async()=>value,poetry:async()=>({title:value,content:value}),
     });
     for(const lang of ['','zh-CN','fr','ja','de']){
-        const template=readDailyTemplate(lang,'templates/Daily.md');
+        const template=readDailyTemplate('templates/Daily.md');
         const render=new AsyncFunction('app','tp','let tR="";'+template+';return tR;');
-        const text=await render(f.app,{file:{title:'2026-11-16'}});
+        const text=await render(f.app,{file:{title:'2026-11-16'},obsidian:{getLanguage:()=>lang}});
         assert(!text.includes('\n### extra') && !text.includes('~~~') && !text.includes('[[link]]') && !text.includes('`inline`'),lang);
         assert(text.includes('&lt;tag&gt;') && text.includes('## Notes'),lang);
     }
@@ -622,8 +621,8 @@ test('sample works support completion, links, daily selection, excerpts, knowled
 test('sample links book identities across services, preserves manual credits and follows renamed notes',async()=>{
     const f=deskFixture();
     f.files.set('Capture Sample/reading/Orbit.md','---\ntitle: Orbit\nauthor:\n  - A\n  - B\n---\n### Notes\nKeep\n');
-    const p='Capture Sample/zh-CN/豆瓣收藏.md';
-    f.files.set(p,fs.readFileSync(path.join(sample,'zh-CN/豆瓣收藏.md'),'utf8'));
+    const p='Capture Sample/data/Collection.md';
+    f.files.set(p,fs.readFileSync(path.join(sample,'data/Collection.md'),'utf8'));
     f.records.services.fetchDoubanItem=async()=>({title:'Orbit',id:'123',kind:'book',author:'Remote',translator:'C',url:'https://book.douban.com/subject/123/'});
     await f.button(await f.view('douban'),'添加条目').click();
     f.records.services.fetchWereadNotebooks=async()=>[{bookId:'w',title:'Orbit',author:'Remote',noteCount:1}];
@@ -663,7 +662,7 @@ test('bundled offline series, courses and place can be reused without credential
 test('sample workbench creates linked notes from sample catalogs and refuses to overwrite an existing note',async()=>{
     const f=deskFixture();
     f.files.set('Capture Sample/Podcasts.md','- 2026-01-06 [Wave](<https://example.org/>) <!-- media-state: completed --> ^apple-42\n');
-    f.files.set('Capture Sample/Douban.md','- 2026-01-06 [Book](<https://book.douban.com/subject/123/>) <!-- douban-state: 在读 --> ^douban-123');
+    f.files.set('Capture Sample/data/Collection.md','- 2026-01-06 [Book](<https://book.douban.com/subject/123/>) <!-- douban-state: 在读 --> ^douban-123');
     const root=await f.view('desk');
     await f.button(root,'作品').click();
     const buttons=()=>all(root).filter(n=>n.tag==='button'&&n.text==='创建摘抄笔记');
@@ -762,88 +761,35 @@ test('sample workbench uses the same generic fields and activities in every loca
     assert.equal(f.requests(),0);
 });
 
-test('sample workbench trashes other language examples on confirmation and silently updates sample template config', async()=>{
+test('only unchanged packaged pages move to local trash, never records, folders or changed pages',async()=>{
     const f=deskFixture();
-    const manifestFiles=fs.readFileSync(path.join(sample,'../../scripts/sample-files.txt'),'utf8').trim().split(/\r?\n/);
-    for (const rel of manifestFiles) {
-        const full='Capture Sample/'+rel;
-        if (!f.files.has(full)) f.files.set(full,'sample:'+rel);
+    const {pageIndex}=await import('../scripts/sample-vault.mjs');
+    const names=fs.readFileSync(path.join(sample,'../../scripts/sample-files.txt'),'utf8').trim().split(/\r?\n/);
+    const packed={};
+    for(const name of names.filter(n=>n.endsWith('.md'))){
+        const key='Capture Sample/'+name;
+        const value=fs.readFileSync(path.join(sample,name),'utf8');
+        packed['sample/'+key]=value.replace(/\r?\n/g,'\r\n');
+        f.files.set(key,value.replace(/\r\n/g,'\n'));
     }
-    f.files.set('Capture Sample/fr/Personal.md','user note');
-    const folders=new Set(['Capture Sample/zh-CN','Capture Sample/zh-CN/templates','Capture Sample/templates',
-        'Capture Sample/fr','Capture Sample/fr/templates','Capture Sample/ja','Capture Sample/ja/templates',
-        'Capture Sample/de','Capture Sample/de/templates']);
-    const trashed=[];
-    const configFiles=new Map([
-        ['.obsidian/daily-notes.json', JSON.stringify({ folder:'Capture Sample/daily', format:'YYYY-MM-DD', template:'Capture Sample/zh-CN/templates/Task Daily', autorun:false }, null, 2)+'\n'],
-        ['.obsidian/plugins/templater-obsidian/data.json', JSON.stringify({ templates_folder:'Capture Sample/zh-CN/templates', trigger_on_file_creation:false }, null, 2)+'\n'],
-    ]);
-    const dailyOpts={ template:'Capture Sample/zh-CN/templates/Task Daily' };
-    const templaterPlugin={ settings:{ templates_folder:'Capture Sample/zh-CN/templates' } };
-    f.app.vault.configDir='.obsidian';
-    f.app.internalPlugins={ getPluginById: id => id==='daily-notes' ? { instance:{ options: dailyOpts } } : null };
-    f.app.plugins.plugins['templater-obsidian']=templaterPlugin;
-    const origRead=f.app.vault.adapter.read;
-    f.app.vault.adapter={
-        exists: async p => configFiles.has(p),
-        read: async p => configFiles.has(p) ? configFiles.get(p) : origRead(p),
-        write: async (p, text) => { configFiles.set(p, text); },
-    };
-    const origGet=f.app.vault.getAbstractFileByPath;
-    f.app.vault.getAbstractFileByPath=p=>{
-        if (folders.has(p)) {
-            const prefix=p+'/';
-            const children=[...[...f.files.keys()].filter(k=>k.startsWith(prefix)), ...[...folders].filter(k=>k.startsWith(prefix))];
-            return { path:p, children };
-        }
-        return origGet(p);
-    };
-    f.app.fileManager.trashFile=async item=>{
-        trashed.push(item.path);
-        if (Array.isArray(item.children)) folders.delete(item.path);
-        else f.files.delete(item.path);
-    };
+    const pages=pageIndex(packed);
+    assert.deepEqual(Object.values(pages).map(x=>Object.keys(x).length),[11,11,11,11,11]);
+    f.files.set('Capture Sample/scripts/pages.json', JSON.stringify(pages));
+    const collection='Capture Sample/data/Collection.md';
+    f.files.set(collection,'My books');
+    f.files.set('Capture Sample/fr/Personal.md','Keep');
+    f.files.set('Capture Sample/fr/Douban.md','Edited');
+    let count=0;
+    f.app.vault.trash=async(file,system)=>{assert.equal(system,false);assert.ok(file.path.endsWith('.md'));f.files.delete(file.path);count++};
     const root=await f.view('desk','en');
-    assert(f.button(root,'Keep only this language'));
     await f.button(root,'Keep only this language').click();
-    assert(all(root).some(n=>n.text==='Move other language examples (52 files) to trash?'));
     await f.button(root,'Cancel').click();
-    assert.equal(trashed.length,0);
+    assert.equal(count,0);
     await f.button(root,'Keep only this language').click();
+    f.files.set('Capture Sample/de/Douban.md','Edited after confirmation');
     await f.button(root,'Move to trash').click();
-    assert.equal(trashed.filter(p=>p.endsWith('.md')).length,52);
+    assert.equal(count,42);
+    for(const name of ['fr/Personal.md','fr/Douban.md','de/Douban.md','Workbench.md','templates/Daily.md','templates/Task Daily.md'])assert(f.files.has('Capture Sample/'+name),name);
+    assert.equal(f.files.get(collection),'My books');
     assert(!f.files.has('Capture Sample/zh-CN/工作台.md'));
-    assert(!f.files.has('Capture Sample/ja/ワークスペース.md'));
-    assert(!f.files.has('Capture Sample/de/Arbeitsbereich.md'));
-    assert(!folders.has('Capture Sample/zh-CN'));
-    assert(!folders.has('Capture Sample/ja'));
-    assert(!folders.has('Capture Sample/de'));
-    assert(f.files.has('Capture Sample/fr/Personal.md'));
-    assert(folders.has('Capture Sample/fr'));
-    assert(f.files.has('Capture Sample/Workbench.md'));
-    assert(f.files.has('Capture Sample/templates/Task Daily.md'));
-    assert(f.files.has('Capture Sample/Places.base'));
-    assert(f.files.has('Capture Sample/reading/Orbit.md'));
-    assert.equal(JSON.parse(configFiles.get('.obsidian/daily-notes.json')).template,'Capture Sample/templates/Task Daily');
-    assert.equal(JSON.parse(configFiles.get('.obsidian/plugins/templater-obsidian/data.json')).templates_folder,'Capture Sample/templates');
-    assert.equal(dailyOpts.template,'Capture Sample/templates/Task Daily');
-    assert.equal(templaterPlugin.settings.templates_folder,'Capture Sample/templates');
-    assert(!f.button(root,'Keep only this language'));
-    assert.equal(all(root).find(n=>n.attr?.role==='status').textContent,'Moved other language examples (52 files) to trash.');
-
-    // Personal vault template configs outside Capture Sample remain untouched.
-    const f2=deskFixture();
-    f2.files.set('Capture Sample/Workbench.md','en');
-    const personalDaily=JSON.stringify({ template:'Template/Daily' }, null, 2)+'\n';
-    const personalTemplater=JSON.stringify({ templates_folder:'Template' }, null, 2)+'\n';
-    const cfg2=new Map([['.obsidian/daily-notes.json', personalDaily], ['.obsidian/plugins/templater-obsidian/data.json', personalTemplater]]);
-    f2.app.vault.configDir='.obsidian';
-    const origRead2=f2.app.vault.adapter.read;
-    f2.app.vault.adapter={ exists: async p=>cfg2.has(p), read: async p=>cfg2.has(p)?cfg2.get(p):origRead2(p), write: async (p,text)=>{cfg2.set(p,text);} };
-    f2.app.fileManager.trashFile=async item=>{ f2.files.delete(item.path); };
-    const root2=await f2.view('desk','zh');
-    await f2.button(root2,'仅保留当前语言').click();
-    await f2.button(root2,'确认移至回收站').click();
-    assert.equal(cfg2.get('.obsidian/daily-notes.json'), personalDaily);
-    assert.equal(cfg2.get('.obsidian/plugins/templater-obsidian/data.json'), personalTemplater);
 });

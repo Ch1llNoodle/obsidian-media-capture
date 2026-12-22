@@ -6,7 +6,7 @@ import { zipSync, unzipSync } from 'fflate';
 import { projectRoot, readManifest, releaseDirectory } from './artifacts.mjs';
 
 const root = 'Capture Sample';
-const templates = root + '/zh-CN/templates';
+const templates = root + '/templates';
 const json = value => Buffer.from(JSON.stringify(value, null, 2) + '\n');
 const cache = path.join(projectRoot, 'release/sample-cache');
 const load = name => readFile(path.join(projectRoot, name), 'utf8');
@@ -75,6 +75,19 @@ async function dependency(id, { repo, version, files }, name) {
     return bytes;
 }
 
+// Derive the cleanup index from the same allowlist as the archive.
+export function pageIndex(files) {
+    const pages = {};
+    for (const [path, bytes] of Object.entries(files)) {
+        const page = /^sample\/Capture Sample\/(?:(zh-CN|fr|ja|de)\/)?([^./]+\.md)$/.exec(path);
+        if (!page) continue;
+        const locale = page[1] === 'zh-CN' ? 'zh' : page[1] ?? 'en';
+        const normalized = Buffer.from(bytes).toString('utf8').replace(/\r\n/g, '\n');
+        (pages[locale] ??= {})[page[2]] = createHash('sha256').update(normalized, 'utf8').digest('hex');
+    }
+    return pages;
+}
+
 export async function packSample() {
     const deps = JSON.parse(await load('scripts/sample-plugins.json'));
     const manifest = await readManifest();
@@ -87,6 +100,7 @@ export async function packSample() {
         if (name.includes('..') || !(await lstat(source)).isFile()) throw Error('Invalid sample path ' + name);
         files[key] = await readFile(source);
     }
+    files['sample/' + root + '/scripts/pages.json'] = json(pageIndex(files));
     const prefix = 'sample/.obsidian/';
     for (const [name, value] of Object.entries(config)) files[prefix + name] = json(value);
     for (const id of config['community-plugins.json']) {
