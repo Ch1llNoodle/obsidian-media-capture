@@ -31,6 +31,7 @@ export default class MediaCapture extends Plugin {
             () => { void this.activeSettings; },
             () => this.activeSettings,
             id => this.service.notes.values(id),
+            (name, value) => this.service.setCredential(name, value),
         );
         this.taskLog = new TaskCompletionLog(this, () => this.service.config);
         this.taskLog.configure();

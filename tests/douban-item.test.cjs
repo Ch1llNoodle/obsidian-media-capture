@@ -313,3 +313,78 @@ test('fetchDoubanItem and syncDouban extract book author and optionally strip ed
     assert.equal(capturedResult.entries[0].author, '渤海小吏');
     assert.equal(capturedResult.entries[0].originalTitle, '大唐气象（精装版）（全三册）');
 });
+
+test('Douban validate, item fetch, and sync send unified Chrome User-Agent and persist refreshed auth cookies without clobbering concurrent logins', async () => {
+    const notePath = 'Tracking/Reading.md';
+    let note = '### Reading\n<!-- douban:start -->\n<!-- douban:end -->\n';
+    const vault = {
+        getAbstractFileByPath: p => [notePath, 'Tracking/image'].includes(p) ? { path: p } : null,
+        read: async () => note,
+        process: async (_file, fn) => { note = fn(note); },
+        createFolder: async () => {},
+    };
+    const keys = { doubanCookie: 'bid=b0; dbcl2="42:v1"; ck=c1' };
+    const seen = [];
+    const { records } = attach({ vault }, async ({ url, headers }) => {
+        seen.push({ url, ua: headers['User-Agent'], cookie: headers.Cookie });
+        if (url === 'https://book.douban.com/') {
+            return {
+                status: 200,
+                headers: { 'set-cookie': 'dbcl2="42:v2"; Path=/; HttpOnly, ck=c2; Path=/, ap_v=0,6.0; Path=/' },
+                text: '<div class="nav-user-account"></div>',
+            };
+        }
+        if (url.includes('/people/42/collect?')) {
+            return {
+                status: 200,
+                headers: { 'x-douban-newbid': 'b1', 'set-cookie': 'ck=c3; Path=/' },
+                text: '<title>我的书(0)</title><div class="nav-user-account"></div><ul class="interest-list"></ul>',
+            };
+        }
+        if (url.includes('/people/42/do?') || url.includes('/people/42/wish?')) {
+            return { status: 200, headers: {}, text: '<title>我的书(0)</title><div class="nav-user-account"></div><ul class="interest-list"></ul>' };
+        }
+        if (url === 'https://book.douban.com/subject/123/') {
+            return {
+                status: 200,
+                headers: { 'set-cookie': 'dbcl2="42:v3"; Path=/' },
+                text: '<h1>Sample Book</h1>',
+            };
+        }
+        throw new Error('Unexpected URL: ' + url);
+    }, keys);
+
+    // Explicit cookie validation (e.g. from QR login modal) must NOT mutate stored credential
+    await records.services.validateDoubanLogin('dbcl2="42:candidate"');
+    assert.equal(keys.doubanCookie, 'bid=b0; dbcl2="42:v1"; ck=c1');
+
+    // Sync refreshes cookie from validate response into collect, then from collect into do/wish, and persists latest cookie
+    await records.syncDouban(
+        { kind: 'book', path: notePath, catalogs: [{ path: notePath }], imageFolder: 'Tracking/image' },
+        latest => latest,
+    );
+    assert.equal(keys.doubanCookie, 'bid=b1; dbcl2="42:v2"; ck=c3');
+    const syncCalls = seen.slice(1);
+    const expectedUa = syncCalls[0].ua;
+    assert(expectedUa.includes('Chrome/120.0.0.0'));
+    assert(syncCalls.every(call => call.ua === expectedUa), 'all Douban requests should share the same desktop User-Agent');
+    assert.equal(syncCalls.find(c => c.url.includes('/collect?')).cookie, 'bid=b0; dbcl2="42:v2"; ck=c2');
+    assert.equal(syncCalls.find(c => c.url.includes('/do?')).cookie, 'bid=b1; dbcl2="42:v2"; ck=c3');
+
+    // fetchDoubanItem also persists refreshed cookies
+    await records.services.fetchDoubanItem('https://book.douban.com/subject/123/');
+    assert.equal(keys.doubanCookie, 'bid=b1; dbcl2="42:v3"; ck=c3');
+
+    // Concurrent credential change mid-request must not be overwritten by a stale refresh
+    const raceKeys = { doubanCookie: 'dbcl2="42:before-logout"' };
+    const { records: raceRecords } = attach({ vault }, async () => {
+        raceKeys.doubanCookie = '';
+        return {
+            status: 200,
+            headers: { 'set-cookie': 'dbcl2="42:stale-refresh"; Path=/' },
+            text: '<div class="nav-user-account"></div>',
+        };
+    }, raceKeys);
+    await raceRecords.services.validateDoubanLogin();
+    assert.equal(raceKeys.doubanCookie, '');
+});

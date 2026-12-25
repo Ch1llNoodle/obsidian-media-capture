@@ -22,7 +22,14 @@ function attach(app, requestUrl, keys = {}, noteMetadata = {}) {
     let active = true;
     const api = runtime(requestUrl);
     const config = api.validateSettings({modules:{media:true,tasks:false,series:true,reading:true,places:true,study:true,exercise:true,douban:true,daily:true},dailySources:{location:'tencent',weather:'amap',moon:'wttr',greeting:'deepseek',poetry:'jinrishici'}});
-    const records = new api.CaptureRecords(app, name => keys[name] ?? '', () => { if (!active) throw Error('Capture unloaded'); }, () => config, id => noteMetadata[id]);
+    const records = new api.CaptureRecords(
+        app,
+        name => keys[name] ?? '',
+        () => { if (!active) throw Error('Capture unloaded'); },
+        () => config,
+        id => noteMetadata[id],
+        async (name, value) => { keys[name] = value; },
+    );
     app.plugins.plugins['media-capture'] = {records};
     return {records,config,dispose:()=>{active=false;}};
 }

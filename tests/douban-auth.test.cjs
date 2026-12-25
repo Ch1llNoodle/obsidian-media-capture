@@ -272,3 +272,36 @@ test('DoubanLoginModal validates before saving, preserves old cookie on verifica
     assert.equal(expStatus.textContent, '二维码已过期，请刷新后重试。');
     expiringModal.close();
 });
+
+test('QR login sends unified desktop User-Agent and session cookies, and mergeDoubanCookies safely refreshes auth cookies only', async () => {
+    const { DOUBAN_USER_AGENT, mergeDoubanCookies, startDoubanQrLogin, pollDoubanQrLogin } = loadAuthModule();
+    const seenHeaders = [];
+    const request = async param => {
+        seenHeaders.push(param.headers);
+        if (param.url.includes('qrlogin_code')) {
+            return { status: 200, headers: { 'x-douban-newbid': 'bid-qr-1' }, json: { status: 'success', payload: { code: 'qr-ua' } } };
+        }
+        return { status: 200, headers: {}, json: { status: 'success', payload: { login_status: 'pending' } } };
+    };
+    const session = await startDoubanQrLogin(request);
+    await pollDoubanQrLogin(session, request);
+    assert.equal(seenHeaders[0]['User-Agent'], DOUBAN_USER_AGENT);
+    assert.equal(seenHeaders[1]['User-Agent'], DOUBAN_USER_AGENT);
+    assert.equal(seenHeaders[1].Cookie, 'bid=bid-qr-1');
+
+    const base = 'bid=old-bid; dbcl2="42:token-1"; ck=old-ck';
+    assert.equal(
+        mergeDoubanCookies(base, {
+            'x-douban-newbid': 'new-bid',
+            'set-cookie': 'dbcl2="42:token-2"; Path=/; HttpOnly, ck=new-ck; Path=/, ap_v=0,6.0; Path=/, ll="118281"; Path=/',
+        }),
+        'bid=new-bid; dbcl2="42:token-2"; ck=new-ck',
+    );
+    // Unrelated tracking cookies or unchanged auth cookies do not trigger a write
+    assert.equal(mergeDoubanCookies(base, { 'set-cookie': 'ap_v=0,6.0; Path=/, push_noty_num=0; Path=/' }), null);
+    assert.equal(mergeDoubanCookies(base, { 'set-cookie': 'dbcl2="42:token-1"; Path=/' }), null);
+    // Destructive or cross-account dbcl2 updates are rejected
+    assert.equal(mergeDoubanCookies(base, { 'set-cookie': 'dbcl2=; Path=/; Max-Age=0' }), null);
+    assert.equal(mergeDoubanCookies(base, { 'set-cookie': 'dbcl2=deleted; Path=/' }), null);
+    assert.equal(mergeDoubanCookies(base, { 'set-cookie': 'dbcl2="999:other-account"; Path=/' }), null);
+});

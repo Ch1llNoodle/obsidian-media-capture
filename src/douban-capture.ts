@@ -2,14 +2,15 @@ import { stripBookEditionSuffix } from './book-title';
 import { markdownText } from './markdown';
 import { request as send } from './request';
 import { type App, type TFile, type RequestUrlParam } from 'obsidian';
-import { checkPage, doubanCover, doubanRequest, loginError, screenType, validateDoubanLogin } from './douban-item';
+import { checkPage, doubanCover, doubanRequest, loginError, screenType, validateDoubanLogin, type DoubanCookieRefresher } from './douban-item';
+import { mergeDoubanCookies } from './douban-auth';
 import { cacheCover } from './covers';
 import { decode } from './metadata-helpers';
 import { ensureFolder } from './storage';
 export interface DoubanEntry { id: string; url: string; title: string; originalTitle?: string; date: string; image: string; author?: string; state?: string; label?: string; cover?: string }
 export interface OldRow { image?: string; title?: string; line: string }
 export type DoubanSyncKind = 'book' | 'movie' | 'teleplay' | 'music' | 'theater' | 'game';
-export interface DoubanSyncOptions { kind: DoubanSyncKind; path: string; catalogs: {path: string; type?: string}[]; imageFolder: string; cookie?: string; stripBookEditionSuffix?: boolean; includeBookCredits?: boolean; onProgress?: (message: string) => void }
+export interface DoubanSyncOptions { kind: DoubanSyncKind; path: string; catalogs: {path: string; type?: string}[]; imageFolder: string; cookie?: string; stripBookEditionSuffix?: boolean; includeBookCredits?: boolean; onProgress?: (message: string) => void; onCookieRefresh?: DoubanCookieRefresher }
 
 const ITEM_SHOW_SPLIT = /<div\b[^>]*\bclass=["'](?:[^"']*\s)?item-show(?:\s[^"']*)?["'][^>]*>/i;
 const GRID_ITEM_SPLIT = /<(?:div|li)\b[^>]*\bclass=["'](?:[^"']*\s)?(?:item|subject-item)(?:\s[^"']*)?["'][^>]*>/i;
@@ -118,7 +119,17 @@ export async function collectDouban(app: App, options: DoubanSyncOptions, active
     const sourceDomain = isScreen ? 'movie' : kind;
     const states = isTheater ? ['collect', 'wish'] : ['collect', 'do', 'wish'];
     const notePath = options.path;
-    const userId = await validateDoubanLogin(cookie, active);
+    let activeCookie = cookie;
+    const applyCookieRefresh = async (headers: Record<string, string> | undefined) => {
+        const refreshed = mergeDoubanCookies(activeCookie, headers);
+        if (!refreshed) return;
+        activeCookie = refreshed;
+        await options.onCookieRefresh?.(refreshed);
+    };
+    const userId = await validateDoubanLogin(activeCookie, active, async refreshed => {
+        activeCookie = refreshed;
+        await options.onCookieRefresh?.(refreshed);
+    });
     active();
     const pageUrl = (state: string, start: number, mode: 'grid' | 'list') => isTheater
         ? `https://www.douban.com/location/people/${userId}/drama/${state}?start=${start}&sort=time&rating=all&filter=all&mode=${mode}`
@@ -127,7 +138,13 @@ export async function collectDouban(app: App, options: DoubanSyncOptions, active
             : `https://${sourceDomain}.douban.com/people/${userId}/${state}?start=${start}&sort=time&rating=all&filter=all&mode=${mode}`;
     const requireFile = (path: string): TFile => { const file = app.vault.getFileByPath(path); if (!file) throw new Error(`找不到记录页：${path}`); return file; };
     const file = requireFile(notePath);
-    const request = async (parameters: RequestUrlParam) => { active(); const response = parameters.headers?.Cookie ? await doubanRequest(parameters.url, cookie, active) : await send(parameters, active); active(); return response; };
+    const requestAuthed = async (url: string) => {
+        active();
+        const response = await doubanRequest(url, activeCookie, active);
+        active();
+        return response;
+    };
+    const requestPublic = async (parameters: RequestUrlParam) => { active(); const response = await send(parameters, active); active(); return response; };
         const before = await app.vault.read(file);
         const begin = "<!-- douban:start -->", end = "<!-- douban:end -->";
         if (!before.includes(begin) || !before.includes(end)) throw new Error("记录页缺少同步区域标记。");
@@ -164,10 +181,10 @@ export async function collectDouban(app: App, options: DoubanSyncOptions, active
             let total = 1;
             for (let start = 0; start < total; start += 15) {
                 options.onProgress?.(`同步 ${state} · ${start}…`);
-                const response = await request({ url: pageUrl(state, start, 'grid'),
-                    headers: { Cookie: cookie, "User-Agent": "Mozilla/5.0" }, throw: false });
+                const response = await requestAuthed(pageUrl(state, start, 'grid'));
                 checkPage(response.status, response.text);
                 if (isLoggedOutDoubanPage(response.text)) throw loginError();
+                await applyCookieRefresh(response.headers);
                 const count = collectionCount(response.text, kind);
                 if (count == null) throw new Error("豆瓣登录失效或列表结构变化，原记录已保留。");
                 total = count;
@@ -178,15 +195,12 @@ export async function collectDouban(app: App, options: DoubanSyncOptions, active
                 let pageAccepted = rows.length === expected;
                 if (total > start && rows.length < expected) {
                     extraGridIds = unparsedSubjectIds(response.text, sourceDomain, new Set(rows.map(row => row.id)), kind);
-                    const fallback = isGame ? null : await request({
-                        url: pageUrl(state, start, 'list'),
-                        headers: { Cookie: cookie, "User-Agent": "Mozilla/5.0" },
-                        throw: false
-                    }).catch(() => null);
+                    const fallback = isGame ? null : await requestAuthed(pageUrl(state, start, 'list')).catch(() => null);
                     active();
                     if (fallback) {
                         checkPage(fallback.status, fallback.text);
                         if (isLoggedOutDoubanPage(fallback.text)) throw loginError();
+                        await applyCookieRefresh(fallback.headers);
                         const list = parse(fallback.text, 'list', kind);
                         const altIds = new Set(list.rows.map(row => row.id));
                         const coversGrid = altIds.size === list.rows.length && rows.every(row => altIds.has(row.id));
@@ -218,11 +232,14 @@ export async function collectDouban(app: App, options: DoubanSyncOptions, active
             for (const [index, row] of entries.entries()) {
                 if (typeCache.has(row.id)) continue;
                 options.onProgress?.(`识别电影/电视剧 ${index + 1}/${entries.length}…`);
-                const subject = await request({ url: row.url, headers: { Cookie: cookie, "User-Agent": "Mozilla/5.0" }, throw: false });
-                if (subject.status !== 404) checkPage(subject.status, subject.text);
+                const subject = await requestAuthed(row.url);
+                if (subject.status !== 404) {
+                    checkPage(subject.status, subject.text);
+                    await applyCookieRefresh(subject.headers);
+                }
                 let type = screenType(subject.text);
                 if (!type) {
-                    const mobile = await request({
+                    const mobile = await requestPublic({
                         url: `https://m.douban.com/movie/subject/${row.id}/?from=subject-page`,
                         headers: { "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile Safari/604.1" },
                         throw: false

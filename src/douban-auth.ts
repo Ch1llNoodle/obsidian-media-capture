@@ -5,6 +5,7 @@ import { t } from './i18n';
 export const DOUBAN_LOGIN_PAGE = 'https://accounts.douban.com/passport/login';
 export const DOUBAN_QR_CODE_URL = 'https://accounts.douban.com/j/mobile/login/qrlogin_code';
 export const DOUBAN_QR_STATUS_URL = 'https://accounts.douban.com/j/mobile/login/qrlogin_status';
+export const DOUBAN_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 export const QR_POLL_INTERVAL_MS = 3000;
 export const QR_MAX_POLLS = 120;
 
@@ -24,11 +25,13 @@ export type DoubanQrPollResult =
 const COOKIE_ATTRIBUTES = new Set([
     'path', 'domain', 'expires', 'max-age', 'httponly', 'secure', 'samesite', 'priority', 'partitioned',
 ]);
+const DOUBAN_REFRESH_COOKIES = new Set(['dbcl2', 'ck', 'bid']);
 
 const QR_HEADERS: Record<string, string> = {
     Accept: 'application/json, text/plain, */*',
     'Cache-Control': 'no-cache',
     Referer: DOUBAN_LOGIN_PAGE,
+    'User-Agent': DOUBAN_USER_AGENT,
     'X-Requested-With': 'XMLHttpRequest',
 };
 
@@ -69,6 +72,49 @@ export function formatCookieHeader(jar: ReadonlyMap<string, string>): string {
         .filter(([name, value]) => Boolean(name) && Boolean(value) && !/[\r\n]/.test(name) && !/[\r\n]/.test(value))
         .map(([name, value]) => `${name}=${value}`)
         .join('; ');
+}
+
+function dbcl2AccountId(value: string | undefined): string | null {
+    if (!value || /[\r\n]/.test(value)) return null;
+    const match = /^(?:"(\d+):[^";]+"|(\d+):[^";\s]+)$/.exec(value.trim());
+    return match ? (match[1] ?? match[2] ?? null) : null;
+}
+
+export function parseCookieHeader(cookie: string): Map<string, string> {
+    const jar = new Map<string, string>();
+    if (!cookie || /[\r\n]/.test(cookie)) return jar;
+    for (const part of cookie.split(';')) {
+        const pair = /^\s*([^=;\s]+)=([^;]*)/.exec(part);
+        if (!pair) continue;
+        const name = pair[1]!.trim();
+        const value = pair[2]!.trim();
+        if (!name || !value || COOKIE_ATTRIBUTES.has(name.toLowerCase())) continue;
+        jar.set(name, value);
+    }
+    return jar;
+}
+
+export function mergeDoubanCookies(
+    currentCookie: string,
+    headers: Record<string, string> | undefined,
+): string | null {
+    if (!currentCookie || !headers) return null;
+    const jar = parseCookieHeader(currentCookie);
+    const originalAccount = dbcl2AccountId(jar.get('dbcl2'));
+    if (!originalAccount) return null;
+    const incoming = new Map<string, string>();
+    collectCookies(headers, incoming);
+    if (!incoming.size) return null;
+    const before = formatCookieHeader(jar);
+    for (const [name, value] of incoming.entries()) {
+        if (!DOUBAN_REFRESH_COOKIES.has(name) && !jar.has(name)) continue;
+        if (value.toLowerCase() === 'deleted') continue;
+        if (name === 'dbcl2' && dbcl2AccountId(value) !== originalAccount) continue;
+        jar.set(name, value);
+    }
+    const after = formatCookieHeader(jar);
+    if (!after || after === before || dbcl2AccountId(jar.get('dbcl2')) !== originalAccount) return null;
+    return after;
 }
 
 export function safeQrError(error: unknown): string {
@@ -164,10 +210,13 @@ export async function pollDoubanQrLogin(
     session: DoubanQrSession,
     request: DoubanQrRequest = requestUrl,
 ): Promise<DoubanQrPollResult> {
+    const headers: Record<string, string> = { ...QR_HEADERS };
+    const existingCookie = formatCookieHeader(session.cookies);
+    if (existingCookie) headers.Cookie = existingCookie;
     const response = await safeRequest(request, {
         url: `${DOUBAN_QR_STATUS_URL}?code=${encodeURIComponent(session.code)}`,
         method: 'GET',
-        headers: QR_HEADERS,
+        headers,
     });
     if (response.status < 200 || response.status >= 300) {
         throw new Error(t('登录状态查询失败，请刷新二维码后重试。'));

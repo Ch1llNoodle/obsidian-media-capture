@@ -3,8 +3,10 @@ import { isRecord } from './validation';
 import { t } from './i18n';
 import { decode, plain, publicationDate, safeCover } from './metadata-helpers';
 import { pageMetadata } from './metadata';
+import { DOUBAN_USER_AGENT, mergeDoubanCookies } from './douban-auth';
 
 export type DoubanKind = 'book' | 'movie' | 'teleplay' | 'music' | 'game' | 'theater' | 'note';
+export type DoubanCookieRefresher = (cookie: string) => Promise<void> | void;
 
 export function loginError(): Error {
     return new Error(t('豆瓣登录已失效或未配置，请在 Media Capture 的服务连接中扫码登录豆瓣。'));
@@ -19,7 +21,7 @@ export function cookieAccount(cookie: string): string {
 export async function doubanRequest(url: string, cookie = '', active: () => void = () => {}) {
     const headers: Record<string, string> = {
         Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'User-Agent': DOUBAN_USER_AGENT,
     };
     if (cookie) headers.Cookie = cookie;
     try {
@@ -37,11 +39,19 @@ export function checkPage(status: number, html: string): void {
     }
 }
 
-export async function validateDoubanLogin(cookie: string, active: () => void = () => {}): Promise<string> {
+export async function validateDoubanLogin(
+    cookie: string,
+    active: () => void = () => {},
+    onCookieRefresh?: DoubanCookieRefresher,
+): Promise<string> {
     const id = cookieAccount(cookie);
     const response = await doubanRequest('https://book.douban.com/', cookie, active);
     checkPage(response.status, response.text);
     if (!/class=["'][^"']*\bnav-user-account\b/i.test(response.text)) throw loginError();
+    if (onCookieRefresh) {
+        const refreshed = mergeDoubanCookies(cookie, response.headers);
+        if (refreshed) await onCookieRefresh(refreshed);
+    }
     return id;
 }
 
@@ -117,7 +127,13 @@ function extractDoubanInfoField(html: string, label: string): string {
     return plain(slice).replace(/^[:：\s]+/, '').replace(/\s+/g, ' ').trim();
 }
 
-export async function fetchDoubanItem(input: string, cookie: string, includeCredits = true, active: () => void = () => {}) {
+export async function fetchDoubanItem(
+    input: string,
+    cookie: string,
+    includeCredits = true,
+    active: () => void = () => {},
+    onCookieRefresh?: DoubanCookieRefresher,
+) {
     const item = identity(input);
     const response = await doubanRequest(item.url, cookie, active);
     const html = response.text;
@@ -132,6 +148,10 @@ export async function fetchDoubanItem(input: string, cookie: string, includeCred
     if (!title || /^(?:豆瓣|登录豆瓣|页面不存在|安全验证|豆瓣出错了)$/.test(title)) throw failed();
     const kind = item.kind === 'movie' ? screenType(html) : item.kind;
     if (!kind) throw failed();
+    if (cookie && onCookieRefresh) {
+        const refreshed = mergeDoubanCookies(cookie, response.headers);
+        if (refreshed) await onCookieRefresh(refreshed);
+    }
     const date = kind === 'note' ? publicationDate(meta.get('article:published_time') ||
         /<span\b[^>]*class=["'][^"']*pub-date[^"']*["'][^>]*>\s*(\d{4}-\d{2}-\d{2})/i.exec(html)?.[1]) : '';
     const poster = /<img\b(?=[^>]*(?:rel=["']v:image["']|id=["']avatar["']))[^>]*\bsrc=["']([^"']+)/i.exec(html)?.[1];

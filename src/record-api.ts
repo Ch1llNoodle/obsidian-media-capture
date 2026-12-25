@@ -37,11 +37,16 @@ export class CaptureRecords {
     readonly safeName = safeName;
     private readonly clients = createServiceClients((options, id) => request(options, this.guard(id)));
     readonly services = {
-        validateDoubanLogin: (cookie?: string) => this.use('douban', () => validateDoubanLogin(cookie ?? this.credential('doubanCookie'), this.guard('douban'))),
+        validateDoubanLogin: (cookie?: string) => this.use('douban', () => {
+            if (cookie !== undefined) return validateDoubanLogin(cookie, this.guard('douban'));
+            const stored = this.credential('doubanCookie');
+            return validateDoubanLogin(stored, this.guard('douban'), this.createDoubanCookieRefresher(stored));
+        }),
         fetchDoubanItem: (url: string, options: { imageFolder?: string } = {}) => this.use('douban', async () => {
             const folder = options.imageFolder;
             if (folder !== undefined) vaultPath(folder, '', this.app.vault.configDir);
-            const item = await fetchDoubanItem(url, this.credential('doubanCookie'), this.bookCreditsEnabled(), this.guard('douban'));
+            const stored = this.credential('doubanCookie');
+            const item = await fetchDoubanItem(url, stored, this.bookCreditsEnabled(), this.guard('douban'), this.createDoubanCookieRefresher(stored));
             if (item.kind === 'book') item.title = this.cleanBookTitle(item.title);
             if (folder && item.cover) {
                 item.cover = await cacheCover(this.app, item.cover, folder, item.title, [], [], this.guard('douban'));
@@ -76,6 +81,7 @@ export class CaptureRecords {
         private readonly active: () => void,
         private readonly config: () => Readonly<CaptureSettingsData>,
         private readonly readMediaMetadata: (id: string) => Readonly<Record<string, string>> | undefined = () => undefined,
+        private readonly setCredential?: (name: string, value: string) => Promise<void>,
     ) {}
     mediaMetadata(id: string): Readonly<Record<string, string>> | undefined {
         this.active();
@@ -113,6 +119,21 @@ export class CaptureRecords {
         const value = this.getCredential(name).trim();
         return bearer ? value.replace(/^Bearer\s+/i, '') : value;
     }
+    private createDoubanCookieRefresher(initialCookie: string): ((nextCookie: string) => Promise<void>) | undefined {
+        if (!this.setCredential || !initialCookie) return undefined;
+        let expected = initialCookie;
+        return async nextCookie => {
+            if (!nextCookie || nextCookie === expected) return;
+            try {
+                this.guard('douban')();
+                if (this.credential('doubanCookie') !== expected) return;
+                await this.setCredential!('doubanCookie', nextCookie);
+                expected = nextCookie;
+            } catch {
+                // Cookie refresh persistence is best-effort and must not fail a successful Douban operation.
+            }
+        };
+    }
     reading(path: string) { const guard = this.guard('reading'); guard(); return createReadingStore(this.app, path, guard); }
     daily() {
         this.active();
@@ -149,9 +170,12 @@ export class CaptureRecords {
         if (this.doubanPending) throw new Error('另一项同步正在进行。');
         this.doubanPending = true;
         try {
+            const useStored = options.cookie === undefined;
+            const cookie = useStored ? this.credential('doubanCookie') : options.cookie;
             const captured = await collectDouban(this.app, {
                 ...options,
-                cookie: options.cookie ?? this.credential('doubanCookie'),
+                cookie,
+                onCookieRefresh: useStored ? this.createDoubanCookieRefresher(cookie ?? '') : options.onCookieRefresh,
                 stripBookEditionSuffix: options.stripBookEditionSuffix ?? this.config().stripBookEditionSuffix,
                 includeBookCredits: options.includeBookCredits ?? this.config().includeBookCredits,
             }, active);
