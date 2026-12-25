@@ -2,6 +2,17 @@
 
 All notable changes to Media Capture are documented in this file.
 
+## [1.1.3] - 2026-12-26
+
+### Added
+- Optional **Skip tasks in today's daily note** (`skipTodayTaskLog`) setting for task completion logging, so tasks completed inside today's Daily note are not duplicated while completions in earlier daily notes and other files continue to be logged.
+- Automatic Douban session cookie refresh (`mergeDoubanCookies`) across login validation, single-item imports, and collection sync: persists updated `dbcl2`, `ck`, and `bid` cookies returned via `Set-Cookie` / `x-douban-newbid` while ignoring unrelated tracking cookies, rejecting destructive or cross-account `dbcl2` updates, and guarding against concurrent login/logout races.
+
+### Fixed
+- Logged cross-file task completions checked inside Tasks query blocks, embeds, and unfocused panes, scoping clicks per task and batching daily note lookups.
+- Unified the desktop Chrome `User-Agent` across Douban QR login, login validation, item fetching, and collection sync, and forwarded the QR session's `bid` cookie during login status polling.
+- Prevented text overflow in sample Workbench summary fact cells.
+
 ## [1.1.2] - 2026-12-22
 
 ### Added
