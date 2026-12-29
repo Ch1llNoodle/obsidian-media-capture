@@ -2,6 +2,15 @@
 
 All notable changes to Media Capture are documented in this file.
 
+## [1.2.1] - 2026-12-29
+
+### Added
+- Five-language interactive **Music** sample pages (`Music.md`, `zh-CN/音乐播放.md`, `fr/Musique.md`, `ja/音楽再生.md`, `de/Musik.md`) and theme-inheriting player demo (`scripts/music/`) included in `sample.zip`, with iOS WKWebView synchronous audio gesture unlock and mobile touch slider support.
+- Updated all five README files and Wiki module/service guides for the optional **Music playback** module and NetEase Cloud Music QR sign-in.
+
+### Fixed
+- Added `orpheus://song/<id>` fallback parsing when resolving mobile NetEase short links (`163cn.tv`), and added button wrapping gap in **Services** on narrow Android and iOS viewports.
+
 ## [1.2.0] - 2026-12-29
 
 ### Added
