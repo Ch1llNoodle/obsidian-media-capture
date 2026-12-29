@@ -2,6 +2,16 @@
 
 All notable changes to Media Capture are documented in this file.
 
+## [1.2.0] - 2026-12-29
+
+### Added
+- Optional **Music playback** (`music`) module with NetEase Cloud Music QR sign-in (`neteaseCookie`), account/VIP status validation, and encrypted credential sync support across desktop and mobile.
+- Public `records.services` methods for NetEase Cloud Music (`hasNeteaseLogin`, `validateNeteaseLogin`, `fetchNeteaseSong`, and `fetchNeteaseSongUrl`) supporting track IDs, web/mobile URLs, share text, and `163cn.tv` short links, with local `*.music.126.net` cover caching and on-demand audio stream fetching with automatic quality fallback.
+- Complete five-language localization (`zh`, `en`, `fr`, `ja`, `de`) and unit tests for NetEase `weapi` encryption, QR login modal, and track/stream clients.
+
+### Fixed
+- Aligned QR-only service action buttons (`Douban` and `NetEase Cloud Music`) onto a single horizontal row on desktop settings screens.
+
 ## [1.1.3] - 2026-12-26
 
 ### Added
