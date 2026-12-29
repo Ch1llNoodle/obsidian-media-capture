@@ -21,6 +21,7 @@ Media Capture 是一个 Obsidian 插件，用于将**小宇宙**、**Apple Podca
 | 模块 | 功能说明 | 支持平台与服务 | 凭证要求 |
 | --- | --- | --- | --- |
 | **豆瓣同步** | 批量同步在看／看过／想看收藏；支持关键词搜索或粘贴链接导入单条记录并保存本地封面 | 书籍、电影、剧集、音乐、游戏、舞台剧、豆瓣日记 | 豆瓣 Cookie（可在 **服务连接** 扫码登录） |
+| **音乐播放** | 解析网易云单曲链接（含 `163cn.tv` 短链）、缓存本地专辑封面，并按当前账号权限实时获取可播放音频流 | 网易云音乐 | 网易云 Cookie（可在 **服务连接** 扫码登录） |
 | **阅读记录** | 按天独立保存阅读页码区间；拉取微信读书书架、作者及按章节排序的划线与想法 | 本地阅读页、可选微信读书 | 页码记录无需凭证；微信读书 API Key（支持扫码获取） |
 | **剧集与课程记录** | 按季累计勾选剧集进度（勾选某集自动补齐此前未看集数）；拉取多 P 课程与播放列表 | TMDB（剧集）、Bilibili 多 P／合集、YouTube 播放列表 | TMDB Read Access Token；YouTube API Key 可选；Bilibili 无需凭证 |
 | **日记信息** | 新建日记时按需填入定位、天气、月相、问候语与诗词，失败时回退默认值，不改写已有日记 | `wttr.in`（月相）、天气／定位接口、DeepSeek、诗词 | 月相无需凭证；其余来源使用各自 Key |
@@ -38,7 +39,7 @@ Media Capture 是一个 Obsidian 插件，用于将**小宇宙**、**Apple Podca
 
 发行包已配置 Media Capture、Dataview 的 JavaScript 查询、Templater、Maps 和核心日记。使用在线服务时请自行配置账号。源码目录不含插件发行文件，在仓库根目录运行 `npm ci` 和 `npm run sample` 可生成 `release/sample.zip`。
 
-在 **服务连接** 中配置已启用功能需要的 [服务凭证](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-zh-CN)（API Key 与 Token 手动填写；豆瓣和可选的微信读书均支持在 **服务连接** 直接扫码获取）。各模块入口与脚本接口见 [功能模块](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Modules-zh-CN)。
+在 **服务连接** 中配置已启用功能需要的 [服务凭证](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Service-connections-zh-CN)（API Key 与 Token 手动填写；豆瓣、网易云音乐和可选的微信读书均支持在 **服务连接** 直接扫码获取）。各模块入口与脚本接口见 [功能模块](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Modules-zh-CN)。
 
 #### 安装
 
@@ -76,7 +77,7 @@ Media Capture 要求 **Obsidian 1.13.0** 或更高版本。
 
 - **本地数据与库范围：** 插件仅读写当前 Obsidian 笔记库内的文件，不访问笔记库外的本地路径。`data.json` 保存设置，`records.json` 保存采集元信息及输出索引；API Key 与 Token 默认保存在 Obsidian 本机密钥存储中（开启加密同步后以 AES-256-GCM 密文存入 `data.json`）。跨设备同步时请保留这两个文件，公开配置前务必移除凭证。示例追踪数据保存在 `Capture Sample` 内。
 - **全库扫描与批量改写：** 独立笔记索引未命中时，会枚举库内 Markdown 文件并检查元数据缓存。日记联动仅查找指定目录及子目录。开启可选的**任务记录**模块后，插件会通过 Obsidian 缓存读取库内 Markdown 文件以建立任务基线；执行**将模板应用到已有记录**时会扫描匹配的采集笔记并重写，操作前会先预览全文并在同目录保留 `.media-capture-backup` 备份，但仍建议批量改写前自行备份笔记库。
-- **账号与网络请求：** 核心媒体采集免费且无需账号或 API Key。采集与补图会访问媒体平台、公开目录及图片服务；可选的搜索、同步和日记来源使用用户自己的第三方账号或 API Key，并仅访问对应服务商。DeepSeek 接收模板提供的提示词，豆瓣收藏请求使用登录 Cookie，可选的微信读书划线同步使用 API Key。**插件不含遥测。** 服务说明和排查步骤详见 [用户手册](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-zh-CN)。
+- **账号与网络请求：** 核心媒体采集免费且无需账号或 API Key。采集与补图会访问媒体平台、公开目录及图片服务；可选的搜索、同步、音乐播放和日记来源使用用户自己的第三方账号或 API Key，并仅访问对应服务商。DeepSeek 接收模板提供的提示词，豆瓣收藏与网易云音乐请求使用对应登录 Cookie，可选的微信读书划线同步使用 API Key。**插件不含遥测。** 服务说明和排查步骤详见 [用户手册](https://github.com/Ch1llNoodle/obsidian-media-capture/wiki/Home-zh-CN)。
 - **语言与平台：** 界面跟随 Obsidian 语言，支持简体中文、英文、法文、日文和德文（`zh`、`en`、`fr`、`ja`、`de`），可在桌面和移动端启用。Windows 上的 Chromium 与 WebKit 模拟测试覆盖了 320 至 1280 像素宽的采集和扫码界面，以及跨引擎凭证解锁。Android、iOS 和 macOS 的实际登录、文件同步和播放仍待真机验证。
 
 #### 开发

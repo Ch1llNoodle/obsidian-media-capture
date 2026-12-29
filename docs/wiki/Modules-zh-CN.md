@@ -19,6 +19,7 @@
 | **学习同步** | 配套同步按钮 | 墨墨开放接口 Token |
 | **运动记录** | 配套运动页面 | 视频标识与肌群选项（无需服务凭证） |
 | **豆瓣同步** | 书籍、剧集、电影、音乐、游戏和舞台剧支持批量同步。粘贴条目链接可添加书籍、电影、剧集、音乐、游戏、舞台剧或日记。 | `doubanCookie` |
+| **音乐播放** | 配套音乐卡片页面 | `neteaseCookie`（网易云音乐扫码登录） |
 | **日记信息** | 使用配套模板新建日记 | 选择所需来源并填写对应凭证 |
 
 ## 配套页面说明
@@ -60,6 +61,16 @@ const item = await services.fetchDoubanItem(url, { imageFolder });
 const { services } = plugin.records;
 const books = await services.fetchWereadNotebooks();
 const { highlights } = await services.fetchWereadHighlights(books[0].bookId);
+```
+
+### 网易云音乐 API
+
+需开启**音乐播放**并在 **服务连接** 扫码登录网易云音乐（`neteaseCookie`）。支持歌曲 ID、网页／手机链接、分享文案与 `163cn.tv` 短链；传入 `imageFolder` 可自动将经校验的 `*.music.126.net` 封面缓存在本地。音频流链接具有时效性，建议点击播放时按需获取、勿写入笔记。
+
+```js
+const { services } = plugin.records;
+const song = await services.fetchNeteaseSong(url, { imageFolder });
+const stream = await services.fetchNeteaseSongUrl(song.id, { level: 'exhigh' });
 ```
 
 ---

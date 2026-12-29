@@ -143,7 +143,7 @@ await(async () => {
         return skipped ? ' '+t('身份冲突，已跳过 {0} 本书。',skipped) : '';
     }
     try {
-        if (!["desk","reading","series","courses","places","study","exercise","douban"].includes(kind)) return;
+        if (!["desk","reading","series","courses","places","study","exercise","douban","music"].includes(kind)) return;
         await dv.view(base + '/scripts/' + kind, {
             base, locale, root, records, t, status, today, field, action, folder, diaryPath, ensureDay,
             linkTarget, linkLabel, courseUrl, blank, bookKey, bookMarker, bookIndex, cleanTitle, matchBook, fillBook, linkBooks,

@@ -41,6 +41,7 @@ Interaktive Beispiele erfordern Dataview. Installiere es unter Einstellungen →
 | [[Capture Sample/de/Lernen\|Lernen]] | Aktiviere Lernsynchronisierung und trage ein Maimemo-Token ein. Schließe die Synchronisierung in Maimemo ab und drücke dann die Schaltfläche. Unten werden zuletzt synchronisierte Tage angezeigt. | Heutige Beispiel-Tagesnotiz: Eigenschaften new_words, review_words und studied. |
 | [[Capture Sample/de/Training\|Training]] | Aktiviere Trainingsverfolgung (keine Zugangsdaten nötig). Erfasse das tägliche Gewicht in kg für das Verlaufsdiagramm oder wähle Muskelgruppen für ein Trainingsvideo aus und speichere. | Eigenschaft weight in Tagesnotizen und data/exercise.json mit enthaltener Körperkarte (männlich/weiblich, vorne/hinten). |
 | [[Capture Sample/de/Douban\|Douban]] | Douban-Synchronisierung aktivieren. Unter Media Capture → Dienste **Per QR-Code anmelden** wählen und mit der Douban-App scannen. Per Link lassen sich Bücher, Filme, Serien, Alben, Spiele, Theaterstücke und Artikel einzeln hinzufügen. | Der markierte Bereich unten. Cover liegen unter image. Eigene Notizen außerhalb der Markierungen bleiben erhalten. |
+| [[Capture Sample/de/Musik\|Musik]] | Musikwiedergabe aktivieren. Unter Media Capture → Dienste **Per QR-Code anmelden** mit NetEase Cloud Music wählen. Titellink oder `163cn.tv`-Kurzlink einfügen. | Cover unter image; Audiostream wird bei Bedarf geladen. |
 
 - [[Capture Sample/de/Aufgaben|Aufgabenprotokoll]]
 - [[Capture Sample/de/Daily-Quellen|Daily-Quellen]]

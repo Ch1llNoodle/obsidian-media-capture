@@ -41,6 +41,7 @@ Interactive examples require Dataview. Install it through Settings → Community
 | [[Capture Sample/Study\|Study]] | Enable Study sync and enter a Maimemo Token. Finish syncing in Maimemo, then press the button. Shows recent synced days below. | Today’s sample Daily note: new_words, review_words and studied properties. |
 | [[Capture Sample/Exercise\|Exercise]] | Enable Exercise tracking. No credentials needed. Record daily weight in kg for the trend chart, or select muscle groups for a workout video and save. | weight property in daily notes and data/exercise.json with the bundled male/female, front/back body map. |
 | [[Capture Sample/Douban\|Douban]] | Enable Douban sync. In Media Capture → Services, select **Scan QR to sign in** with the Douban app. Paste an item link to add a book, film, series, album, game, play or article. | The marked region below. Covers are saved under image. Personal notes outside the markers are preserved. |
+| [[Capture Sample/Music\|Music]] | Enable Music playback. In Media Capture → Services, select **Scan QR to sign in** with the NetEase Cloud Music app. Paste a track link or `163cn.tv` short link to fetch track metadata and play audio streams. | Cover saved under image; temporary streams are fetched on demand. |
 
 - [[Capture Sample/Tasks|Task logging]]
 - [[Capture Sample/Daily-sources|Daily sources]]

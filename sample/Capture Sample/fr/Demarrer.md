@@ -41,6 +41,7 @@ Les exemples interactifs nécessitent Dataview. Installez-le dans Paramètres �
 | [[Capture Sample/fr/Etudes\|Etudes]] | Activez Synchronisation des études et renseignez un jeton Maimemo. Terminez la synchronisation dans Maimemo puis utilisez le bouton. L’historique récent s’affiche dessous. | Propriétés new_words, review_words et studied de la note quotidienne exemple du jour. |
 | [[Capture Sample/fr/Sport\|Sport]] | Activez Suivi sportif. Aucun identifiant nécessaire. Saisissez le poids quotidien en kg pour la courbe ou sélectionnez les groupes musculaires d’une vidéo puis enregistrez. | Propriété weight dans les notes quotidiennes et data/exercise.json avec schéma corporel. |
 | [[Capture Sample/fr/Douban\|Douban]] | Activez Douban. Dans Media Capture → Services, sélectionnez **Connexion par QR code** avec l’application Douban. Collez un lien pour ajouter un livre, un film, une série, un album, un jeu, une pièce ou un article. | Zone délimitée ci-dessous. Couvertures dans image. Le texte personnel hors des marqueurs est conservé. |
+| [[Capture Sample/fr/Musique\|Musique]] | Activez Lecture musicale. Dans Media Capture → Services, sélectionnez **Connexion par QR code** avec NetEase Cloud Music. Collez un lien de titre ou `163cn.tv`. | Pochette dans image ; flux audio chargé à la demande. |
 
 - [[Capture Sample/fr/Tasks|Journal des tâches]]
 - [[Capture Sample/fr/Daily-sources|Sources quotidiennes]]

@@ -218,7 +218,14 @@
     "取消": "Cancel",
     "已将其他语言示例（{0} 个文件）移至回收站。": "Moved other language examples ({0} files) to trash.",
     "查看文件": "View files",
-    "已保留 {0} 个修改过的页面。": "Kept {0} modified pages."
+    "已保留 {0} 个修改过的页面。": "Kept {0} modified pages.",
+    "网易云单曲链接": "NetEase track link",
+    "获取歌曲": "Fetch track",
+    "播放": "Play",
+    "暂停": "Pause",
+    "请粘贴网易云单曲链接或歌曲 ID。": "Paste a NetEase track link or song ID.",
+    "已获取歌曲：{0}": "Loaded track: {0}",
+    "当前账号返回试听片段。": "Your account returned a preview clip."
   },
   "fr": {
     "阅读（分钟）": "Lecture (min)",
@@ -439,7 +446,14 @@
     "取消": "Annuler",
     "已将其他语言示例（{0} 个文件）移至回收站。": "Autres langues déplacées vers la corbeille ({0} fichiers).",
     "查看文件": "Voir les fichiers",
-    "已保留 {0} 个修改过的页面。": "{0} pages modifiées conservées."
+    "已保留 {0} 个修改过的页面。": "{0} pages modifiées conservées.",
+    "网易云单曲链接": "Lien de titre NetEase",
+    "获取歌曲": "Charger le titre",
+    "播放": "Lire",
+    "暂停": "Pause",
+    "请粘贴网易云单曲链接或歌曲 ID。": "Collez un lien ou un identifiant NetEase.",
+    "已获取歌曲：{0}": "Titre chargé : {0}",
+    "当前账号返回试听片段。": "Votre compte a renvoyé un extrait."
   },
   "ja": {
     "阅读（分钟）": "読書（分）",
@@ -660,7 +674,14 @@
     "取消": "キャンセル",
     "已将其他语言示例（{0} 个文件）移至回收站。": "他の言語のサンプル（{0} ファイル）をゴミ箱へ移動しました。",
     "查看文件": "ファイルを表示",
-    "已保留 {0} 个修改过的页面。": "変更済みの {0} ページを保持しました。"
+    "已保留 {0} 个修改过的页面。": "変更済みの {0} ページを保持しました。",
+    "网易云单曲链接": "NetEase 楽曲リンク",
+    "获取歌曲": "楽曲を取得",
+    "播放": "再生",
+    "暂停": "一時停止",
+    "请粘贴网易云单曲链接或歌曲 ID。": "NetEase の楽曲リンクまたは ID を貼り付けてください。",
+    "已获取歌曲：{0}": "楽曲を読み込みました：{0}",
+    "当前账号返回试听片段。": "現在のアカウントでは試聴クリップが返されました。"
   },
   "de": {
     "阅读（分钟）": "Lesen (Min.)",
@@ -881,6 +902,13 @@
     "取消": "Abbrechen",
     "已将其他语言示例（{0} 个文件）移至回收站。": "Andere Sprachbeispiele ({0} Dateien) in den Papierkorb verschoben.",
     "查看文件": "Dateien anzeigen",
-    "已保留 {0} 个修改过的页面。": "{0} geänderte Seiten behalten."
+    "已保留 {0} 个修改过的页面。": "{0} geänderte Seiten behalten.",
+    "网易云单曲链接": "NetEase-Titellink",
+    "获取歌曲": "Titel abrufen",
+    "播放": "Abspielen",
+    "暂停": "Pause",
+    "请粘贴网易云单曲链接或歌曲 ID。": "Füge einen NetEase-Titellink oder eine ID ein.",
+    "已获取歌曲：{0}": "Titel geladen: {0}",
+    "当前账号返回试听片段。": "Für dein Konto wurde eine Hörprobe geladen."
   }
 }

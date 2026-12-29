@@ -19,6 +19,7 @@ Enable reading or Douban sync to show **Book information**. Edition cleanup and 
 | **Study sync** | Companion study sync button | Maimemo Open API Token |
 | **Exercise tracking** | Companion exercise page | Video ID & muscle choices (no service key) |
 | **Douban sync** | Books, series, films, music, games, and theater support collection sync. Paste an item link to add a book, film, series, album, game, play or article. | `doubanCookie` |
+| **Music playback** | Companion music card page | `neteaseCookie` (NetEase Cloud Music QR sign-in) |
 | **Daily note sources** | New note created from a compatible template | Enabled sources + their required credentials |
 
 ## Companion pages
@@ -60,6 +61,16 @@ Requires **Reading tracking** and an optional WeRead API key (`wrk-...`, obtaine
 const { services } = plugin.records;
 const books = await services.fetchWereadNotebooks();
 const { highlights } = await services.fetchWereadHighlights(books[0].bookId);
+```
+
+### NetEase Cloud Music API
+
+Requires **Music playback** and QR sign-in (`neteaseCookie`) in **Services**. Supports song IDs, web/mobile URLs, share text, and `163cn.tv` short links. Pass `imageFolder` to cache validated `*.music.126.net` covers locally. Fetch playback URLs on demand (CDN stream links expire and should not be persisted).
+
+```js
+const { services } = plugin.records;
+const song = await services.fetchNeteaseSong(url, { imageFolder });
+const stream = await services.fetchNeteaseSongUrl(song.id, { level: 'exhigh' });
 ```
 
 ---

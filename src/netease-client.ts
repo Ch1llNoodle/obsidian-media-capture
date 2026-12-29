@@ -169,7 +169,7 @@ export function createNeteaseClient(send: RequestAdapter) {
             const text = typeof response.text === 'string' ? response.text : '';
             const match = /https?:\/\/(?:y\.)?music\.163\.com\/(?:#\/|m\/)?song(?:\?[^"'<>\s]*?\bid=|\/)(\d+)/i.exec(text);
             if (match?.[1]) return match[1];
-            const idMatch = /\bsong\?id=(\d+)/i.exec(text);
+            const idMatch = /\bsong\?id=(\d+)/i.exec(text) ?? /orpheus:\/\/song\/(\d+)/i.exec(text);
             if (idMatch?.[1]) return idMatch[1];
             break;
         }

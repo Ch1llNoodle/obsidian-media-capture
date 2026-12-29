@@ -19,6 +19,7 @@ After enabling a module or selecting a Daily source, open **Settings → Media C
 | **Poetry** | Jinrishici | User Token |
 | **Moon phase** | `wttr.in` | None required |
 | Douban | Douban | Enable Douban sync. In Media Capture → Services, select **Scan QR to sign in** and scan the QR code with the Douban app (verified automatically before saving). |
+| **Music playback** | NetEase Cloud Music | Enable Music playback. In Media Capture → Services, select **Scan QR to sign in** with the NetEase Cloud Music app (on single-device iOS/Android, sign in on desktop and sync via **Enable encrypted sync**). |
 
 ### Features that need no service keys
 
@@ -42,7 +43,7 @@ The plugin encrypts credentials with AES-256-GCM. Local secret storage remembers
 
 After sync succeeds, separate local credentials are cleared. Back up any credentials unique to this device before unlocking. Sync includes disabled services. If the encrypted settings go missing, restore `data.json` from a synced device. Plaintext credentials in old settings are rejected.
 
-If you use Douban or WeRead, select **Check login status** for Douban or **Verify key** for WeRead on the second device. This contacts the provider without importing collections or highlights. Success means no new QR sign-in is needed.
+If you use Douban, NetEase Cloud Music, or WeRead, select **Check login status** (or **Verify key** for WeRead) on the second device. This contacts the provider without importing collections or highlights. Success means no new QR sign-in is needed.
 
 ## Network requests & privacy
 

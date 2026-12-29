@@ -2,6 +2,7 @@ Courses.md
 Daily-sources.md
 Douban.md
 Exercise.md
+Music.md
 Places.base
 Places.md
 Reading.md
@@ -26,6 +27,7 @@ de/Douban.md
 de/Kurse.md
 de/Lernen.md
 de/Lesen.md
+de/Musik.md
 de/Orte.md
 de/Serien.md
 de/Starten.md
@@ -38,6 +40,7 @@ fr/Douban.md
 fr/Etudes.md
 fr/Lecture.md
 fr/Lieux.md
+fr/Musique.md
 fr/Series.md
 fr/Sport.md
 fr/Tasks.md
@@ -52,6 +55,7 @@ ja/場所記録.md
 ja/学習同期.md
 ja/読書記録.md
 ja/運動記録.md
+ja/音楽再生.md
 knowledge/Parallax.md
 places/Greenwich.md
 reading/Orbit.md
@@ -65,6 +69,8 @@ scripts/desk/view.js
 scripts/douban/view.js
 scripts/exercise/view.js
 scripts/languages/view.js
+scripts/music/view.css
+scripts/music/view.js
 scripts/places/view.js
 scripts/reading/view.js
 scripts/series/view.js
@@ -86,3 +92,4 @@ zh-CN/课程记录.md
 zh-CN/豆瓣收藏.md
 zh-CN/运动记录.md
 zh-CN/阅读记录.md
+zh-CN/音乐播放.md

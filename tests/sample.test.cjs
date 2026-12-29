@@ -720,7 +720,7 @@ test('tracker controls precede collapsible help in every language',()=>{
         assert(!page.split(/\r?\n/).some(line=>line.startsWith('> ')&&((line.match(/\*\*/g)??[]).length%2)),name);
         count++;
     }
-    assert.equal(count,40);
+    assert.equal(count,45);
 });
 
 test('sample weight and place controls show committed changes before Obsidian refreshes its metadata cache',async()=>{
@@ -773,7 +773,7 @@ test('only unchanged packaged pages move to local trash, never records, folders 
         f.files.set(key,value.replace(/\r\n/g,'\n'));
     }
     const pages=pageIndex(packed);
-    assert.deepEqual(Object.values(pages).map(x=>Object.keys(x).length),[11,11,11,11,11]);
+    assert.deepEqual(Object.values(pages).map(x=>Object.keys(x).length),[12,12,12,12,12]);
     f.files.set('Capture Sample/scripts/pages.json', JSON.stringify(pages));
     const collection='Capture Sample/data/Collection.md';
     f.files.set(collection,'My books');
@@ -788,7 +788,7 @@ test('only unchanged packaged pages move to local trash, never records, folders 
     await f.button(root,'Keep only this language').click();
     f.files.set('Capture Sample/de/Douban.md','Edited after confirmation');
     await f.button(root,'Move to trash').click();
-    assert.equal(count,42);
+    assert.equal(count,46);
     for(const name of ['fr/Personal.md','fr/Douban.md','de/Douban.md','Workbench.md','templates/Daily.md','templates/Task Daily.md'])assert(f.files.has('Capture Sample/'+name),name);
     assert.equal(f.files.get(collection),'My books');
     assert(!f.files.has('Capture Sample/zh-CN/工作台.md'));
