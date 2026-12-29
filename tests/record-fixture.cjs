@@ -21,7 +21,7 @@ function attach(app, requestUrl, keys = {}, noteMetadata = {}) {
     app.plugins ??= {plugins:{}};
     let active = true;
     const api = runtime(requestUrl);
-    const config = api.validateSettings({modules:{media:true,tasks:false,series:true,reading:true,places:true,study:true,exercise:true,douban:true,daily:true},dailySources:{location:'tencent',weather:'amap',moon:'wttr',greeting:'deepseek',poetry:'jinrishici'}});
+    const config = api.validateSettings({modules:{media:true,tasks:false,series:true,reading:true,places:true,study:true,exercise:true,douban:true,music:true,daily:true},dailySources:{location:'tencent',weather:'amap',moon:'wttr',greeting:'deepseek',poetry:'jinrishici'}});
     const records = new api.CaptureRecords(
         app,
         name => keys[name] ?? '',

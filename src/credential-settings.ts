@@ -5,6 +5,8 @@ import { requiredServices, serviceDefinitions } from './modules';
 import { errorMessage } from './validation';
 import { DoubanLoginModal } from './douban-login-modal';
 import { WereadLoginModal } from './weread-login-modal';
+import { NeteaseLoginModal } from './netease-login-modal';
+import type { NeteaseAccountInfo } from './netease-client';
 
 class SyncPassphraseModal extends Modal {
     constructor(app: App, private readonly service: CaptureService, private readonly refresh: () => void) { super(app); }
@@ -52,6 +54,7 @@ export function credentialSettings(
     service: CaptureService,
     validateDouban: (cookie?: string) => Promise<string>,
     validateWeread: (apiKey?: string) => Promise<boolean>,
+    validateNetease: (cookie?: string) => Promise<NeteaseAccountInfo>,
     refresh: () => void,
 ): SettingDefinition[] {
     const { app } = service;
@@ -79,6 +82,7 @@ export function credentialSettings(
     // Search registration must neither read secrets nor put their values in the index.
     for (const source of sources) {
         const aliases = source.id === 'doubanCookie' ? ['Douban', t('扫码登录'), t('校验登录状态'), t('退出登录')]
+            : source.id === 'neteaseCookie' ? ['NetEase', 'Music', t('扫码登录'), t('校验登录状态'), t('退出登录')]
             : source.id === 'wereadApiKey' ? ['WeRead', t('扫码获取'), t('校验 Key')] : [];
         settings.push({ name: t(source.name), desc: t(source.description), aliases, render: row => {
             row.settingEl.classList.add('media-settings-service');
@@ -105,6 +109,45 @@ export function credentialSettings(
                         try {
                             await service.setCredential('doubanCookie', '');
                             new Notice(t('已退出豆瓣登录。'));
+                            refresh();
+                        } catch (error) {
+                            new Notice(errorMessage(error));
+                            button.setDisabled(false);
+                        }
+                    }));
+                }
+                return;
+            }
+            if (source.id === 'neteaseCookie') {
+                const loggedIn = Boolean(current());
+                row.setDesc(t(loggedIn
+                    ? '已登录网易云音乐账号。用于获取歌曲信息与本人会员权限内的播放流。'
+                    : '使用网易云音乐 App 扫码登录，用于获取歌曲信息与本人会员权限内的播放流。'));
+                row.addButton(button => button.setButtonText(t(loggedIn ? '重新登录' : '扫码登录')).setCta().onClick(() => {
+                    new NeteaseLoginModal(app, {
+                        validate: cookie => validateNetease(cookie),
+                        save: cookie => service.setCredential('neteaseCookie', cookie),
+                        onSuccess: refresh,
+                    }).open();
+                }));
+                if (loggedIn) {
+                    row.addButton(button => button.setButtonText(t('校验登录状态')).onClick(async () => {
+                        button.setDisabled(true);
+                        try {
+                            await service.dataQueue;
+                            const account = await validateNetease();
+                            const message = account.nickname
+                                ? (account.isVip ? t('网易云音乐登录有效：{0}（VIP）', account.nickname) : t('网易云音乐登录有效：{0}', account.nickname))
+                                : t('网易云音乐登录有效。');
+                            new Notice(message);
+                        } catch (error) { new Notice(errorMessage(error)); }
+                        finally { button.setDisabled(false); }
+                    }));
+                    row.addButton(button => button.setButtonText(t('退出登录')).onClick(async () => {
+                        button.setDisabled(true);
+                        try {
+                            await service.setCredential('neteaseCookie', '');
+                            new Notice(t('已退出网易云音乐登录。'));
                             refresh();
                         } catch (error) {
                             new Notice(errorMessage(error));

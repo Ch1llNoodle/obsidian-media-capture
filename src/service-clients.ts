@@ -1,9 +1,10 @@
-import type { RequestUrlParam } from 'obsidian';
+import type { RequestUrlParam, RequestUrlResponse } from 'obsidian';
 import { isUnknownArray, record } from './validation';
 import { createPlaylistClient } from './playlist-client';
 import { createWereadClient } from './weread-client';
-export type ServiceRequest = (options: RequestUrlParam) => Promise<{ status: number; json: unknown; text?: string }>;
-export function createServiceClients(send: (options: RequestUrlParam, module: 'study' | 'series' | 'places' | 'reading') => ReturnType<ServiceRequest>) {
+import { createNeteaseClient } from './netease-client';
+export type ServiceRequest = (options: RequestUrlParam) => Promise<RequestUrlResponse>;
+export function createServiceClients(send: (options: RequestUrlParam, module: 'study' | 'series' | 'places' | 'reading' | 'music') => ReturnType<ServiceRequest>) {
 const study = (() => {
     async function requestMaimemo(token: string, operation: string, body: Record<string, unknown>) {
       if (!token) throw new Error("请在 Capture 的服务连接中填写墨墨 Token。");
@@ -186,8 +187,9 @@ const places = (() => {
 
 const playlist = createPlaylistClient(options => send(options, 'series'));
 const weread = createWereadClient(options => send(options, 'reading'));
+const netease = createNeteaseClient(options => send(options, 'music'));
 
-return { study, tv, places, playlist, weread };
+return { study, tv, places, playlist, weread, netease };
 
 }
 export type ServiceClients = ReturnType<typeof createServiceClients>;

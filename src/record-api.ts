@@ -15,6 +15,7 @@ import { cacheCover } from './covers';
 import { fetchDoubanItem, searchDouban, validateDoubanLogin } from './douban-item';
 import { collectDouban, type DoubanSyncOptions } from './douban-capture';
 import { createDailySources } from './daily-sources';
+import type { NeteaseQualityLevel } from './netease-client';
 
 type Metadata = Record<string, unknown>;
 const values = (value: unknown): unknown[] => Array.isArray(value) ? value as unknown[] : value == null ? [] : [value];
@@ -74,6 +75,22 @@ export class CaptureRecords {
         fetchWereadHighlights: (bookId: string) => this.use('reading', () => this.clients.weread.fetchWereadHighlights(this.credential('wereadApiKey', true), bookId)),
         searchPlaces: (keyword: string, city = '') => this.use('places', () => this.clients.places.searchPlaces(this.credential('amapKey'), keyword, city)),
         suggestPlaces: (keyword: string, city = '') => this.use('places', () => this.clients.places.suggestPlaces(this.credential('amapKey'), keyword, city)),
+        hasNeteaseLogin: () => {
+            this.guard('music')();
+            return Boolean(this.credential('neteaseCookie'));
+        },
+        validateNeteaseLogin: (cookie?: string) => this.use('music', () => this.clients.netease.validateNeteaseLogin(cookie ?? this.credential('neteaseCookie'))),
+        fetchNeteaseSong: (urlOrId: string, options: { imageFolder?: string } = {}) => this.use('music', async () => {
+            const folder = options.imageFolder;
+            if (folder !== undefined) vaultPath(folder, '', this.app.vault.configDir);
+            const song = await this.clients.netease.fetchNeteaseSong(urlOrId, this.credential('neteaseCookie'));
+            if (folder && song.cover) {
+                song.cover = await cacheCover(this.app, song.cover, folder, `${song.title} ${song.id}`, [], [], this.guard('music'));
+            }
+            return song;
+        }),
+        fetchNeteaseSongUrl: (urlOrId: string, options: { level?: NeteaseQualityLevel } = {}) => this.use('music', () =>
+            this.clients.netease.fetchNeteaseSongUrl(urlOrId, this.credential('neteaseCookie'), options)),
     };
     constructor(
         private readonly app: App,

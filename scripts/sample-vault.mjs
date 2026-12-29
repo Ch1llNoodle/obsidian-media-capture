@@ -16,7 +16,7 @@ export function sampleSettings() {
     return {
         schemaVersion: 3,
         settings: {
-            modules: { media: true, tasks: true, series: true, reading: true, places: true, study: true, exercise: true, douban: true, daily: true },
+            modules: { media: true, tasks: true, series: true, reading: true, places: true, study: true, exercise: true, douban: true, music: true, daily: true },
             dailyFolder: root + '/daily', imageFolder: root + '/image', videoCatalogPath: root + '/Videos.md',
             writeRules: [
                 { ...rule, id: 'catalog', name: 'Log', enabled: true, folder: root, pathTemplate: 'Podcasts.md',

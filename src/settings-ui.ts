@@ -6,6 +6,7 @@ import type { CaptureService } from './service';
 import { moduleSettings } from './module-settings';
 import { errorMessage } from './validation';
 import { NoteRefreshModal } from './note-refresh-ui';
+import type { NeteaseAccountInfo } from './netease-client';
 
 export class CaptureSettings extends PluginSettingTab {
     private editingRule?: string;
@@ -15,6 +16,7 @@ export class CaptureSettings extends PluginSettingTab {
         private readonly service: CaptureService,
         private readonly validateDouban: (cookie?: string) => Promise<string>,
         private readonly validateWeread: (apiKey?: string) => Promise<boolean>,
+        private readonly validateNetease: (cookie?: string) => Promise<NeteaseAccountInfo>,
     ) { super(app, service.plugin); }
 
     override getSettingDefinitions(): SettingDefinitionItem[] {
@@ -23,7 +25,7 @@ export class CaptureSettings extends PluginSettingTab {
             id: this.editingRule,
             select: id => { this.editingRule = id; refresh(); },
         });
-        const services = credentialSettings(this.service, this.validateDouban, this.validateWeread, refresh);
+        const services = credentialSettings(this.service, this.validateDouban, this.validateWeread, this.validateNetease, refresh);
         return [{
             type: 'group', heading: 'Media Capture',
             extraButtons: [button => button.setIcon('help-circle').setTooltip(t('打开使用指南'))

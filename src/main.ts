@@ -42,6 +42,7 @@ export default class MediaCapture extends Plugin {
             this.service,
             this.records.services.validateDoubanLogin,
             this.records.services.validateWereadKey,
+            this.records.services.validateNeteaseLogin,
         );
         this.addSettingTab(this.captureSettings);
         this.addCommand({ id: 'getting-started', name: t('打开使用指南'), callback: () => new CaptureGuideModal(this.service, () => this.captureSettings?.update()).open() });
