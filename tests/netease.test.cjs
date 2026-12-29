@@ -256,3 +256,42 @@ test('CaptureRecords NetEase services validate account, resolve short links, fet
     assert.equal(stream.level, 'standard');
     assert.equal(requests.filter(r => r.url.includes('player/url/v1')).length, 2);
 });
+
+test('fetchNeteaseSong caches *.music.126.net cover into requested imageFolder', async () => {
+    const written = new Map();
+    const jpg = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46]).buffer;
+    const { records } = attach({
+        vault: {
+            configDir: '.obsidian',
+            getAbstractFileByPath: p => written.get(p) ?? null,
+            createFolder: async () => {},
+            createBinary: async (p, buf) => { written.set(p, { path: p, stat: { size: buf.byteLength } }); },
+        },
+    }, async param => {
+        if (param.url.includes('/weapi/v3/song/detail')) {
+            return {
+                status: 200,
+                headers: {},
+                json: {
+                    code: 200,
+                    songs: [{
+                        id: 28977939,
+                        name: "I'll Keep Coming",
+                        ar: [{ name: 'Low Roar' }],
+                        al: { name: '0', picUrl: 'http://p2.music.126.net/cover-lowroar.jpg' },
+                        dt: 352000,
+                        fee: 1,
+                    }],
+                },
+            };
+        }
+        if (param.url === 'https://p2.music.126.net/cover-lowroar.jpg') {
+            return { status: 200, headers: { 'content-length': String(jpg.byteLength) }, arrayBuffer: jpg };
+        }
+        throw new Error(`Unexpected URL: ${param.url}`);
+    }, { neteaseCookie: 'MUSIC_U=vip-token' });
+
+    const song = await records.services.fetchNeteaseSong('28977939', { imageFolder: 'Tracking/image' });
+    assert.equal(song.cover, "Tracking/image/I'll Keep Coming 28977939.jpg");
+    assert(written.has(song.cover));
+});

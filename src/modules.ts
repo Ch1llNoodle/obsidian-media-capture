@@ -19,7 +19,7 @@ export const defaultModules = (): ModuleSettings => ({ media: true, tasks: false
 
 export const serviceDefinitions = [
     { id: 'doubanCookie', name: '豆瓣账号', description: '使用豆瓣 App 扫码登录，用于同步收藏和导入链接。' },
-    { id: 'neteaseCookie', name: '网易云音乐', description: '使用网易云音乐 App 扫码登录，用于获取歌曲信息与本人会员权限内的播放流。' },
+    { id: 'neteaseCookie', name: '网易云音乐', description: '使用网易云音乐 App 扫码登录，用于获取歌曲信息与播放流。' },
     { id: 'tmdbToken', name: 'TMDB', description: '搜索电视剧、获取季度与分集。使用 API Read Access Token。' },
     { id: 'youtubeApiKey', name: 'YouTube', description: '可选：通过 YouTube Data API v3 获取完整播放列表；留空时自动免 Key 解析。' },
     { id: 'wereadApiKey', name: '微信读书', description: '可选：填写微信读书 API Key（wrk-...），用于同步书籍划线与想法。' },

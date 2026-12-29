@@ -88,6 +88,7 @@ export function credentialSettings(
             row.settingEl.classList.add('media-settings-service');
             const current = (): string => service.getCredential(source.id);
             if (source.id === 'doubanCookie') {
+                row.settingEl.classList.add('media-settings-service-actions');
                 const loggedIn = Boolean(current());
                 row.setDesc(t(loggedIn ? '已登录豆瓣账号。用于同步收藏和导入链接。' : '使用豆瓣 App 扫码登录，用于同步收藏和导入链接。'));
                 row.addButton(button => button.setButtonText(t(loggedIn ? '重新登录' : '扫码登录')).setCta().onClick(() => {
@@ -119,10 +120,11 @@ export function credentialSettings(
                 return;
             }
             if (source.id === 'neteaseCookie') {
+                row.settingEl.classList.add('media-settings-service-actions');
                 const loggedIn = Boolean(current());
                 row.setDesc(t(loggedIn
-                    ? '已登录网易云音乐账号。用于获取歌曲信息与本人会员权限内的播放流。'
-                    : '使用网易云音乐 App 扫码登录，用于获取歌曲信息与本人会员权限内的播放流。'));
+                    ? '已登录网易云音乐账号。用于获取歌曲信息与播放流。'
+                    : '使用网易云音乐 App 扫码登录，用于获取歌曲信息与播放流。'));
                 row.addButton(button => button.setButtonText(t(loggedIn ? '重新登录' : '扫码登录')).setCta().onClick(() => {
                     new NeteaseLoginModal(app, {
                         validate: cookie => validateNetease(cookie),
